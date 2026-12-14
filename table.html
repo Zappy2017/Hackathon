@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Hackathon Template</title>
+        <!-- Font Icons -->
+        <link
+            rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+        />
+        <link rel="stylesheet" href="css/style.css" />
+        <link rel="stylesheet" href="css/table.css" />
+    </head>
+    <body>
+        <!-- Navbar injected as a component -->
+        <div data-component="navbar"></div>
+
+        <div class="container">
+            <table class="product-table">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Category</th>
+                        <th>
+                            Price
+                            <button id="sortButton">↑</button>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody id="productTable"></tbody>
+            </table>
+        </div>
+
+        <!-- Footer injected as a component -->
+        <div data-component="footer"></div>
+
+        <script src="assets/components.js"></script>
+        <script src="js/table/table.js" type="module"></script>
+    </body>
+</html>
