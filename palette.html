@@ -61,6 +61,12 @@
                 color: var(--secondary-color);
             }
 
+            .navbar-actions {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+            }
+
             /* BUTTONS */
 
             .btn {
@@ -89,12 +95,12 @@
 
             .btn-green {
                 background: var(--accent-color);
-                color: var(--primary-color);
+                color: #073b4c;
             }
 
             .btn-yellow {
                 background: var(--accent-yellow);
-                color: var(--primary-color);
+                color: #073b4c;
             }
 
             .btn-pink {
@@ -104,8 +110,8 @@
 
             .btn-outline {
                 background: transparent;
-                border-color: var(--primary-color);
-                color: var(--primary-color);
+                border-color: var(--border-color);
+                color: var(--text-color);
             }
 
             /* HERO */
@@ -139,7 +145,7 @@
             }
 
             .color-card {
-                background: white;
+                background: var(--surface-color);
                 border: 1px solid var(--border-color);
                 border-radius: 18px;
                 overflow: hidden;
@@ -203,12 +209,12 @@
 
             .pill-green {
                 background: var(--accent-color);
-                color: var(--primary-color);
+                color: #073b4c;
             }
 
             .pill-yellow {
                 background: var(--accent-yellow);
-                color: var(--primary-color);
+                color: #073b4c;
             }
 
             .pill-pink {
@@ -222,8 +228,8 @@
             }
 
             .pill-neutral {
-                background: #eaf0f2;
-                color: var(--primary-color);
+                background: var(--surface-elevated);
+                color: var(--text-color);
             }
 
             /* TABLE */
@@ -232,7 +238,7 @@
                 overflow-x: auto;
                 border: 1px solid var(--border-color);
                 border-radius: 18px;
-                background: white;
+                background: var(--surface-color);
             }
 
             table {
@@ -248,8 +254,8 @@
             }
 
             th {
-                background: #eaf0f2;
-                color: var(--primary-color);
+                background: var(--surface-elevated);
+                color: var(--text-color);
                 font-size: 13px;
             }
 
@@ -285,7 +291,7 @@
                 border: 1px solid var(--border-color);
                 border-radius: 50px;
                 outline: none;
-                background: white;
+                background: var(--surface-elevated);
                 color: var(--text-color);
             }
 
@@ -305,11 +311,36 @@
                 gap: 15px;
             }
 
+            /* THEME TRANSITIONS */
+
+            html,
+            body,
+            .card,
+            .navbar-demo,
+            .table-wrapper,
+            .color-card,
+            .form-group input,
+            .form-group select {
+                transition:
+                    background-color 0.2s ease,
+                    color 0.2s ease,
+                    border-color 0.2s ease;
+            }
+
             /* RESPONSIVE */
 
             @media (max-width: 650px) {
                 .navbar-links {
                     display: none;
+                }
+
+                .navbar-actions {
+                    gap: 6px;
+                }
+
+                .navbar-actions .btn {
+                    padding: 10px 14px;
+                    font-size: 12px;
                 }
 
                 .hero {
@@ -336,7 +367,14 @@
                 <a href="#">About</a>
             </nav>
 
-            <button class="btn btn-primary">Get started</button>
+            <div class="navbar-actions">
+                <button class="btn btn-outline" id="theme-toggle">
+                    <span id="theme-icon">☾</span>
+                    <span id="theme-text">Dark mode</span>
+                </button>
+
+                <button class="btn btn-primary">Get started</button>
+            </div>
         </header>
 
         <main class="preview-container">
@@ -610,5 +648,27 @@
                 </div>
             </section>
         </main>
+
+        <script>
+            const themeButton = document.getElementById("theme-toggle");
+            const themeIcon = document.getElementById("theme-icon");
+            const themeText = document.getElementById("theme-text");
+
+            themeButton.addEventListener("click", function () {
+                const isDark =
+                    document.documentElement.getAttribute("data-theme") ===
+                    "dark";
+
+                if (isDark) {
+                    document.documentElement.removeAttribute("data-theme");
+                    themeIcon.textContent = "☾";
+                    themeText.textContent = "Dark mode";
+                } else {
+                    document.documentElement.setAttribute("data-theme", "dark");
+                    themeIcon.textContent = "☀";
+                    themeText.textContent = "Light mode";
+                }
+            });
+        </script>
     </body>
 </html>
