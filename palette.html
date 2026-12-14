@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>FinCompare - Design Preview</title>
+        <link rel="stylesheet" href="css/style.css" />
+
+        <style>
+            body {
+                padding-bottom: 60px;
+            }
+
+            .preview-container {
+                max-width: 1200px;
+                margin: auto;
+                padding: 30px 24px;
+            }
+
+            .section {
+                margin-top: 45px;
+            }
+
+            .section-title {
+                color: var(--primary-color);
+                margin-bottom: 20px;
+            }
+
+            /* NAVBAR */
+
+            .navbar-demo {
+                position: sticky;
+                top: 0;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 18px 5%;
+                background: var(--surface-color);
+                border-bottom: 1px solid var(--border-color);
+                z-index: 1000;
+            }
+
+            .logo {
+                font-size: 23px;
+                font-weight: 700;
+                color: var(--primary-color);
+            }
+
+            .navbar-links {
+                display: flex;
+                gap: 30px;
+            }
+
+            .navbar-links a {
+                color: var(--text-secondary);
+                font-size: 14px;
+                font-weight: 500;
+            }
+
+            .navbar-links a:hover {
+                color: var(--secondary-color);
+            }
+
+            /* BUTTONS */
+
+            .btn {
+                padding: 12px 24px;
+                border: 1px solid transparent;
+                border-radius: 50px;
+                font-weight: 600;
+                cursor: pointer;
+                transition: 0.2s ease;
+            }
+
+            .btn:hover {
+                transform: translateY(-2px);
+                filter: brightness(0.95);
+            }
+
+            .btn-primary {
+                background: var(--primary-color);
+                color: white;
+            }
+
+            .btn-secondary {
+                background: var(--secondary-color);
+                color: white;
+            }
+
+            .btn-green {
+                background: var(--accent-color);
+                color: var(--primary-color);
+            }
+
+            .btn-yellow {
+                background: var(--accent-yellow);
+                color: var(--primary-color);
+            }
+
+            .btn-pink {
+                background: var(--accent-pink);
+                color: white;
+            }
+
+            .btn-outline {
+                background: transparent;
+                border-color: var(--primary-color);
+                color: var(--primary-color);
+            }
+
+            /* HERO */
+
+            .hero {
+                background: var(--primary-color);
+                color: white;
+                padding: 65px 45px;
+                border-radius: 24px;
+            }
+
+            .hero h1 {
+                font-size: clamp(30px, 5vw, 46px);
+                max-width: 650px;
+                margin-bottom: 15px;
+            }
+
+            .hero p {
+                color: #d5e9ed;
+                max-width: 550px;
+                line-height: 1.7;
+                margin-bottom: 25px;
+            }
+
+            /* COLOR PALETTE */
+
+            .color-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+                gap: 15px;
+            }
+
+            .color-card {
+                background: white;
+                border: 1px solid var(--border-color);
+                border-radius: 18px;
+                overflow: hidden;
+            }
+
+            .color-swatch {
+                height: 110px;
+            }
+
+            .color-info {
+                padding: 15px;
+            }
+
+            .color-info strong {
+                display: block;
+                margin-bottom: 5px;
+            }
+
+            .color-info span {
+                color: var(--text-secondary);
+                font-size: 13px;
+            }
+
+            /* CARDS */
+
+            .card-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+                gap: 20px;
+            }
+
+            .card {
+                background: var(--surface-color);
+                border: 1px solid var(--border-color);
+                border-radius: 20px;
+                padding: 24px;
+                box-shadow: var(--shadow);
+            }
+
+            .card h3 {
+                margin: 16px 0 5px;
+            }
+
+            .interest {
+                font-size: 34px;
+                font-weight: 700;
+                color: var(--primary-color);
+                margin: 15px 0 5px;
+            }
+
+            /* PILLS */
+
+            .pill {
+                display: inline-flex;
+                align-items: center;
+                padding: 7px 14px;
+                border-radius: 50px;
+                font-size: 12px;
+                font-weight: 600;
+            }
+
+            .pill-green {
+                background: var(--accent-color);
+                color: var(--primary-color);
+            }
+
+            .pill-yellow {
+                background: var(--accent-yellow);
+                color: var(--primary-color);
+            }
+
+            .pill-pink {
+                background: var(--accent-pink);
+                color: white;
+            }
+
+            .pill-blue {
+                background: var(--secondary-color);
+                color: white;
+            }
+
+            .pill-neutral {
+                background: #eaf0f2;
+                color: var(--primary-color);
+            }
+
+            /* TABLE */
+
+            .table-wrapper {
+                overflow-x: auto;
+                border: 1px solid var(--border-color);
+                border-radius: 18px;
+                background: white;
+            }
+
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                text-align: left;
+            }
+
+            th,
+            td {
+                padding: 18px;
+                border-bottom: 1px solid var(--border-color);
+            }
+
+            th {
+                background: #eaf0f2;
+                color: var(--primary-color);
+                font-size: 13px;
+            }
+
+            td {
+                font-size: 14px;
+            }
+
+            tr:last-child td {
+                border-bottom: none;
+            }
+
+            /* FORMS */
+
+            .form-card {
+                max-width: 500px;
+            }
+
+            .form-group {
+                display: grid;
+                gap: 8px;
+                margin-bottom: 18px;
+            }
+
+            .form-group label {
+                font-size: 14px;
+                font-weight: 600;
+            }
+
+            .form-group input,
+            .form-group select {
+                width: 100%;
+                padding: 13px 18px;
+                border: 1px solid var(--border-color);
+                border-radius: 50px;
+                outline: none;
+                background: white;
+                color: var(--text-color);
+            }
+
+            .form-group input:focus,
+            .form-group select:focus {
+                border-color: var(--secondary-color);
+            }
+
+            /* TYPOGRAPHY */
+
+            .text-secondary {
+                color: var(--text-secondary);
+            }
+
+            .typography-card {
+                display: grid;
+                gap: 15px;
+            }
+
+            /* RESPONSIVE */
+
+            @media (max-width: 650px) {
+                .navbar-links {
+                    display: none;
+                }
+
+                .hero {
+                    padding: 35px 25px;
+                }
+
+                .preview-container {
+                    padding: 20px 16px;
+                }
+            }
+        </style>
+    </head>
+
+    <body>
+        <!-- NAVBAR -->
+
+        <header class="navbar-demo" data-component="navbar">
+            <div class="logo">FinCompare.</div>
+
+            <nav class="navbar-links">
+                <a href="#">Home</a>
+                <a href="#">Products</a>
+                <a href="#">Compare</a>
+                <a href="#">About</a>
+            </nav>
+
+            <button class="btn btn-primary">Get started</button>
+        </header>
+
+        <main class="preview-container">
+            <!-- HERO -->
+
+            <section class="hero">
+                <span class="pill pill-green">Smarter financial decisions</span>
+
+                <h1 style="margin-top: 20px">
+                    Find the right financial product for you.
+                </h1>
+
+                <p>
+                    Compare offers from financial institutions, explore
+                    available products and make informed decisions.
+                </p>
+
+                <button class="btn btn-green">Explore comparisons</button>
+                <button
+                    class="btn btn-outline"
+                    style="border-color: white; color: white; margin-left: 8px"
+                >
+                    Learn more
+                </button>
+            </section>
+
+            <!-- COLOR PALETTE -->
+
+            <section class="section">
+                <h2 class="section-title">Color palette</h2>
+
+                <div class="color-grid">
+                    <div class="color-card">
+                        <div
+                            class="color-swatch"
+                            style="background: #073b4c"
+                        ></div>
+                        <div class="color-info">
+                            <strong>Deep Teal</strong>
+                            <span>#073B4C</span>
+                        </div>
+                    </div>
+
+                    <div class="color-card">
+                        <div
+                            class="color-swatch"
+                            style="background: #118ab2"
+                        ></div>
+                        <div class="color-info">
+                            <strong>Blue</strong>
+                            <span>#118AB2</span>
+                        </div>
+                    </div>
+
+                    <div class="color-card">
+                        <div
+                            class="color-swatch"
+                            style="background: #06d6a0"
+                        ></div>
+                        <div class="color-info">
+                            <strong>Mint Green</strong>
+                            <span>#06D6A0</span>
+                        </div>
+                    </div>
+
+                    <div class="color-card">
+                        <div
+                            class="color-swatch"
+                            style="background: #ffd166"
+                        ></div>
+                        <div class="color-info">
+                            <strong>Yellow</strong>
+                            <span>#FFD166</span>
+                        </div>
+                    </div>
+
+                    <div class="color-card">
+                        <div
+                            class="color-swatch"
+                            style="background: #ef476f"
+                        ></div>
+                        <div class="color-info">
+                            <strong>Coral Pink</strong>
+                            <span>#EF476F</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TYPOGRAPHY -->
+
+            <section class="section">
+                <h2 class="section-title">Typography</h2>
+
+                <div class="card typography-card">
+                    <h1>Financial comparison</h1>
+                    <h2>Explore available offers</h2>
+                    <h3>Personal loans</h3>
+                    <p>Regular paragraph text using Inter Regular 400.</p>
+                    <p style="font-weight: 500">Medium text - Inter 500.</p>
+                    <p style="font-weight: 600">Semibold text - Inter 600.</p>
+                    <p style="font-weight: 700">Bold text - Inter 700.</p>
+                    <p class="text-secondary">
+                        Secondary text for descriptions and additional
+                        information.
+                    </p>
+                </div>
+            </section>
+
+            <!-- BUTTONS -->
+
+            <section class="section">
+                <h2 class="section-title">Buttons</h2>
+
+                <div style="display: flex; gap: 12px; flex-wrap: wrap">
+                    <button class="btn btn-primary">Primary</button>
+                    <button class="btn btn-secondary">Secondary</button>
+                    <button class="btn btn-green">Mint green</button>
+                    <button class="btn btn-yellow">Yellow</button>
+                    <button class="btn btn-pink">Pink</button>
+                    <button class="btn btn-outline">Outline</button>
+                </div>
+            </section>
+
+            <!-- PILLS -->
+
+            <section class="section">
+                <h2 class="section-title">Pills and badges</h2>
+
+                <div style="display: flex; gap: 12px; flex-wrap: wrap">
+                    <span class="pill pill-green">Best offer</span>
+                    <span class="pill pill-yellow">Popular</span>
+                    <span class="pill pill-pink">Important</span>
+                    <span class="pill pill-blue">New</span>
+                    <span class="pill pill-neutral">Default</span>
+                </div>
+            </section>
+
+            <!-- CARDS -->
+
+            <section class="section">
+                <h2 class="section-title">Financial offer cards</h2>
+
+                <div class="card-grid">
+                    <div class="card">
+                        <span class="pill pill-green">Best offer</span>
+                        <h3>Bank A</h3>
+                        <p class="text-secondary">Personal loan</p>
+                        <div class="interest">3.25%</div>
+                        <p class="text-secondary">Annual interest rate</p>
+                        <button
+                            class="btn btn-primary"
+                            style="width: 100%; margin-top: 20px"
+                        >
+                            View offer
+                        </button>
+                    </div>
+
+                    <div class="card">
+                        <span class="pill pill-yellow">Popular</span>
+                        <h3>Bank B</h3>
+                        <p class="text-secondary">Personal loan</p>
+                        <div class="interest">4.10%</div>
+                        <p class="text-secondary">Annual interest rate</p>
+                        <button
+                            class="btn btn-secondary"
+                            style="width: 100%; margin-top: 20px"
+                        >
+                            View offer
+                        </button>
+                    </div>
+
+                    <div class="card">
+                        <span class="pill pill-pink">Higher rate</span>
+                        <h3>Bank C</h3>
+                        <p class="text-secondary">Personal loan</p>
+                        <div class="interest">5.20%</div>
+                        <p class="text-secondary">Annual interest rate</p>
+                        <button
+                            class="btn btn-primary"
+                            style="width: 100%; margin-top: 20px"
+                        >
+                            View offer
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- COMPARISON TABLE -->
+
+            <section class="section">
+                <h2 class="section-title">Comparison table</h2>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Bank</th>
+                                <th>Interest rate</th>
+                                <th>Period</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr>
+                                <td>Bank A</td>
+                                <td>3.25%</td>
+                                <td>10 years</td>
+                                <td>
+                                    <span class="pill pill-green"
+                                        >Best offer</span
+                                    >
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>Bank B</td>
+                                <td>4.10%</td>
+                                <td>8 years</td>
+                                <td>
+                                    <span class="pill pill-yellow"
+                                        >Popular</span
+                                    >
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>Bank C</td>
+                                <td>5.20%</td>
+                                <td>5 years</td>
+                                <td>
+                                    <span class="pill pill-pink"
+                                        >Higher rate</span
+                                    >
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- FORMS -->
+
+            <section class="section">
+                <h2 class="section-title">Form elements</h2>
+
+                <div class="card form-card">
+                    <div class="form-group">
+                        <label for="amount">Loan amount</label>
+                        <input
+                            type="number"
+                            id="amount"
+                            placeholder="Enter amount"
+                        />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="period">Loan period</label>
+                        <select id="period">
+                            <option>Select period</option>
+                            <option>5 years</option>
+                            <option>10 years</option>
+                            <option>15 years</option>
+                        </select>
+                    </div>
+
+                    <button class="btn btn-primary" style="width: 100%">
+                        Compare loans
+                    </button>
+                </div>
+            </section>
+        </main>
+    </body>
+</html>
