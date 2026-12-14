@@ -1,42 +1,66 @@
 ﻿@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
 
 :root {
-    /* Primary colors */
+    color-scheme: light;
+
     --primary-color: #073b4c;
     --secondary-color: #118ab2;
 
-    /* Accent colors */
     --accent-color: #06d6a0;
     --accent-yellow: #ffd166;
-    --accent-pink: #8b78b8;
+    --accent-pink: #ef476f;
 
-    /* Background colors */
     --background-color: #f4f8fa;
     --surface-color: #ffffff;
+    --surface-elevated: #ffffff;
 
-    /* Text colors */
     --text-color: #073b4c;
     --text-secondary: #52717c;
     --text-light: #ffffff;
 
-    /* Borders */
     --border-color: #dce7eb;
 
-    /* Status colors */
     --success-color: #06d6a0;
     --warning-color: #ffd166;
-    --danger-color: #8b78b8;
+    --danger-color: #ef476f;
     --info-color: #118ab2;
 
-    /* UI elements */
     --border-radius: 8px;
     --border-radius-lg: 12px;
 
-    /* Shadows */
     --shadow: 0 2px 8px rgba(7, 59, 76, 0.08);
 
-    /* Font */
     --font-main: "Inter", sans-serif;
+
+    --max-width: 1300px;
+}
+
+[data-theme="dark"] {
+    color-scheme: dark;
+
+    --primary-color: #06d6a0;
+    --secondary-color: #32a9d1;
+
+    --accent-color: #06d6a0;
+    --accent-yellow: #ffd166;
+    --accent-pink: #ef476f;
+
+    --background-color: #071923;
+    --surface-color: #102b38;
+    --surface-elevated: #164253;
+
+    --text-color: #e5f0f3;
+    --text-secondary: #a2bac4;
+    --text-light: #ffffff;
+
+    --border-color: #254654;
+
+    --success-color: #06d6a0;
+    --warning-color: #ffd166;
+    --danger-color: #ef476f;
+    --info-color: #32a9d1;
+
+    --shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
 }
 
 /* Reset & Global Styles */
