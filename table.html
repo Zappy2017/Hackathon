@@ -9,21 +9,82 @@
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
     />
-    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/table.css" />
   </head>
   <body>
     <!-- navbar injected as a component -->
     <div data-component="navbar"></div>
 
     <div class="container">
-      <!-- Actions -->
-    </div>
+      <h1 class="currency-title">Currencies</h1>
 
-    <div
-      id="destinations-container"
-      class="layout container p-0 my-3 w-100 over"
-    >
-      <!-- Inner Card JS Injected -->
+      <label class="currency-search-label" for="currency-search">
+        Search currencies
+      </label>
+      <input
+        class="currency-search"
+        id="currency-search"
+        type="search"
+        placeholder="Search by code, name, or symbol"
+      />
+      <p class="currency-results" id="currency-results" aria-live="polite"></p>
+
+      <div class="currency-table-wrapper">
+        <table class="currency-table">
+          <caption>Currencies and their exchange rates in Macedonian denars</caption>
+          <thead>
+            <tr>
+              <th scope="col" aria-sort="none">
+                <button class="currency-sort" type="button" data-sort="0">ID</button>
+              </th>
+              <th scope="col" aria-sort="none">
+                <button class="currency-sort" type="button" data-sort="1">Code</button>
+              </th>
+              <th scope="col" aria-sort="none">
+                <button class="currency-sort" type="button" data-sort="2">Name</button>
+              </th>
+              <th scope="col" aria-sort="none">
+                <button class="currency-sort" type="button" data-sort="3">Symbol</button>
+              </th>
+              <th scope="col" aria-sort="none">
+                <button class="currency-sort" type="button" data-sort="4">
+                  Exchange rate (MKD)
+                </button>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td>EUR</td>
+              <td>Euro</td>
+              <td>€</td>
+              <td>61.50</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>USD</td>
+              <td>US Dollar</td>
+              <td>$</td>
+              <td>57.20</td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td>GBP</td>
+              <td>British Pound</td>
+              <td>£</td>
+              <td>72.80</td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <td>CHF</td>
+              <td>Swiss Franc</td>
+              <td>CHF</td>
+              <td>64.30</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
 
     <!-- Footer injected as a component -->
@@ -32,7 +93,7 @@
     <!-- POPUPS -->
     <!-- Here should be written the structure for each popup needed then in js use them as components -->
 
-    <script src="assets/components.js"></script>
-    <script src="js/index.js" type="module"></script>
+
+    <script src="js/index/table.js"></script>
   </body>
 </html>

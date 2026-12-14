@@ -1,0 +1,93 @@
+.currency-title {
+  margin-bottom: 1rem;
+  color: #202c35;
+}
+
+.currency-search-label {
+  display: block;
+  margin-bottom: 0.4rem;
+  color: #202c35;
+  font-weight: 600;
+}
+
+.currency-search {
+  width: 100%;
+  max-width: 24rem;
+  margin-bottom: 0.5rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid #c9c5bc;
+  border-radius: 0.4rem;
+  font: inherit;
+}
+
+.currency-search:focus {
+  outline: 2px solid #245b68;
+  outline-offset: 2px;
+}
+
+.currency-results {
+  min-height: 1.5rem;
+  margin-bottom: 0.5rem;
+  color: #7b858b;
+}
+
+.currency-table-wrapper {
+  overflow-x: auto;
+  border: 1px solid #e7e3da;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(32, 44, 53, 0.06);
+}
+
+.currency-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: #202c35;
+  text-align: left;
+}
+
+.currency-table caption {
+  padding: 1rem;
+  color: #7b858b;
+  text-align: left;
+}
+
+.currency-table th,
+.currency-table td {
+  padding: 0.875rem 1rem;
+  border-bottom: 1px solid #e7e3da;
+  white-space: nowrap;
+}
+
+.currency-table th {
+  background: #f5f3ee;
+  font-weight: 600;
+}
+
+.currency-sort {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.currency-sort:hover,
+.currency-sort:focus-visible {
+  color: #245b68;
+  text-decoration: underline;
+}
+
+.currency-table th[aria-sort="ascending"] .currency-sort::after {
+  content: " \2191";
+}
+
+.currency-table th[aria-sort="descending"] .currency-sort::after {
+  content: " \2193";
+}
+
+.currency-table tbody tr:last-child td {
+  border-bottom: 0;
+}
