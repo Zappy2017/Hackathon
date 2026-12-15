@@ -1,3 +1,5 @@
+"use strict";
+
 const components = {
     navbar: `
         <nav class="navbar">
@@ -16,8 +18,8 @@ const components = {
 
             <div class="link-container">
                 <a href="index.html"><i class="fa-solid fa-bank"></i><span>Banks</span></a>
-                <a href="guide.html"><i class="fa-solid fa-code-compare"></i><span>Compare</span></a>
-                <a href="survey.html"><i class="fa-solid fa-calculator"></i><span>Calculators</span></a>
+                <a href="comparison.html"><i class="fa-solid fa-code-compare"></i><span>Compare</span></a>
+                <a href="calculators.html"><i class="fa-solid fa-calculator"></i><span>Calculators</span></a>
             </div>
         </nav>
     `,

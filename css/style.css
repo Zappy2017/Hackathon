@@ -253,19 +253,14 @@ body {
     outline: none;
     border-color: var(--secondary-color);
     background: var(--surface-color);
-    box-shadow: 0 0 0 3px
-        color-mix(in srgb, var(--secondary-color) 25%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--secondary-color) 25%, transparent);
 }
 
 /* ================= Navbar: mobile ================= */
 @media (max-width: 768px) {
     body {
-        padding-top: calc(
-            var(--nav-top-height-mobile) + env(safe-area-inset-top)
-        );
-        padding-bottom: calc(
-            var(--nav-height-mobile) + env(safe-area-inset-bottom)
-        );
+        padding-top: calc(var(--nav-top-height-mobile) + env(safe-area-inset-top));
+        padding-bottom: calc(var(--nav-height-mobile) + env(safe-area-inset-bottom));
     }
 
     /* The nav itself becomes a plain wrapper; its two children are fixed separately */

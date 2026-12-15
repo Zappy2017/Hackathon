@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <meta name="theme-color" content="#f4f8fa" />
+        <title>Hackathon Template</title>
+
+        <link
+            rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+        />
+        <link rel="stylesheet" href="css/style.css" />
+        <link rel="stylesheet" href="css/comparison.css" />
+    </head>
+
+    <body>
+        <div data-component="navbar"></div>
+
+        <main class="container comparison-page">
+            <div class="comparison-heading">
+                <div class="comparison-heading-content">
+                    <span class="comparison-eyebrow">
+                        <i class="fa-solid fa-scale-balanced"></i>
+                        КРЕДИТИ / СПОРЕДБА
+                    </span>
+
+                    <h1>Споредба на кредити</h1>
+
+                    <p>
+                        Споредете ги условите, каматните стапки и трошоците на два станбени кредити.
+                    </p>
+                </div>
+
+                <a href="index.html" class="back-link">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    Назад кон пребарување
+                </a>
+            </div>
+
+            <div id="comparison-container" class="comparison-card">
+                <div id="comparison-products" class="comparison-products">
+                    <div class="comparison-loading">
+                        <i class="fa-solid fa-circle-notch fa-spin"></i>
+                        <p>Се вчитуваат податоците...</p>
+                    </div>
+                </div>
+
+                <div id="comparison-summary" class="comparison-summary"></div>
+
+                <div id="comparison-sections"></div>
+
+                <div id="comparison-additional"></div>
+
+                <div id="comparison-disclaimer" class="comparison-disclaimer"></div>
+
+                <div id="comparison-footer" class="comparison-footer"></div>
+            </div>
+        </main>
+
+        <div data-component="footer"></div>
+
+        <script src="assets/components.js"></script>
+        <script src="js/comparison/index.js" type="module"></script>
+    </body>
+</html>
