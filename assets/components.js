@@ -1,16 +1,28 @@
 const components = {
-  navbar: `
+    navbar: `
         <nav class="navbar">
-            <div class="link-container">
-                <a href="index.html"><i class="fa-solid fa-plane"></i> &nbsp; Destinations</a>
-                <a href="guide.html"><i class="fa-solid fa-location-dot"></i> &nbsp; Guide</a>
-                <a href="survey.html"><i class="fa-solid fa-check"></i> &nbsp;  Survey</a>
+            <div class="nav-top">
+                <a href="index.html" class="nav-logo" aria-label="Home">
+                    <!-- Replace with your logo file -->
+                    <img src="assets/icons/logo.png" alt="" class="nav-logo-img" width="32" height="32">
+                    <span class="nav-logo-text">Спореди+</span>
+                </a>
+
+                <form class="nav-search" role="search" action="search.html" method="get">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="search" name="q" placeholder="Search banks..." aria-label="Search" autocomplete="off">
+                </form>
             </div>
-            <a href="login.html"><i class="fa-regular fa-user"></i></a>
+
+            <div class="link-container">
+                <a href="index.html"><i class="fa-solid fa-bank"></i><span>Banks</span></a>
+                <a href="guide.html"><i class="fa-solid fa-code-compare"></i><span>Compare</span></a>
+                <a href="survey.html"><i class="fa-solid fa-calculator"></i><span>Calculators</span></a>
+            </div>
         </nav>
     `,
 
-  footer: `
+    footer: `
         <footer class="bg-dark text-white mt-5 py-4">
           <div class="container">
             <div class="row align-items-center">
@@ -42,9 +54,9 @@ const components = {
 };
 
 document.querySelectorAll("[data-component]").forEach((element) => {
-  const name = element.dataset.component;
+    const name = element.dataset.component;
 
-  if (components[name]) {
-    element.innerHTML = components[name];
-  }
+    if (components[name]) {
+        element.innerHTML = components[name];
+    }
 });
