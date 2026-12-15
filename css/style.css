@@ -126,6 +126,12 @@ a {
     text-decoration: none;
 }
 
+/* Container */
+.container {
+    max-width: var(--max-width);
+    margin: auto;
+}
+
 /* ============================== */
 /* Navbar */
 /* ============================== */
