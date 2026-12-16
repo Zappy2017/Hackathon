@@ -3,14 +3,14 @@
 // Every function is used like a GET with params, e.g. getDeposits({ BankId: 3 }).
 // The "POST" endpoints are called with a JSON body internally (empty {} = no filters).
 
+"use strict";
+
 const BASE_URL = "https://sporedi.nbrm.mk/to/api/public/";
 
 // Remove undefined/null/"" values so they don't get sent as filters
 function clean(params = {}) {
     return Object.fromEntries(
-        Object.entries(params).filter(
-            ([, v]) => v !== undefined && v !== null && v !== "",
-        ),
+        Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== "")
     );
 }
 
@@ -19,33 +19,27 @@ async function request(path, { method = "GET", body } = {}) {
         method,
         headers: {
             Accept: "application/json",
-            ...(method === "POST"
-                ? { "Content-Type": "application/json" }
-                : {}),
+            ...(method === "POST" ? { "Content-Type": "application/json" } : {}),
         },
         body: method === "POST" ? JSON.stringify(body ?? {}) : undefined,
     });
 
     if (!res.ok) {
         const text = await res.text().catch(() => "");
-        throw new Error(
-            `NBRM API ${method} ${path} failed: ${res.status} ${text}`,
-        );
+        throw new Error(`NBRM API ${method} ${path} failed: ${res.status} ${text}`);
     }
     return res.json();
 }
 
 // GET wrapper that is really a POST with the params as JSON body
-const postAsGet = (path, params) =>
-    request(path, { method: "POST", body: clean(params) });
+const postAsGet = (path, params) => request(path, { method: "POST", body: clean(params) });
 
 // ---------- Real GET endpoints ----------
 
 export const getLoanDeadlineMonths = () => request("loanDeadlineMonths");
 export const getDepositDeadlineMonths = () => request("depositDeadlineMonths");
 export const getIncomeTypes = () => request("incomeType");
-export const getBankById = (bankId) =>
-    request(`bank/${encodeURIComponent(bankId)}`);
+export const getBankById = (bankId) => request(`bank/${encodeURIComponent(bankId)}`);
 
 // ---------- "GET-style" calls that are POST under the hood ----------
 
@@ -56,8 +50,7 @@ export const getBanks = (params) => postAsGet("bank", params);
 export const getCurrencies = (params) => postAsGet("currency", params);
 
 // params: { interesetRateTypeId, description, isActive }
-export const getInterestRateTypes = (params) =>
-    postAsGet("interestRateType", params);
+export const getInterestRateTypes = (params) => postAsGet("interestRateType", params);
 
 // params: { loanTypeId, description, isActive }
 export const getLoanTypes = (params) => postAsGet("loanType", params);

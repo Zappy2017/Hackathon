@@ -1,3 +1,5 @@
+"use strict";
+
 import { getLoans } from "../api.js";
 
 try {
