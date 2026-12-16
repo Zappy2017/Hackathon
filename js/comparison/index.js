@@ -2,13 +2,13 @@
 
 import { getLoans } from "../api.js";
 
-import { renderProductCards } from "./products.js";
-import { renderSummary } from "./summary.js";
-import { renderSections } from "./sections.js";
-import { renderAdditionalInformation } from "./additional.js";
-import { renderDisclaimer } from "./disclaimer.js";
-import { renderFooter } from "./footer.js";
-import { renderEmptyState } from "./states.js";
+import { renderProductCards } from "./components/products.js";
+import { renderSummary } from "./components/summary.js";
+import { renderSections } from "./components/sections.js";
+import { renderAdditionalInformation } from "./components/additional.js";
+import { renderDisclaimer } from "./components/disclaimer.js";
+import { renderFooter } from "./components/footer.js";
+import { renderEmptyState } from "./components/emptyState.js";
 
 // DOM elements
 
