@@ -127,8 +127,10 @@ async function renderLoanTable(target) {
                 // Clicking a picked loan again removes it
                 if (readSelectedIds().includes(id)) {
                     window.removeFromCompare(id);
+                    update();
                 } else {
                     window.addToCompare(id);
+                    update();
                     redirectIfComplete();
                 }
             };
