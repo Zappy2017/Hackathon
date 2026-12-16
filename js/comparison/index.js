@@ -9,6 +9,7 @@ import { renderAdditionalInformation } from "./components/additional.js";
 import { renderDisclaimer } from "./components/disclaimer.js";
 import { renderFooter } from "./components/footer.js";
 import { renderEmptyState } from "./components/emptyState.js";
+import { addToCompare } from "../core/compare.js";
 
 // DOM elements
 
@@ -36,7 +37,8 @@ async function initializeComparison() {
             containers,
             "Не се избрани два кредити",
             "Вратете се на пребарувањето и изберете два кредити за споредба.",
-            "fa-solid fa-scale-balanced"
+            "fa-solid fa-scale-balanced",
+            addToCompare
         );
 
         return;

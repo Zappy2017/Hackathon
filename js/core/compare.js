@@ -158,3 +158,5 @@ components.comparePill = `
     Object.assign(window, { renderComparePill, addToCompare, removeFromCompare });
     renderComparePill();
 })();
+
+export const addToCompare = (loanId) => window.addToCompare(loanId);

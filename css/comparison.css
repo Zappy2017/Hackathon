@@ -460,6 +460,112 @@
 }
 
 /* ============================== */
+/* Table */
+/* ============================== */
+
+.comparison-empty:has(.loan-picker) {
+    max-width: 72rem;
+    margin-inline: auto;
+}
+
+.loan-picker {
+    width: 100%;
+    margin: 2rem 0;
+    overflow-x: auto;
+    background: var(--surface-color);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-lg);
+    box-shadow: var(--shadow);
+    color: var(--text-color);
+    font-family: var(--font-main);
+    text-align: left;
+}
+
+.loan-picker > p {
+    padding: 1.5rem;
+    text-align: center;
+}
+
+.loan-table {
+    width: 100%;
+    min-width: 48rem;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.loan-table caption {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--border-color);
+    font-weight: 600;
+    text-align: left;
+}
+
+.loan-table th,
+.loan-table td {
+    padding: 0.875rem 1.25rem;
+    border-bottom: 1px solid var(--border-color);
+    text-align: left;
+    vertical-align: middle;
+}
+
+.loan-table th {
+    background: var(--surface-elevated);
+    color: var(--text-secondary);
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+/* amount, term and both rates */
+.loan-table :is(th, td):nth-child(n + 3) {
+    text-align: right;
+}
+
+.loan-table td:nth-child(n + 3) {
+    white-space: nowrap;
+}
+
+.loan-table td:first-child,
+.loan-table td:last-child {
+    font-weight: 600;
+}
+
+.loan-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.loan-table tbody tr {
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+.loan-table tbody tr:hover {
+    background: color-mix(in srgb, var(--secondary-color) 8%, transparent);
+}
+
+.loan-table tbody tr:focus-visible {
+    outline: 2px solid var(--secondary-color);
+    outline-offset: -2px;
+}
+
+.loan-table tbody tr[aria-disabled="true"] {
+    cursor: default;
+}
+
+.loan-table tbody tr.is-selected {
+    background: color-mix(in srgb, var(--accent-color) 16%, transparent);
+}
+
+.loan-table tbody tr.is-selected td:first-child {
+    box-shadow: inset 4px 0 0 var(--accent-color);
+}
+
+.loan-table tbody tr.is-selected td:first-child::after {
+    content: " ✓";
+    color: var(--accent-color);
+}
+
+/* ============================== */
 /* Responsive */
 /* ============================== */
 
