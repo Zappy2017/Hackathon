@@ -55,3 +55,11 @@ document.querySelectorAll("[data-component]").forEach((element) => {
         element.innerHTML = components[name];
     }
 });
+
+const currentPage = window.location.pathname.split("/").pop();
+
+document.querySelectorAll(".link-container a").forEach((link) => {
+    if (link.getAttribute("href") === currentPage) {
+        link.classList.add("active");
+    }
+});
