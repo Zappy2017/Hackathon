@@ -7,7 +7,7 @@ const components = {
                 <a href="index.html" class="nav-logo" aria-label="Home">
                     <!-- Replace with your logo file -->
                     <img src="assets/icons/logo.png" alt="" class="nav-logo-img" width="32" height="32">
-                    <span class="nav-logo-text">Спореди+</span>
+                    <span class="nav-logo-text">Sporedi+</span>
                 </a>
 
                 <form class="nav-search" role="search" action="search.html" method="get">
