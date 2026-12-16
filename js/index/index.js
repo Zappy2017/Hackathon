@@ -1,7 +1,9 @@
-import { getBanks } from "../api.js";
+import { getBanks, getBankById } from "../api.js";
 
 const container = document.getElementById("banks-container");
 const actions = document.querySelector(".container");
+
+const logoCache = new Map(); // bankId -> logo src
 
 const escapeHtml = (value = "") =>
     String(value)
@@ -35,18 +37,78 @@ function linkButton(url, icon, label, variant = "") {
     </a>`;
 }
 
+// ---------- Logos (loaded asynchronously after the page renders) ----------
+
+// bank/{id} returns { isSuccess, data: { logo, logoBase64, ... } } where the
+// logo fields are bare base64 strings (no data: prefix).
+function mimeFromBase64(b64) {
+    if (b64.startsWith("iVBOR")) return "image/png";
+    if (b64.startsWith("/9j/")) return "image/jpeg";
+    if (b64.startsWith("R0lGOD")) return "image/gif";
+    if (b64.startsWith("UklGR")) return "image/webp";
+    if (b64.startsWith("PHN2Zy") || b64.startsWith("PD94bW"))
+        return "image/svg+xml";
+    return "image/png";
+}
+
+function pickLogoSrc(detail) {
+    const payload = detail?.data ?? detail;
+    const raw = payload?.logoBase64 || payload?.logo;
+    if (typeof raw !== "string" || !raw) return "";
+
+    if (/^data:image\//.test(raw)) return raw;
+    if (/^https?:\/\//.test(raw)) return raw;
+
+    const b64 = raw.replace(/\s/g, "");
+    return `data:${mimeFromBase64(b64)};base64,${b64}`;
+}
+
+function setLogo(bankId, src) {
+    const badge = container.querySelector(
+        `.bank-card__badge[data-bank-id="${CSS.escape(String(bankId))}"]`,
+    );
+    if (!badge) return;
+
+    const img = new Image();
+    img.className = "bank-card__logo";
+    img.alt = "";
+    // Only swap out the initials once the image has actually loaded
+    img.onload = () => badge.replaceChildren(img);
+    img.src = src;
+}
+
+// Fire-and-forget: each logo appears as soon as its own request finishes.
+function loadLogos(banks) {
+    banks.forEach(async (bank) => {
+        try {
+            const src = pickLogoSrc(await getBankById(bank.bankId));
+            if (!src) return;
+            logoCache.set(bank.bankId, src);
+            setLogo(bank.bankId, src);
+        } catch (err) {
+            console.warn(`Logo for bank ${bank.bankId} failed`, err);
+        }
+    });
+}
+
+// ---------- Rendering ----------
+
 function bankCard(bank) {
     const website = safeUrl(bank.baseUrl);
+    const nameUrl = safeUrl(bank.url);
+    const name = escapeHtml(bank.description);
     return `
         <article class="bank-card" data-search="${escapeHtml(
             `${bank.description} ${bank.shortName} ${bank.bic}`.toLowerCase(),
         )}">
             <header class="bank-card__head">
-                <div class="bank-card__badge" aria-hidden="true">
+                <div class="bank-card__badge" data-bank-id="${escapeHtml(bank.bankId)}" aria-hidden="true">
                     ${escapeHtml((bank.shortName || "?").slice(0, 2))}
                 </div>
                 <div class="bank-card__titles">
-                    <h3 class="bank-card__name"><a href="${"#"}">${escapeHtml(bank.description)}</a></h3>
+                    <h3 class="bank-card__name">
+                        <a href="inspect.html?id=${bank.bankId}">${name}</a>
+                    </h3>
                     <p class="bank-card__short">${escapeHtml(bank.shortName)}</p>
                 </div>
             </header>
@@ -82,6 +144,8 @@ function renderBanks(banks) {
         return;
     }
     container.innerHTML = `<div class="banks-grid">${banks.map(bankCard).join("")}</div>`;
+    // Searching re-renders the cards, so re-apply logos that already loaded
+    logoCache.forEach((src, id) => setLogo(id, src));
 }
 
 function renderSearch(onInput) {
@@ -141,6 +205,7 @@ async function init() {
             renderBanks(filtered);
         });
         renderBanks(all);
+        loadLogos(all); // not awaited, so the page is interactive immediately
     } catch (err) {
         console.error(err);
         container.innerHTML = `<p class="banks-empty" role="alert">Couldn't load banks. Check your connection and reload the page.</p>`;
