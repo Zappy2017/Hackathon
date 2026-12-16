@@ -1,0 +1,300 @@
+#loan-calculator {
+    --loan-ink: var(--text-color);
+    --loan-muted: var(--text-secondary);
+    --loan-border: var(--border-color);
+    --loan-accent: var(--secondary-color);
+    --loan-soft: var(--background-color);
+    width: min(100%, 1040px);
+    margin: 48px auto;
+    color: var(--loan-ink);
+}
+
+#loan-calculator,
+#loan-calculator * {
+    box-sizing: border-box;
+}
+
+#loan-calculator .loan-heading {
+    margin-bottom: 28px;
+    text-align: center;
+}
+
+#loan-calculator .loan-eyebrow {
+    margin-bottom: 10px;
+    color: var(--loan-accent);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+}
+
+#loan-calculator h1 {
+    margin-bottom: 10px;
+    color: var(--loan-ink);
+    font-size: clamp(1.7rem, 4vw, 2.4rem);
+}
+
+#loan-calculator .loan-intro {
+    max-width: 620px;
+    margin: 0 auto;
+    color: var(--loan-muted);
+    line-height: 1.65;
+}
+
+#loan-calculator .loan-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 0.9fr);
+    overflow: hidden;
+    border: 1px solid var(--loan-border);
+    border-radius: 20px;
+    background: var(--surface-color);
+    box-shadow: var(--shadow);
+}
+
+#loan-calculator .loan-form {
+    display: grid;
+    align-content: start;
+    gap: 23px;
+    padding: clamp(22px, 4vw, 38px);
+}
+
+#loan-calculator .loan-field {
+    min-width: 0;
+}
+
+#loan-calculator .loan-label-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 9px;
+}
+
+#loan-calculator .loan-label-row label,
+#loan-calculator .loan-label {
+    color: var(--loan-ink);
+    font-size: 0.94rem;
+    font-weight: 600;
+}
+
+#loan-calculator .loan-hint {
+    color: var(--loan-muted);
+    font-size: 0.78rem;
+}
+
+#loan-calculator .loan-input-wrap {
+    position: relative;
+}
+
+#loan-calculator .loan-input {
+    width: 100%;
+    min-height: 48px;
+    padding: 11px 58px 11px 14px;
+    border: 1px solid var(--loan-border);
+    border-radius: 10px;
+    background: var(--surface-color);
+    color: var(--loan-ink);
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+#loan-calculator .loan-select {
+    padding-right: 38px;
+    cursor: pointer;
+}
+
+#loan-calculator .loan-select:disabled {
+    cursor: wait;
+    opacity: 0.75;
+}
+
+#loan-calculator .loan-input:focus {
+    border-color: var(--loan-accent);
+    outline: 3px solid rgba(8, 126, 139, 0.14);
+}
+
+#loan-calculator .loan-offer-details,
+#loan-calculator .loan-api-status {
+    margin: 8px 0 0;
+    color: var(--loan-muted);
+    font-size: 0.8rem;
+    line-height: 1.5;
+}
+
+#loan-calculator .loan-offer-details a {
+    display: inline-block;
+    margin-top: 4px;
+    color: var(--loan-accent);
+    font-weight: 600;
+}
+
+#loan-calculator .loan-retry {
+    justify-self: start;
+    margin-top: 10px;
+    padding: 8px 12px;
+    border: 1px solid var(--loan-border);
+    border-radius: 8px;
+    background: var(--surface-color);
+    color: var(--loan-ink);
+    cursor: pointer;
+}
+
+#loan-calculator .loan-retry:focus-visible {
+    outline: 3px solid rgba(8, 126, 139, 0.2);
+    outline-offset: 2px;
+}
+
+#loan-calculator .loan-unit {
+    position: absolute;
+    top: 50%;
+    right: 14px;
+    color: var(--loan-muted);
+    font-size: 0.88rem;
+    pointer-events: none;
+    transform: translateY(-50%);
+}
+
+#loan-calculator .loan-range {
+    display: block;
+    width: 100%;
+    margin: 13px 0 0;
+    accent-color: var(--loan-accent);
+    cursor: pointer;
+}
+
+#loan-calculator .loan-range-ends {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 5px;
+    color: var(--loan-muted);
+    font-size: 0.72rem;
+}
+
+#loan-calculator .loan-costs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    padding-top: 19px;
+    border-top: 1px solid var(--loan-border);
+}
+
+#loan-calculator .loan-costs .loan-label-row {
+    display: block;
+    min-height: 38px;
+    margin-bottom: 8px;
+}
+
+#loan-calculator .loan-costs .loan-input {
+    padding-right: 45px;
+    font-weight: 500;
+}
+
+#loan-calculator .loan-error {
+    min-height: 1.25em;
+    margin-top: -13px;
+    color: var(--danger-color);
+    font-size: 0.84rem;
+}
+
+#loan-calculator .loan-results {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: clamp(24px, 4vw, 40px);
+    background: var(--loan-soft);
+}
+
+#loan-calculator .loan-results h2 {
+    margin-bottom: 20px;
+    color: var(--loan-ink);
+    font-size: 1.15rem;
+}
+
+#loan-calculator .loan-monthly {
+    padding: 20px;
+    border-radius: 14px;
+    background: var(--primary-color);
+    color: var(--background-color);
+}
+
+#loan-calculator .loan-result-label {
+    display: block;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    opacity: 0.9;
+}
+
+#loan-calculator .loan-monthly-value {
+    display: block;
+    margin: 5px 0 2px;
+    font-size: clamp(1.8rem, 4vw, 2.35rem);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    overflow-wrap: anywhere;
+}
+
+#loan-calculator .loan-with-fees {
+    font-size: 0.82rem;
+    opacity: 0.9;
+}
+
+#loan-calculator .loan-breakdown {
+    display: grid;
+    gap: 14px;
+    margin: 22px 0;
+}
+
+#loan-calculator .loan-breakdown-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    color: var(--loan-muted);
+    font-size: 0.9rem;
+}
+
+#loan-calculator .loan-breakdown-row strong {
+    color: var(--loan-ink);
+    text-align: right;
+}
+
+#loan-calculator .loan-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding-top: 17px;
+    border-top: 1px solid var(--border-color);
+    color: var(--loan-ink);
+    font-weight: 700;
+}
+
+#loan-calculator .loan-total strong {
+    font-size: 1.2rem;
+    text-align: right;
+}
+
+#loan-calculator .loan-disclaimer {
+    margin-top: 20px;
+    color: var(--loan-muted);
+    font-size: 0.76rem;
+    line-height: 1.6;
+}
+
+@media (max-width: 760px) {
+    #loan-calculator {
+        margin: 30px auto;
+    }
+
+    #loan-calculator .loan-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 420px) {
+    #loan-calculator .loan-costs {
+        grid-template-columns: 1fr;
+    }
+
+    #loan-calculator .loan-costs .loan-label-row {
+        min-height: 0;
+    }
+}

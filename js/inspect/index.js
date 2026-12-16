@@ -60,10 +60,7 @@ function normalize(text) {
 function belongsToBank(row, bank) {
     const rowBank = normalize(row.bankDescription);
     if (!rowBank) return false;
-    return (
-        rowBank === normalize(bank.description) ||
-        rowBank === normalize(bank.shortName)
-    );
+    return rowBank === normalize(bank.description) || rowBank === normalize(bank.shortName);
 }
 
 /* ------------------------------------------------------------
@@ -75,8 +72,7 @@ function mimeFromBase64(b64) {
     if (b64.startsWith("/9j/")) return "image/jpeg";
     if (b64.startsWith("R0lGOD")) return "image/gif";
     if (b64.startsWith("UklGR")) return "image/webp";
-    if (b64.startsWith("PHN2Zy") || b64.startsWith("PD94bW"))
-        return "image/svg+xml";
+    if (b64.startsWith("PHN2Zy") || b64.startsWith("PD94bW")) return "image/svg+xml";
     return "image/png";
 }
 
@@ -249,6 +245,59 @@ const state = {
     error: {},
 };
 
+function readSelectedIds() {
+    try {
+        const ids = JSON.parse(localStorage.getItem("compareLoanIds"));
+        return Array.isArray(ids) ? ids.slice(0, 2).map(String) : [];
+    } catch {
+        return [];
+    }
+}
+
+function updateSelection() {
+    const selected = readSelectedIds();
+
+    document.querySelectorAll("tr[data-loan-id]").forEach((row) => {
+        const isSelected = selected.includes(row.dataset.loanId);
+        row.classList.toggle("is-selected", isSelected);
+        row.setAttribute("aria-selected", isSelected);
+        row.setAttribute("aria-disabled", !isSelected && selected.length >= 2);
+    });
+
+    if (state.view === "loans" && state.loans?.length) {
+        $("table-title").textContent = `Loans (${selected.length} of 2 selected)`;
+    }
+}
+
+function toggleLoan(id) {
+    if (readSelectedIds().includes(id)) window.removeFromCompare(id);
+    else window.addToCompare(id); // saves to localStorage, max two
+
+    updateSelection();
+}
+
+function makeRowsSelectable(wrapper, rows) {
+    wrapper.querySelectorAll("tbody tr").forEach((tr, i) => {
+        const id = String(rows[i].loanId);
+        tr.dataset.loanId = id;
+        tr.tabIndex = 0;
+
+        tr.addEventListener("click", (e) => {
+            if (!e.target.closest("a")) toggleLoan(id);
+        });
+        tr.addEventListener("keydown", (e) => {
+            if (e.target !== tr || (e.key !== "Enter" && e.key !== " ")) return;
+            e.preventDefault();
+            toggleLoan(id);
+        });
+    });
+
+    updateSelection();
+}
+
+window.addEventListener("compare:change", updateSelection);
+window.addEventListener("storage", updateSelection);
+
 function renderTable() {
     const view = state.view;
     const rows = state[view];
@@ -286,20 +335,20 @@ function renderTable() {
                             `<tr>${columns
                                 .map(
                                     (c) =>
-                                        `<td${c.wrap ? ' class="cell-wrap"' : ""}>${c.format(r[c.key])}</td>`,
+                                        `<td${c.wrap ? ' class="cell-wrap"' : ""}>${c.format(r[c.key])}</td>`
                                 )
-                                .join("")}</tr>`,
+                                .join("")}</tr>`
                     )
                     .join("")}
             </tbody>
         </table>`;
+
+    if (view === "loans") makeRowsSelectable(wrapper, rows);
 }
 
 function updateCounts() {
     $("count-loans").textContent = state.loans ? `(${state.loans.length})` : "";
-    $("count-deposits").textContent = state.deposits
-        ? `(${state.deposits.length})`
-        : "";
+    $("count-deposits").textContent = state.deposits ? `(${state.deposits.length})` : "";
 }
 
 function setView(view) {
@@ -331,7 +380,7 @@ async function init() {
     if (!BANK_ID) {
         showBankError(
             "No bank selected",
-            "Open this page from the banks list so it has an id in the address.",
+            "Open this page from the banks list so it has an id in the address."
         );
         return;
     }

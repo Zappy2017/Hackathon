@@ -460,6 +460,183 @@
 }
 
 /* ============================== */
+/* Table */
+/* ============================== */
+
+.comparison-empty:has(.loan-picker) {
+    max-width: 72rem;
+    margin-inline: auto;
+}
+
+.loan-picker {
+    width: 100%;
+    margin: 2rem 0;
+    overflow-x: auto;
+    background: var(--surface-color);
+    border: 1px solid var(--border-color);
+    border-radius: 18px;
+    color: var(--text-color);
+    font-family: var(--font-main);
+    text-align: left;
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+/* empty / loading message, like .state */
+.loan-picker > p {
+    margin: 0;
+    padding: 40px 24px;
+    text-align: center;
+    color: var(--text-secondary);
+}
+
+.loan-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.loan-table caption {
+    padding: 18px;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--primary-color);
+    font-weight: 600;
+    text-align: left;
+}
+
+.loan-table th,
+.loan-table td {
+    padding: 18px;
+    border-bottom: 1px solid var(--border-color);
+    text-align: left;
+    white-space: nowrap;
+}
+
+.loan-table th {
+    background: var(--surface-elevated);
+    color: var(--text-color);
+    font-size: 13px;
+}
+
+.loan-table td {
+    font-size: 14px;
+}
+
+.loan-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.loan-table tbody tr {
+    cursor: pointer;
+}
+
+.loan-table tbody tr:hover {
+    background: color-mix(in srgb, var(--secondary-color) 8%, transparent);
+}
+
+.loan-table tbody tr:focus-visible {
+    outline: 2px solid var(--secondary-color);
+    outline-offset: -2px;
+}
+
+.loan-table tbody tr[aria-disabled="true"] {
+    cursor: default;
+}
+
+.loan-table tbody tr.is-selected {
+    background: color-mix(in srgb, var(--accent-color) 28%, transparent);
+}
+
+.loan-table tbody tr.is-selected td:first-child {
+    box-shadow: inset 4px 0 0 var(--accent-color);
+}
+
+.loan-table tbody tr.is-selected td:first-child::after {
+    content: " ✓";
+    color: var(--accent-color);
+}
+
+/* ============================== */
+/* Mobile: one card per loan */
+/* ============================== */
+
+@media (max-width: 650px) {
+    .loan-table,
+    .loan-table caption,
+    .loan-table tbody,
+    .loan-table tbody tr,
+    .loan-table td {
+        display: block;
+    }
+
+    /* hidden visually, still available to screen readers */
+    .loan-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .loan-table tbody tr {
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .loan-table tbody tr:last-child {
+        border-bottom: 0;
+    }
+
+    .loan-table td {
+        padding: 4px 0;
+        border-bottom: 0;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .loan-table td:first-child {
+        font-size: 16px;
+        font-weight: 600;
+    }
+
+    .loan-table td:nth-child(n + 3) {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        text-align: right;
+    }
+
+    .loan-table td:nth-child(n + 3)::before {
+        color: var(--text-secondary);
+        text-align: left;
+    }
+
+    .loan-table td:nth-child(3)::before {
+        content: "Максимален износ";
+    }
+    .loan-table td:nth-child(4)::before {
+        content: "Рок";
+    }
+    .loan-table td:nth-child(5)::before {
+        content: "Номинална каматна стапка";
+    }
+    .loan-table td:nth-child(6)::before {
+        content: "СВТ";
+    }
+
+    /* move the selection bar from the first cell to the whole card */
+    .loan-table tbody tr.is-selected {
+        box-shadow: inset 4px 0 0 var(--accent-color);
+    }
+
+    .loan-table tbody tr.is-selected td:first-child {
+        box-shadow: none;
+    }
+}
+
+/* ============================== */
 /* Responsive */
 /* ============================== */
 
