@@ -1,8 +1,13 @@
 "use strict";
 
-import { formatNumber, formatAmount, formatPercentage, formatBoolean } from "../core/formatting.js";
+import {
+    formatNumber,
+    formatAmount,
+    formatPercentage,
+    formatBoolean,
+} from "../../core/formatting.js";
 
-import { escapeHTML } from "../core/helpers.js";
+import { escapeHTML } from "../../core/helpers.js";
 
 function renderComparisonSection(title, icon, rows, loan1, loan2) {
     const tableRows = rows

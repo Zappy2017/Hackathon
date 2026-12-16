@@ -1,7 +1,7 @@
 "use strict";
 
-import { formatPercentage } from "../core/formatting.js";
-import { getNumericValue, escapeHTML } from "../core/helpers.js";
+import { formatPercentage } from "../../core/formatting.js";
+import { getNumericValue, escapeHTML } from "../../core/helpers.js";
 
 export function renderSummary(container, loan1, loan2) {
     const comparisons = [

@@ -1,6 +1,6 @@
 "use strict";
 
-import { escapeHTML } from "../core/helpers.js";
+import { escapeHTML } from "../../core/helpers.js";
 
 export function renderEmptyState(containers, title, message, icon) {
     containers.products.innerHTML = `

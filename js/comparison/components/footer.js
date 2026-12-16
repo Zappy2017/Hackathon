@@ -1,7 +1,7 @@
 "use strict";
 
-import { formatDate } from "../core/formatting.js";
-import { escapeHTML, getSafeURL } from "../core/helpers.js";
+import { formatDate } from "../../core/formatting.js";
+import { escapeHTML, getSafeURL } from "../../core/helpers.js";
 
 export function renderFooter(container, loan1, loan2) {
     const dates = [loan1.timestamp, loan2.timestamp]

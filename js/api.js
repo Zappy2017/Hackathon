@@ -3,6 +3,8 @@
 // Every function is used like a GET with params, e.g. getDeposits({ BankId: 3 }).
 // The "POST" endpoints are called with a JSON body internally (empty {} = no filters).
 
+"use strict";
+
 const BASE_URL = "https://sporedi.nbrm.mk/to/api/public/";
 
 // Remove undefined/null/"" values so they don't get sent as filters

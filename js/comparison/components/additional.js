@@ -1,6 +1,6 @@
 "use strict";
 
-import { escapeHTML } from "../core/helpers.js";
+import { escapeHTML } from "../../core/helpers.js";
 
 export function renderAdditionalInformation(container, loan1, loan2) {
     container.innerHTML = `

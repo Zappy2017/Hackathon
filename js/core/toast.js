@@ -1,3 +1,5 @@
+"use strict";
+
 /* toast.js - shared toast helper */
 (function () {
     function ensureContainer() {
