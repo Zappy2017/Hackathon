@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <title>Hackathon Template</title>
+
+        <link
+            rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+        />
+        <link rel="stylesheet" href="css/style.css" />
+        <link rel="stylesheet" href="css/calculators.css" />
+    </head>
+
+    <body>
+        <div data-component="navbar"></div>
+
+        <main class="calculators-page">
+            <section class="calculators-header">
+                <span class="section-label">
+                    <i class="fa-solid fa-calculator"></i>
+                    FINANCIAL TOOLS
+                </span>
+
+                <h1>Financial Calculators</h1>
+
+                <p>
+                    Plan ahead and explore your financial possibilities with our easy-to-use
+                    calculators.
+                </p>
+            </section>
+
+            <section class="calculator-grid">
+                <!-- Deposit Calculator -->
+                <a href="deposit-calculator.html" class="calculator-card">
+                    <div class="calculator-icon deposit-icon">
+                        <i class="fa-solid fa-piggy-bank"></i>
+                    </div>
+
+                    <div class="calculator-content">
+                        <span class="calculator-category">SAVINGS</span>
+
+                        <h2>Deposit Calculator</h2>
+
+                        <p>
+                            Discover how your savings can grow over time. Calculate potential
+                            interest earnings and estimate your final deposit amount.
+                        </p>
+                    </div>
+
+                    <div class="calculator-action">
+                        <span>Calculate deposits</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                </a>
+
+                <!-- Loan Calculator -->
+                <a href="loan-calculator.html" class="calculator-card">
+                    <div class="calculator-icon loan-icon">
+                        <i class="fa-solid fa-house"></i>
+                    </div>
+
+                    <div class="calculator-content">
+                        <span class="calculator-category">BORROWING</span>
+
+                        <h2>Loan Calculator</h2>
+
+                        <p>
+                            Estimate your monthly loan installments, explore interest rates and
+                            understand the total cost of borrowing.
+                        </p>
+                    </div>
+
+                    <div class="calculator-action">
+                        <span>Calculate loans</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                </a>
+            </section>
+
+            <section class="calculator-info">
+                <div class="info-icon">
+                    <i class="fa-solid fa-lightbulb"></i>
+                </div>
+
+                <div>
+                    <h3>Make informed financial decisions</h3>
+                    <p>
+                        Our calculators provide estimates to help you understand different financial
+                        options. Actual bank terms and offers may vary.
+                    </p>
+                </div>
+            </section>
+        </main>
+
+        <div data-component="footer"></div>
+
+        <script src="assets/components.js"></script>
+    </body>
+</html>
