@@ -294,3 +294,16 @@ body,
         padding: 20px 16px;
     }
 }
+
+tr[data-loan-id] {
+    cursor: pointer;
+}
+tr[data-loan-id]:hover {
+    background: color-mix(in srgb, var(--secondary-color) 8%, transparent);
+}
+tr[data-loan-id].is-selected {
+    background: color-mix(in srgb, var(--accent-color) 16%, transparent);
+}
+tr[data-loan-id].is-selected td:first-child {
+    box-shadow: inset 4px 0 0 var(--accent-color);
+}
