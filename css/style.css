@@ -43,7 +43,7 @@
     :root {
         color-scheme: dark;
 
-        --primary-color: #06d6a0;
+        --primary-color: #4c91a8;
         --secondary-color: #32a9d1;
 
         --accent-color: #06d6a0;
@@ -336,5 +336,84 @@ body {
     .link-container a.active {
         background: none;
         color: var(--secondary-color);
+    }
+}
+
+/* ============================== */
+/* Footer */
+/* ============================== */
+
+.site-footer {
+    margin-top: 60px;
+    padding: 28px max(20px, calc((100% - var(--max-width)) / 2)) 16px;
+    background: var(--primary-color);
+    color: white;
+}
+
+.footer-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding-bottom: 24px;
+}
+
+.footer-logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.footer-logo img {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+}
+
+.footer-plus {
+    color: var(--accent-color);
+}
+
+.footer-content p {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.82rem;
+    text-align: center;
+    flex: 1;
+}
+
+.footer-links {
+    display: flex;
+    gap: 22px;
+}
+
+.footer-links a {
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 0.82rem;
+    transition: color 0.2s;
+}
+
+.footer-links a:hover {
+    color: var(--accent-color);
+}
+
+.footer-bottom {
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    color: rgba(255, 255, 255, 0.55);
+    font-size: 0.75rem;
+    text-align: center;
+}
+
+@media (max-width: 768px) {
+    .footer-content {
+        flex-direction: column;
+        gap: 16px;
+        text-align: center;
+    }
+
+    .footer-links {
+        gap: 20px;
     }
 }
