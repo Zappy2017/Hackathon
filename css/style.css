@@ -448,3 +448,220 @@ body {
         gap: 20px;
     }
 }
+
+/* ============================== */
+/* Compare Pill */
+/* ============================== */
+
+/* Uses the variables and Inter import from your main stylesheet */
+.compare-pill {
+    position: fixed;
+    left: 50%;
+    bottom: 16px;
+    transform: translateX(-50%);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: max-content;
+    max-width: calc(100vw - 16px);
+    box-sizing: border-box;
+    padding: 8px;
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    background: var(--surface-elevated);
+    color: var(--text-color);
+    box-shadow: var(--shadow);
+    font-family: var(--font-main);
+}
+
+.compare-pill[hidden] {
+    display: none;
+}
+
+.compare-pill-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 0 8px 0 4px;
+}
+
+.compare-pill-item + .compare-pill-item {
+    border-left: 1px solid var(--border-color);
+    padding-left: 12px;
+}
+
+.compare-pill-logo {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #fff;
+    object-fit: contain;
+}
+
+.compare-pill-logo:not([src]) {
+    visibility: hidden;
+}
+
+.compare-pill-item.empty .compare-pill-logo {
+    visibility: visible;
+    box-sizing: border-box;
+    border: 2px dashed var(--text-secondary);
+    background: transparent;
+}
+
+.compare-pill-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+.compare-pill-bank,
+.compare-pill-id {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.compare-pill-bank {
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+.compare-pill-id {
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+}
+
+.compare-pill-go,
+.compare-pill-close {
+    flex-shrink: 0;
+    height: 40px;
+    border: 0;
+    border-radius: 999px;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.compare-pill-go {
+    padding: 0 16px;
+    background: var(--accent-color);
+    color: #073b4c;
+    font-weight: 600;
+}
+
+.compare-pill-go:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.compare-pill-close {
+    width: 40px;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 1.4rem;
+}
+
+@media (max-width: 768px) {
+    .compare-pill {
+        bottom: calc(var(--nav-height-mobile) + 12px + env(safe-area-inset-bottom, 0px));
+    }
+}
+
+@media (max-width: 480px) {
+    .compare-pill {
+        gap: 4px;
+    }
+    .compare-pill-info {
+        max-width: 64px;
+    }
+    .compare-pill-logo {
+        width: 24px;
+        height: 24px;
+    }
+    .compare-pill-go {
+        padding: 0 10px;
+    }
+    .compare-pill-close {
+        width: 32px;
+    }
+}
+
+/* ============================== */
+/* Compare Pill */
+/* ============================== */
+
+#toast-container {
+    position: fixed;
+    top: calc(var(--nav-height) + 12px);
+    right: 16px;
+    z-index: 1100;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    pointer-events: none;
+}
+
+.toast {
+    box-sizing: border-box;
+    max-width: min(360px, calc(100vw - 32px));
+    padding: 12px 16px;
+    border: 1px solid var(--border-color);
+    border-left: 4px solid var(--info-color);
+    border-radius: var(--border-radius);
+    background: var(--surface-elevated);
+    color: var(--text-color);
+    box-shadow: var(--shadow);
+    font-family: var(--font-main);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    pointer-events: auto;
+    opacity: 0;
+    transform: translateY(-8px);
+    transition:
+        opacity 220ms ease,
+        transform 220ms ease;
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* must come after .show */
+.toast.hide {
+    opacity: 0;
+    transform: translateY(-8px);
+}
+
+.toast.success {
+    border-left-color: var(--success-color);
+}
+.toast.error {
+    border-left-color: var(--danger-color);
+}
+.toast.warning {
+    border-left-color: var(--warning-color);
+}
+.toast.info {
+    border-left-color: var(--info-color);
+}
+
+@media (max-width: 768px) {
+    #toast-container {
+        top: calc(var(--nav-top-height-mobile) + 8px + env(safe-area-inset-top, 0px));
+        left: 16px;
+        align-items: center;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .toast {
+        transition: none;
+    }
+}
