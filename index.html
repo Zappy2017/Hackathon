@@ -16,13 +16,15 @@
         <!-- navbar injected as a component -->
         <div data-component="navbar"></div>
 
-        <div class="container">
-            <!-- Actions (title + search are injected here by JS) -->
-        </div>
+        <main style="min-height: 100dvh">
+            <div class="container">
+                <!-- Actions (title + search are injected here by JS) -->
+            </div>
 
-        <div id="banks-container" class="container">
-            <!-- Inner Card JS Injected -->
-        </div>
+            <div id="banks-container" class="container">
+                <!-- Inner Card JS Injected -->
+            </div>
+        </main>
 
         <!-- Footer injected as a component -->
         <div data-component="footer"></div>
@@ -31,6 +33,8 @@
         <!-- Here should be written the structure for each popup needed then in js use them as components -->
 
         <script src="assets/components.js"></script>
+        <script src="/js/core/toast.js"></script>
+        <script src="/js/core/compare.js" type="module"></script>
         <script src="js/index/index.js" type="module"></script>
     </body>
 </html>
