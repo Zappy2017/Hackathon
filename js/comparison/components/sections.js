@@ -1,5 +1,4 @@
 import { categoryLabel, t } from "../../core/i18n.js";
-
 import {
     formatCurrency,
     formatMonths,
@@ -7,23 +6,18 @@ import {
     formatPercentage,
     formatBoolean,
 } from "../../core/formatting.js";
-
 import { escapeHTML } from "../../core/helpers.js";
+import { depositLabels, depositMinimum, depositTerm } from "../deposits.js";
 
-function renderComparisonSection(title, icon, rows, loan1, loan2) {
+function renderComparisonSection(title, icon, rows, first, second) {
     const tableRows = rows
-        .map((row) => {
-            const value1 = row.formatter(loan1[row.field], loan1);
-            const value2 = row.formatter(loan2[row.field], loan2);
-
-            return `
-                <tr>
-                    <td>${row.label}</td>
-                    <td>${value1}</td>
-                    <td>${value2}</td>
-                </tr>
-            `;
-        })
+        .map(([label, format]) => `
+            <tr>
+                <td>${t(label)}</td>
+                <td>${escapeHTML(format(first))}</td>
+                <td>${escapeHTML(format(second))}</td>
+            </tr>
+        `)
         .join("");
 
     return `
@@ -41,8 +35,8 @@ function renderComparisonSection(title, icon, rows, loan1, loan2) {
                     <thead>
                         <tr>
                             <th>${t("compare.feature")}</th>
-                            <th>${escapeHTML(loan1.bankDescription)}</th>
-                            <th>${escapeHTML(loan2.bankDescription)}</th>
+                            <th>${escapeHTML(first.bankDescription)}</th>
+                            <th>${escapeHTML(second.bankDescription)}</th>
                         </tr>
                     </thead>
 
@@ -55,72 +49,39 @@ function renderComparisonSection(title, icon, rows, loan1, loan2) {
     `;
 }
 
-export function renderSections(container, loan1, loan2) {
-    const sections = [
-        {
-            title: t("compare.rates"),
-            icon: "fa-solid fa-percent",
-            rows: [
-                {
-                    label: t("loan.nominalRate"),
-                    field: "nominalInterestRate",
-                    formatter: (value) => formatPercentage(value),
-                },
-                {
-                    label: t("loan.totalCost"),
-                    field: "totalCostRate",
-                    formatter: (value) => formatPercentage(value),
-                },
-                {
-                    label: t("loan.rateType"),
-                    field: "interesetRateTypeDescription",
-                    formatter: (value) => escapeHTML(categoryLabel(value) || t("common.noData")),
-                },
-            ],
-        },
-        {
-            title: t("compare.terms"),
-            icon: "fa-solid fa-file-contract",
-            rows: [
-                {
-                    label: t("loan.maxAmount"),
-                    field: "maxAmount",
-                    formatter: (value, loan) => escapeHTML(formatAmount(value, loan.currencyDescription)),
-                },
-                {
-                    label: t("loan.maxTerm"),
-                    field: "deadlineMonths",
-                    formatter: (value) => formatMonths(value),
-                },
-                {
-                    label: t("common.currency"),
-                    field: "currencyDescription",
-                    formatter: (value) => escapeHTML(formatCurrency(value) || t("common.noData")),
-                },
-                {
-                    label: t("loan.isSecured"),
-                    field: "isLoanSecured",
-                    formatter: (value) => formatBoolean(value),
-                },
-                {
-                    label: t("loan.incomeType"),
-                    field: "incomeTypeDescription",
-                    formatter: (value) => escapeHTML(categoryLabel(value) || t("common.noData")),
-                },
-                {
-                    label: t("loan.fxClause"),
-                    field: "foreignExchangeClause",
-                    formatter: (value) => typeof value === "boolean"
-                        ? formatBoolean(value)
-                        : escapeHTML(value || t("common.noData")),
-                },
-            ],
-        },
+export function renderSections(container, first, second, isDeposit) {
+    const rates = [
+        ["loan.nominalRate", (product) => formatPercentage(product.nominalInterestRate)],
     ];
+    if (!isDeposit) {
+        rates.push(["loan.totalCost", (loan) => formatPercentage(loan.totalCostRate)]);
+    }
+    rates.push(["loan.rateType", (product) =>
+        categoryLabel(product.interesetRateTypeDescription ?? product.interestRateTypeDescription)
+            || t("common.noData")]);
 
-    container.innerHTML = sections
-        .map((section) =>
-            renderComparisonSection(section.title, section.icon, section.rows, loan1, loan2)
-        )
-        .join("");
+    const currency = ["common.currency", (product) =>
+        formatCurrency(product.currencyDescription) || t("common.noData")];
+    const terms = isDeposit
+        ? [
+            ["deposit.minimum", depositMinimum],
+            ["deposit.term", depositTerm],
+            currency,
+            ["bank.sightDeposit", (deposit) => formatBoolean(deposit.isSightDeposit)],
+        ]
+        : [
+            ["loan.maxAmount", (loan) => formatAmount(loan.maxAmount, loan.currencyDescription)],
+            ["loan.maxTerm", (loan) => formatMonths(loan.deadlineMonths)],
+            currency,
+            ["loan.isSecured", (loan) => formatBoolean(loan.isLoanSecured)],
+            ["loan.incomeType", (loan) => categoryLabel(loan.incomeTypeDescription) || t("common.noData")],
+            ["loan.fxClause", ({ foreignExchangeClause }) => typeof foreignExchangeClause === "boolean"
+                ? formatBoolean(foreignExchangeClause)
+                : foreignExchangeClause || t("common.noData")],
+        ];
+
+    const termsTitle = isDeposit ? depositLabels().terms : t("compare.terms");
+    container.innerHTML =
+        renderComparisonSection(t("compare.rates"), "fa-solid fa-percent", rates, first, second) +
+        renderComparisonSection(termsTitle, "fa-solid fa-file-contract", terms, first, second);
 }

@@ -1,33 +1,26 @@
 import { categoryLabel, t } from "../../core/i18n.js";
-
+import { formatCurrency } from "../../core/formatting.js";
 import { escapeHTML } from "../../core/helpers.js";
+import { depositTerm } from "../deposits.js";
 
-export function renderProductCards(container, loan1, loan2) {
-    container.innerHTML = `
-        <div class="product-heading">
-            <div class="product-info">
-                <span class="product-label">
-                    <i class="fa-solid fa-building-columns"></i>
-                    ${t("compare.bank", { number: 1 })}
-                </span>
+export function renderProductCards(container, first, second, isDeposit) {
+    container.innerHTML = [first, second].map((product, index) => {
+        const description = isDeposit
+            ? [depositTerm(product), formatCurrency(product.currencyDescription)].filter(Boolean).join(" · ")
+            : categoryLabel(product.loanTypeDescription) || t("common.loan");
 
-                <h2>${escapeHTML(loan1.bankDescription)}</h2>
+        return `
+            <div class="product-heading">
+                <div class="product-info">
+                    <span class="product-label">
+                        <i class="fa-solid fa-building-columns"></i>
+                        ${t("compare.bank", { number: index + 1 })}
+                    </span>
 
-                <p>${escapeHTML(categoryLabel(loan1.loanTypeDescription) || t("common.loan"))}</p>
+                    <h2>${escapeHTML(product.bankDescription)}</h2>
+                    <p>${escapeHTML(description)}</p>
+                </div>
             </div>
-        </div>
-
-        <div class="product-heading">
-            <div class="product-info">
-                <span class="product-label">
-                    <i class="fa-solid fa-building-columns"></i>
-                    ${t("compare.bank", { number: 2 })}
-                </span>
-
-                <h2>${escapeHTML(loan2.bankDescription)}</h2>
-
-                <p>${escapeHTML(categoryLabel(loan2.loanTypeDescription) || t("common.loan"))}</p>
-            </div>
-        </div>
-    `;
+        `;
+    }).join("");
 }

@@ -1,62 +1,47 @@
 import { t } from "../../core/i18n.js";
-
 import { formatPercentage } from "../../core/formatting.js";
 import { getNumericValue, escapeHTML } from "../../core/helpers.js";
+import { depositLabels } from "../deposits.js";
 
-export function renderSummary(container, loan1, loan2) {
-    const comparisons = [
-        {
-            title: t("loan.nominalRate"),
-            value1: loan1.nominalInterestRate,
-            value2: loan2.nominalInterestRate,
-            formatter: formatPercentage,
-        },
-        {
-            title: t("loan.totalCost"),
-            value1: loan1.totalCostRate,
-            value2: loan2.totalCostRate,
-            formatter: formatPercentage,
-        },
-    ];
+export function renderSummary(container, first, second, isDeposit) {
+    const rates = [["loan.nominalRate", "nominalInterestRate"]];
+    if (!isDeposit) rates.push(["loan.totalCost", "totalCostRate"]);
 
-    container.innerHTML = comparisons
-        .map((item) => {
-            const value1 = getNumericValue(item.value1);
-            const value2 = getNumericValue(item.value2);
+    container.innerHTML = rates.map(([label, field]) => {
+        const value1 = getNumericValue(first[field]);
+        const value2 = getNumericValue(second[field]);
+        let better;
+        let note;
 
-            const firstIsBetter = value1 !== null && value2 !== null && value1 < value2;
+        if (value1 === null || value2 === null) {
+            note = t("compare.insufficient");
+        } else if (value1 === value2) {
+            note = t("compare.equal");
+        } else {
+            const firstIsBetter = isDeposit ? value1 > value2 : value1 < value2;
+            better = firstIsBetter ? first : second;
+            const bank = better.bankDescription;
+            note = isDeposit ? depositLabels().higher(bank) : t("compare.lower", { bank });
+        }
 
-            const secondIsBetter = value1 !== null && value2 !== null && value2 < value1;
+        return `
+            <div class="summary-item">
+                <h3>${t(label)}</h3>
 
-            return `
-                <div class="summary-item">
-                    <h3>${item.title}</h3>
+                <div class="summary-values">
+                    <span class="${better === first ? "better-value" : ""}">
+                        ${formatPercentage(value1)}
+                    </span>
 
-                    <div class="summary-values">
-                        <span class="${firstIsBetter ? "better-value" : ""}">
-                            ${item.formatter(item.value1)}
-                        </span>
+                    <span class="summary-vs">${t("compare.vs")}</span>
 
-                        <span class="summary-vs">${t("compare.vs")}</span>
-
-                        <span class="${secondIsBetter ? "better-value" : ""}">
-                            ${item.formatter(item.value2)}
-                        </span>
-                    </div>
-
-                    <p class="summary-note">
-                        ${
-                            firstIsBetter
-                                ? escapeHTML(t("compare.lower", { bank: loan1.bankDescription }))
-                                : secondIsBetter
-                                  ? escapeHTML(t("compare.lower", { bank: loan2.bankDescription }))
-                                  : value1 !== null && value2 !== null
-                                    ? t("compare.equal")
-                                    : t("compare.insufficient")
-                        }
-                    </p>
+                    <span class="${better === second ? "better-value" : ""}">
+                        ${formatPercentage(value2)}
+                    </span>
                 </div>
-            `;
-        })
-        .join("");
+
+                <p class="summary-note">${escapeHTML(note)}</p>
+            </div>
+        `;
+    }).join("");
 }

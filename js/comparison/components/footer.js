@@ -1,10 +1,10 @@
 import { t } from "../../core/i18n.js";
-
 import { formatDate } from "../../core/formatting.js";
 import { escapeHTML, getSafeURL } from "../../core/helpers.js";
+import { depositLabels } from "../deposits.js";
 
-export function renderFooter(container, loan1, loan2) {
-    const dates = [loan1.timestamp, loan2.timestamp]
+export function renderFooter(container, first, second, isDeposit) {
+    const dates = [first.timestamp, second.timestamp]
         .filter(Boolean)
         .map((value) => new Date(value))
         .filter((date) => !Number.isNaN(date.getTime()));
@@ -13,35 +13,25 @@ export function renderFooter(container, loan1, loan2) {
         ? new Date(Math.max(...dates.map((date) => date.getTime())))
         : null;
 
-    const url1 = getSafeURL(loan1.urlLoan);
-    const url2 = getSafeURL(loan2.urlLoan);
+    const links = [first, second].map((product) => {
+        const url = getSafeURL(isDeposit ? product.urlDeposit : product.urlLoan);
+        if (!url) return "";
+
+        const bank = product.bankDescription;
+        const label = isDeposit ? depositLabels().details(bank) : t("compare.details", { bank });
+        return `
+            <a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                ${escapeHTML(label)}
+            </a>
+        `;
+    });
 
     container.innerHTML = `
         <p>
             <i class="fa-regular fa-clock"></i>
             ${latestDate ? t("compare.lastUpdated", { date: formatDate(latestDate) }) : t("common.noData")}
         </p>
-
-        ${
-            url1
-                ? `
-            <a href="${escapeHTML(url1)}" target="_blank" rel="noopener noreferrer">
-                <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                ${escapeHTML(t("compare.details", { bank: loan1.bankDescription }))}
-            </a>
-        `
-                : ""
-        }
-
-        ${
-            url2
-                ? `
-            <a href="${escapeHTML(url2)}" target="_blank" rel="noopener noreferrer">
-                <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                ${escapeHTML(t("compare.details", { bank: loan2.bankDescription }))}
-            </a>
-        `
-                : ""
-        }
+        ${links.join("")}
     `;
 }

@@ -1,7 +1,8 @@
 import { onLanguageChange } from "../core/i18n.js";
 
-import { getLoans } from "../api.js";
+import { getDeposits, getLoans } from "../api.js";
 
+import { renderHeading } from "./components/heading.js";
 import { renderProductCards } from "./components/products.js";
 import { renderSummary } from "./components/summary.js";
 import { renderSections } from "./components/sections.js";
@@ -25,71 +26,57 @@ const containers = {
 
 const params = new URLSearchParams(window.location.search);
 
-const loanId1 = params.get("loan1");
-const loanId2 = params.get("loan2");
+const depositIds = [params.get("deposit1"), params.get("deposit2")];
+const isDeposit = depositIds.every(Boolean);
+const [id1, id2] = isDeposit ? depositIds : [params.get("loan1"), params.get("loan2")];
 
 // Main
 
 async function initializeComparison() {
-    if (!loanId1 || !loanId2) {
-        renderEmptyState(
-            containers,
-            "compare.select",
-            "compare.instructions",
-            "fa-solid fa-scale-balanced"
-        );
-
-        return;
+    if (!id1 || !id2) {
+        return renderEmptyState(containers, "select", isDeposit);
     }
 
-    if (loanId1 === loanId2) {
-        renderEmptyState(
-            containers,
-            "compare.same",
-            "compare.instructions",
-            "fa-solid fa-scale-balanced"
-        );
-
-        return;
+    if (id1 === id2) {
+        return renderEmptyState(containers, "same", isDeposit);
     }
+
+    renderHeading(isDeposit);
 
     try {
-        const response = await getLoans();
+        const response = isDeposit ? await getDeposits() : await getLoans();
+        const products = Array.isArray(response) ? response : response?.data;
 
-        const loans = Array.isArray(response) ? response : response?.data;
-
-        if (!Array.isArray(loans)) {
-            throw new Error("Unexpected response from the loans API");
+        if (response?.isSuccess === false || !Array.isArray(products)) {
+            throw new Error("Unexpected response from the comparison API");
         }
 
-        const loan1 = loans.find((loan) => String(loan.loanId) === loanId1);
+        const findProduct = (id) => products.find((product) => {
+            const productId = isDeposit ? product.depozitId ?? product.depositId : product.loanId;
+            return productId != null && String(productId) === id;
+        });
+        const first = findProduct(id1);
+        const second = findProduct(id2);
 
-        const loan2 = loans.find((loan) => String(loan.loanId) === loanId2);
-
-        if (!loan1 || !loan2) {
-            renderEmptyState(containers, "compare.error", "compare.missing", "fa-solid fa-triangle-exclamation");
-            return;
+        if (!first || !second) {
+            return renderEmptyState(containers, "missing", isDeposit);
         }
 
         function render() {
-            renderProductCards(containers.products, loan1, loan2);
-            renderSummary(containers.summary, loan1, loan2);
-            renderSections(containers.sections, loan1, loan2);
-            renderAdditionalInformation(containers.additional, loan1, loan2);
-            renderDisclaimer(containers.disclaimer);
-            renderFooter(containers.footer, loan1, loan2);
+            renderHeading(isDeposit);
+            renderProductCards(containers.products, first, second, isDeposit);
+            renderSummary(containers.summary, first, second, isDeposit);
+            renderSections(containers.sections, first, second, isDeposit);
+            renderAdditionalInformation(containers.additional, first, second);
+            renderDisclaimer(containers.disclaimer, isDeposit);
+            renderFooter(containers.footer, first, second, isDeposit);
         }
         render();
         onLanguageChange(render);
     } catch (error) {
         console.error("Comparison error:", error);
 
-        renderEmptyState(
-            containers,
-            "compare.error",
-            "loan.loadError",
-            "fa-solid fa-triangle-exclamation"
-        );
+        renderEmptyState(containers, "loadError", isDeposit);
     }
 }
 

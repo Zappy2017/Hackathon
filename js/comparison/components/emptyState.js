@@ -1,5 +1,7 @@
 import { categoryLabel, onLanguageChange, t } from "../../core/i18n.js";
 import { formatAmount, formatNumber, formatPercentage } from "../../core/formatting.js";
+import { depositLabels, depositMinimum, depositTerm } from "../deposits.js";
+import { renderHeading } from "./heading.js";
 import {
     getLoans,
     getDeposits,
@@ -33,16 +35,14 @@ async function getBanksFull() {
     );
 }
 
-export function renderEmptyState(containers, title, message, icon) {
+export function renderEmptyState(containers, reason, isDeposit) {
     containers.products.innerHTML = `
         <div class="comparison-empty">
-            <i class="${icon}"></i>
-            <h2 data-i18n="${title}">${t(title)}</h2>
-            <p data-i18n="${message}">${t(message)}</p>
+            <i aria-hidden="true"></i>
+            <h2></h2>
+            <p></p>
 
-            <div class="loan-picker" aria-live="polite">
-                <p data-i18n="loan.loading">${t("loan.loading")}</p>
-            </div>
+            <div class="loan-picker" aria-live="polite"></div>
 
             <a href="index.html" class="back-link">
                 <i class="fa-solid fa-arrow-left"></i>
@@ -57,7 +57,23 @@ export function renderEmptyState(containers, title, message, icon) {
     containers.disclaimer.innerHTML = "";
     containers.footer.innerHTML = "";
 
-    renderLoanTable(containers.products.querySelector(".loan-picker"));
+    const empty = containers.products.querySelector(".comparison-empty");
+    const initial = isDeposit ? "deposits" : "loans";
+    renderPicker(empty.querySelector(".loan-picker"), initial, (active) => {
+        const deposits = active === "deposits";
+        const state = active === initial ? reason : "select";
+        const error = state === "missing" || state === "loadError";
+        const label = (key) => deposits ? depositLabels()[key] : t(`compare.${key}`);
+
+        renderHeading(deposits);
+        empty.querySelector("i").className = error
+            ? "fa-solid fa-triangle-exclamation"
+            : "fa-solid fa-scale-balanced";
+        empty.querySelector("h2").textContent = error ? t("compare.error") : label(state);
+        empty.querySelector("p").textContent = state === "loadError"
+            ? t(deposits ? "bank.depositError" : "loan.loadError")
+            : label(state === "missing" ? "missing" : "instructions");
+    });
 }
 
 // Same keys as compare.js
@@ -95,30 +111,30 @@ const FILTERS = {
     loans: [
         {
             param: "loanTypeId",
-            label: "filter.loanType",
+            label: "loan.type",
             load: () => getLoanTypes(),
             format: (text) => categoryLabel(text),
         },
         {
             param: "interesetRateTypeId",
-            label: "filter.rateType",
+            label: "loan.rateType",
             load: () => getInterestRateTypes(),
         },
-        { param: "currencyId", label: "filter.currency", load: () => getCurrencies() },
+        { param: "currencyId", label: "common.currency", load: () => getCurrencies() },
         {
             param: "deadlineMonths",
-            label: "filter.term",
+            label: "common.term",
             load: () => getLoanDeadlineMonths(),
             format: (text) => months(text),
         },
-        { param: "incomeTypeId", label: "filter.income", load: () => getIncomeTypes() },
+        { param: "incomeTypeId", label: "loan.incomeType", load: () => getIncomeTypes() },
         {
             param: "isLoanSecured",
-            label: "filter.secured",
+            label: "loan.isSecured",
             // No API function for this one
             load: async () => [
-                { id: true, name: "filter.yes" },
-                { id: false, name: "filter.no" },
+                { id: true, name: "common.yes" },
+                { id: false, name: "common.no" },
             ],
             format: (key) => t(key),
         },
@@ -126,13 +142,14 @@ const FILTERS = {
     deposits: [
         {
             param: "interesetRateTypeId",
-            label: "filter.rateType",
+            label: "loan.rateType",
             load: () => getInterestRateTypes(),
+            format: (text) => categoryLabel(text),
         },
-        { param: "currencyId", label: "filter.currency", load: () => getCurrencies() },
+        { param: "currencyId", label: "common.currency", load: () => getCurrencies() },
         {
             param: "deadlineMonths",
-            label: "filter.term",
+            label: "common.term",
             load: () => getDepositDeadlineMonths(),
             format: (text) => months(text),
         },
@@ -162,14 +179,14 @@ function renderFilters(form, key) {
                 <label class="filter">
                     <span>${t(label)}</span>
                     <select name="${param}">
-                        <option value="">${t("filter.all")}</option>
+                        <option value="">${t("finder.any")}</option>
                     </select>
                 </label>`
             )
             .join("") +
         `<button type="submit" class="filter-search">
             <i class="fa-solid fa-filter" aria-hidden="true"></i>
-            <span>${t("filter.search")}</span>
+            <span>${t("nav.search")}</span>
         </button>`;
 
     FILTERS[key].forEach(async ({ param, load, format }) => {
@@ -199,10 +216,9 @@ const TABLES = {
         idField: "loanId",
         selectable: true,
         loadingKey: "loan.loading",
-        label: "compare.loans",
-        emptyKey: "compare.noLoans",
+        label: "common.loans",
+        emptyMessage: () => t("compare.noLoans"),
         fetch: (params) => getLoans(params),
-        selectable: true,
         columns: [
             ["common.bank", (l) => l.bankDescription],
             ["common.loan", (l) => categoryLabel(l.loanTypeDescription)],
@@ -214,30 +230,24 @@ const TABLES = {
     },
     deposits: {
         type: "deposit",
-        idField: "depozitId",
+        idFields: ["depozitId", "depositId"],
         selectable: true,
-        loadingKey: "loan.loading",
-        label: "compare.deposits",
-        emptyKey: "compare.noDeposits",
+        loadingKey: "bank.loadingDeposits",
+        label: "common.deposits",
+        emptyMessage: () => depositLabels().empty,
         fetch: (params) => getDeposits(params),
         columns: [
             ["common.bank", (d) => d.bankDescription],
             // "intereset" is spelled this way in the API response
-            ["deposit.rateType", (d) => d.interesetRateTypeDescription],
-            ["deposit.maxAmount", (d) => formatAmount(d.maxAmount, d.currencyDescription)],
-            [
-                "common.term",
-                (d) => (d.isSightDeposit ? t("deposit.sight") : months(d.deadlineMonths)),
-            ],
+            ["loan.rateType", (d) => categoryLabel(d.interesetRateTypeDescription ?? d.interestRateTypeDescription)],
+            ["deposit.minimum", depositMinimum],
+            ["common.term", depositTerm],
             ["loan.nominalRate", (d) => percent(d.nominalInterestRate)],
         ],
     },
 };
 
-// Same name as before, so existing callers keep working
-function renderLoanTable(target) {
-    let active = "loans";
-
+function renderPicker(target, active, onToggle) {
     target.innerHTML = `
         <div class="table-toggle" role="group">
             ${Object.keys(TABLES)
@@ -253,6 +263,7 @@ function renderLoanTable(target) {
     const form = target.querySelector(".filters");
 
     const updateToggle = () => {
+        onToggle(active);
         buttons.forEach((button) => {
             const key = button.dataset.table;
             button.textContent = t(TABLES[key].label);
@@ -337,7 +348,7 @@ function addLogo(cell, item, logos) {
 }
 
 async function renderTableView(target, config, params) {
-    const { columns, selectable, emptyKey, type, idField, idFields = [idField] } = config;
+    const { columns, selectable, type, idField, idFields = [idField] } = config;
 
     target.innerHTML = `
         <div class="table-loading" role="status">
@@ -347,15 +358,22 @@ async function renderTableView(target, config, params) {
     `;
 
     try {
-        const { isSuccess, data: items } = await config.fetch(params);
+        const response = await config.fetch(params);
+        const items = Array.isArray(response) ? response : response?.data;
 
         // The view may have been switched or re-rendered while we were waiting
         if (!target.isConnected) return;
 
-        if (!isSuccess) throw new Error("Request was not successful");
+        if (response?.isSuccess === false || !Array.isArray(items)) {
+            throw new Error("Request was not successful");
+        }
 
-        if (!items?.length) {
-            target.innerHTML = `<p data-i18n="${emptyKey}">${t(emptyKey)}</p>`;
+        if (!items.length) {
+            const message = document.createElement("p");
+            const updateMessage = () => { message.textContent = config.emptyMessage(); };
+            target.replaceChildren(message);
+            updateMessage();
+            onLanguageChange(updateMessage);
             return;
         }
 
@@ -467,7 +485,8 @@ async function renderTableView(target, config, params) {
         console.error("Failed to load table:", error);
 
         if (target.isConnected) {
-            target.innerHTML = `<p data-i18n="compare.refresh">${t("compare.refresh")}</p>`;
+            const key = type === "deposit" ? "bank.depositError" : "compare.refresh";
+            target.innerHTML = `<p data-i18n="${key}">${t(key)}</p>`;
         }
     }
 }
