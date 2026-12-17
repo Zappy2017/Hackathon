@@ -47,6 +47,8 @@
     --footer-text: #e5edf4;
     --footer-text-secondary: #a5b5c4;
     --footer-border: #2b4053;
+
+    --on-primary: #ffffff; /* text on --primary-color */
 }
 
 @media (prefers-color-scheme: dark) {
@@ -81,6 +83,8 @@
         --navbar-border: #2b4053;
 
         --shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+
+        --on-primary: #073b4c;
     }
 }
 

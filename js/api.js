@@ -55,17 +55,37 @@ export const getInterestRateTypes = (params) => postAsGet("interestRateType", pa
 // params: { loanTypeId, description, isActive }
 export const getLoanTypes = (params) => postAsGet("loanType", params);
 
-// Response fields: loanId, bankDescription, incomeTypeDescription,
-// interesetRateTypeDescription, foreignExchangeClause, loanTypeDescription,
-// isLoanSecured, currencyDescription, maxAmount, deadlineMonths,
-// nominalInterestRate, totalCostRate, timestamp, urlLoan
-// Pass any of those field names as filters (confirm which ones the API accepts).
-export const getLoans = (params) => postAsGet("loan", params);
+// Converts a select value ("240") to a number, leaving empty values alone
+const toNumber = (value) =>
+    value === undefined || value === null || value === "" ? undefined : Number(value);
 
-// params: { BankId, InteresetRateTypeId, CurrencyId, MaxAmount, DeadlineMonths,
-//           IsSightDeposit, NominalInterestRate, IsForeignCurrency, AdditionalData,
-//           StartDate, EndDate, Page, PageSize, SortBy, SortOrder }
-export const getDeposits = (params) => postAsGet("deposit", params);
+// Converts "true"/"false" from a select to a real boolean
+const toBoolean = (value) =>
+    value === undefined || value === null || value === "" ? undefined : String(value) === "true";
+
+export const getLoans = ({
+    loanTypeId,
+    interesetRateTypeId, // spelled this way in the API
+    currencyId,
+    deadlineMonths,
+    incomeTypeId,
+    isLoanSecured,
+} = {}) =>
+    postAsGet("loan", {
+        loanTypeId,
+        interesetRateTypeId,
+        currencyId,
+        deadlineMonths: toNumber(deadlineMonths),
+        incomeTypeId,
+        isLoanSecured: toBoolean(isLoanSecured),
+    });
+
+export const getDeposits = ({ interesetRateTypeId, currencyId, deadlineMonths } = {}) =>
+    postAsGet("deposit", {
+        interesetRateTypeId,
+        currencyId,
+        deadlineMonths: toNumber(deadlineMonths),
+    });
 
 export default {
     getLoanDeadlineMonths,
