@@ -1,11 +1,9 @@
 "use strict";
 
-import { getBanks, getBankById, getLoans } from "../api.js";
+import * as api from "../api.js";
 import { t } from "./i18n.js";
 
-let loansRequest;
-let banksRequest;
-const logoRequests = new Map();
+const requests = {};
 
 async function unwrap(request) {
     const response = await request;
@@ -13,64 +11,53 @@ async function unwrap(request) {
     return response.data;
 }
 
-// Loan and deposit records identify their bank by its full name.
-async function getBankData(description) {
-    if (!description) return null;
-    banksRequest ??= unwrap(getBanks()).catch((error) => {
-        banksRequest = undefined;
+// fetch each list once and reuse it; retry next time if it fails
+function fetchOnce(name) {
+    requests[name] ??= unwrap(api[name]()).catch((error) => {
+        delete requests[name];
         throw error;
     });
-    const banks = await banksRequest;
-    const bank = banks.find((b) => b.description === description);
-    if (!bank) return { bankName: description };
-
-    const id = bank.bankId;
-    if (!logoRequests.has(id)) {
-        const request = unwrap(getBankById(id)).then((details) => {
-            const logo = details.logoBase64 || details.logo;
-            return logo ? `data:image/png;base64,${logo}` : "";
-        }).catch(() => {
-            logoRequests.delete(id);
-            return "";
-        });
-        logoRequests.set(id, request);
-    }
-    return { bankName: bank.shortName || description, logo: await logoRequests.get(id) };
+    return requests[name];
 }
 
-async function getLoanData(loanId) {
-    // fetch each list once and reuse it; retry next time if it fails
-    loansRequest ??= unwrap(getLoans()).catch((error) => {
-        loansRequest = undefined;
-        throw error;
-    });
-    const loans = await loansRequest;
-    const loan = loans.find((l) => String(l.loanId) === String(loanId));
-    return getBankData(loan?.bankDescription);
+async function getItemData(listName, idField, itemId) {
+    const [items, banks] = await Promise.all([fetchOnce(listName), fetchOnce("getBanks")]);
+
+    // stored IDs are strings, API IDs are numbers
+    const item = items.find((i) => String(i[idField]) === String(itemId));
+    if (!item) return null;
+
+    // items have no bankId, so match on the bank's full name
+    const bank = banks.find((b) => b.description === item.bankDescription);
+    if (!bank) return null;
+
+    const details = await unwrap(api.getBankById(bank.bankId));
+    const logo = details.logoBase64 || details.logo;
+
+    return {
+        bankName: bank.shortName,
+        logo: logo ? `data:image/png;base64,${logo}` : "",
+    };
 }
 
-const slot = `
-    <div class="compare-pill-item">
-        <img alt="" class="compare-pill-logo">
-        <div class="compare-pill-info">
-            <span class="compare-pill-bank"></span>
-            <span class="compare-pill-id"></span>
-        </div>
-    </div>
-`;
+window.getLoanData = (id) => getItemData("getLoans", "loanId", id);
+window.getDepositData = (id) => getItemData("getDeposits", "depozitId", id);
 
-export function createComparePill({ type, onCompare, onClear }) {
-    const deposits = type === "deposit";
-    const label = deposits ? "deposit.compare" : "compare.pill";
-    const placeholder = deposits ? "deposit.pickAnother" : "compare.pickAnother";
-    const pill = document.createElement("aside");
-    pill.className = "compare-pill";
-    pill.hidden = true;
-    pill.dataset.i18nAriaLabel = label;
-    pill.setAttribute("aria-label", t(label));
-    pill.setAttribute("aria-live", "polite");
-    pill.innerHTML = `
-        ${slot.repeat(2)}
+const comparePill = `
+    <aside class="compare-pill" data-i18n-aria-label="compare.pill" aria-label="${t("compare.pill")}" hidden>
+        ${[0, 1]
+            .map(
+                () => `
+            <div class="compare-pill-item">
+                <img alt="" class="compare-pill-logo">
+                <div class="compare-pill-info">
+                    <span class="compare-pill-bank"></span>
+                    <span class="compare-pill-id"></span>
+                </div>
+            </div>
+        `
+            )
+            .join("")}
         <button type="button" class="compare-pill-go"><span data-i18n="nav.compare">${t("nav.compare")}</span> &rarr;</button>
         <button type="button" class="compare-pill-close" data-i18n-aria-label="compare.clear" aria-label="${t("compare.clear")}">&times;</button>
     `;
@@ -120,17 +107,28 @@ export function createComparePill({ type, onCompare, onClear }) {
     };
 }
 
-function initLoanCompare() {
-    const KEY = "compareLoanIds";
-    window.getLoanData = getLoanData;
+(function () {
+    const KEYS = { loan: "compareLoanIds", deposit: "compareDepositIds" };
+    let renderCount = 0;
 
-    function readIds() {
+    function readIds(type) {
         try {
-            const ids = JSON.parse(localStorage.getItem(KEY));
+            const ids = JSON.parse(localStorage.getItem(KEYS[type]));
             return Array.isArray(ids) ? ids.slice(0, 2) : [];
         } catch {
             return [];
         }
+    }
+
+    // only one type can be selected at a time; loan is the default
+    function readSelection() {
+        const loanIds = readIds("loan");
+        if (loanIds.length) return { type: "loan", ids: loanIds };
+
+        const depositIds = readIds("deposit");
+        if (depositIds.length) return { type: "deposit", ids: depositIds };
+
+        return { type: "loan", ids: [] };
     }
 
     function showMessage(key, type) {
@@ -138,9 +136,9 @@ function initLoanCompare() {
         toast.dataset.i18n = key;
     }
 
-    function writeIds(ids) {
+    function writeIds(type, ids) {
         try {
-            localStorage.setItem(KEY, JSON.stringify(ids));
+            localStorage.setItem(KEYS[type], JSON.stringify(ids));
         } catch {
             showMessage("compare.storageError");
         }
@@ -148,32 +146,99 @@ function initLoanCompare() {
         renderComparePill();
     }
 
-    function addToCompare(loanId) {
-        const id = String(loanId);
-        const ids = readIds();
+    async function renderComparePill() {
+        const pill = document.querySelector(".compare-pill");
+        if (!pill) return;
+
+        const current = ++renderCount;
+        const { type, ids } = readSelection();
+
+        // State 0: nothing selected
+        if (!ids.length) {
+            pill.hidden = true;
+            return;
+        }
+
+        const getData = type === "deposit" ? window.getDepositData : window.getLoanData;
+
+        // getData may be sync or async
+        const items = await Promise.all(
+            ids.map(async (id) => {
+                try {
+                    return await getData(id);
+                } catch {
+                    return null;
+                }
+            })
+        );
+        if (current !== renderCount) return; // a newer render has started
+
+        pill.querySelectorAll(".compare-pill-item").forEach((element, i) => {
+            const id = ids[i];
+            const data = items[i];
+            const logo = element.querySelector(".compare-pill-logo");
+
+            element.classList.toggle("empty", !id);
+            if (data?.logo) logo.src = data.logo;
+            else logo.removeAttribute("src");
+
+            const bank = element.querySelector(".compare-pill-bank");
+            if (data?.bankName) {
+                delete bank.dataset.i18n;
+                bank.textContent = data.bankName;
+            } else {
+                bank.dataset.i18n = id ? "compare.unknown" : "compare.pickAnother";
+                bank.textContent = t(bank.dataset.i18n);
+            }
+            element.querySelector(".compare-pill-id").textContent = id || "";
+        });
+
+        // State 1: button disabled. State 2: ready.
+        pill.querySelector(".compare-pill-go").disabled = ids.length < 2;
+        pill.hidden = false;
+    }
+
+    function addToCompare(itemId, type = "loan") {
+        if (!Object.hasOwn(KEYS, type)) throw new Error(`Unknown compare type: ${type}`);
+
+        const id = String(itemId);
+        const selection = readSelection();
+        if (selection.ids.length && selection.type !== type) return showMessage("compare.mixed");
+
+        const ids = readIds(type);
         if (ids.includes(id)) return showMessage("compare.duplicate", "info");
         if (ids.length >= 2) return showMessage("compare.limit");
-        writeIds([...ids, id]);
+        writeIds(type, [...ids, id]);
     }
 
-    function removeFromCompare(loanId) {
-        writeIds(readIds().filter((id) => id !== String(loanId)));
+    function removeFromCompare(itemId, type = "loan") {
+        writeIds(
+            type,
+            readIds(type).filter((id) => id !== String(itemId))
+        );
     }
 
-    const render = createComparePill({
-        type: "loan",
-        onClear: () => writeIds([]),
-        onCompare() {
-            const [loan1, loan2] = readIds();
-            if (loan1 && loan2) location.href = "comparison.html?" + new URLSearchParams({ loan1, loan2 });
-        },
+    document.body.insertAdjacentHTML("beforeend", comparePill);
+    const pill = document.querySelector(".compare-pill");
+
+    pill.querySelector(".compare-pill-close").addEventListener("click", () => {
+        writeIds(readSelection().type, []);
+    });
+    pill.querySelector(".compare-pill-go").addEventListener("click", () => {
+        const { type, ids } = readSelection();
+        const [first, second] = ids;
+        if (!first || !second) return;
+
+        // loan1 & loan2, or deposit1 & deposit2
+        location.href =
+            "comparison.html?" + new URLSearchParams({ [`${type}1`]: first, [`${type}2`]: second });
     });
     function renderComparePill() {
         return render(readIds().map((id) => ({ id })));
     }
 
     window.addEventListener("storage", (event) => {
-        if (event.key === KEY || event.key === null) renderComparePill();
+        if (event.key === null || Object.values(KEYS).includes(event.key)) renderComparePill();
     });
 
     Object.assign(window, { renderComparePill, addToCompare, removeFromCompare });
@@ -183,4 +248,4 @@ function initLoanCompare() {
 // Deposit selections belong to the current calculator inputs, independent of saved loans.
 if (!document.getElementById("deposit-calculator")) initLoanCompare();
 
-export const addToCompare = (loanId) => window.addToCompare(loanId);
+export const addToCompare = (itemId, type) => window.addToCompare(itemId, type);
