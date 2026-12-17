@@ -1,304 +1,239 @@
 import { getLoans } from "../api.js";
-import { categoryLabel, getLocale, onLanguageChange, t } from "../core/i18n.js";
-import {
-    formatAmount,
-    formatCount,
-    formatMonths,
-    formatPercentage,
-} from "../core/formatting.js";
+import { categoryLabel, onLanguageChange, t } from "../core/i18n.js";
+import { formatAmount, formatBoolean, formatCount, formatMonths } from "../core/formatting.js";
+import { prepareLoans, rankLoans } from "./loanEngine.js";
+import { offerCard, renderDetails, syncCompareButtons } from "./loanResults.js";
 
-const form = document.getElementById("loan-form");
-const amountInput = document.getElementById("loan-amount");
-const yearsInput = document.getElementById("loan-years");
-const upfrontFeeInput = document.getElementById("loan-upfront-fee");
-const monthlyFeeInput = document.getElementById("loan-monthly-fee");
-const offerSelect = document.getElementById("loan-offer");
-const offerCount = document.getElementById("loan-offer-count");
-const offerDetails = document.getElementById("loan-offer-details");
-const apiStatus = document.getElementById("loan-api-status");
-const retryButton = document.getElementById("loan-api-retry");
-const error = document.getElementById("loan-error");
-const amountRange = document.getElementById("loan-amount-range");
-const yearsRange = document.getElementById("loan-years-range");
-
+const $ = (id) => document.getElementById(id);
+const form = $("loan-form");
+const amount = $("loan-amount");
+const term = $("loan-years");
+const amountRange = $("loan-amount-range");
+const termRange = $("loan-years-range");
+const currency = $("loan-currency");
+const unit = $("loan-unit");
+const type = $("loan-type");
+const sort = $("loan-sort");
+const totalOption = sort.querySelector('option[value="total"]');
+const more = $("more-offers");
+const dialog = $("loan-details");
+const status = $("loan-api-status");
+const extraInputs = [...form.querySelectorAll(".loan-options input")];
+const filters = [...form.querySelectorAll(".loan-options select, .loan-options input")];
+const currencyInputs = [amount, ...extraInputs];
+const savedAmounts = new Map();
+let previousCurrency = "MKD";
 let loans = [];
-let eligibleLoans = [];
-let loanStatus = "loading";
+let state = "loading";
+let expanded = false;
+let input;
+let ranked = [];
 
-const formatMoney = (value) => formatAmount(value, t("common.mkd"), 2);
-
-function renderRangeLimits() {
-    document.getElementById("loan-min-amount").textContent = formatAmount(amountRange.min, t("common.mkd"));
-    document.getElementById("loan-max-amount").textContent = formatAmount(amountRange.max, t("common.mkd"));
+function options(select, values, label, all = true) {
+    const previous = select.value;
+    const items = [...new Set(values.filter(Boolean))];
+    select.replaceChildren(...items.map((value) => new Option(label(value), value)));
+    if (all) select.prepend(new Option(t("finder.any"), ""));
+    select.value = items.includes(previous) ? previous : select.options[0]?.value ?? "";
 }
 
-function readNumber(input) {
-    return input.value === "" ? NaN : Number(input.value);
-}
-
-function clearResults() {
-    [
-        "loan-monthly-payment",
-        "loan-monthly-total",
-        "loan-selected-rate",
-        "loan-total-interest",
-        "loan-total-fees",
-        "loan-total-repayment",
-    ].forEach((id) => {
-        document.getElementById(id).textContent = "—";
-    });
-}
-
-function isValidAmountAndTerm() {
-    const principal = readNumber(amountInput);
-    const years = readNumber(yearsInput);
-
-    return (
-        Number.isFinite(principal) &&
-        principal >= 10000 &&
-        principal <= 10000000 &&
-        Number.isInteger(years) &&
-        years >= 1 &&
-        years <= 30
-    );
-}
-
-function isValidFee(input, maximum) {
-    const value = readNumber(input);
-    return Number.isFinite(value) && value >= 0 && value <= maximum;
-}
-
-function showOfferDetails(loan) {
-    offerDetails.replaceChildren();
-
-    const term = document.createElement("span");
-    const totalCost = Number(loan.totalCostRate);
-    term.textContent = t("calculator.details", {
-        rate: formatPercentage(loan.nominalInterestRate),
-        amount: formatMoney(loan.maxAmount),
-        term: formatMonths(loan.deadlineMonths),
-    });
-    if (Number.isFinite(totalCost)) {
-        term.textContent += " · " + t("calculator.totalCost", { rate: formatPercentage(totalCost) });
+function shortLoanType(value) {
+    const label = categoryLabel(value);
+    for (const key of ["consumer", "specific", "pensioners"]) {
+        if (label === t(`category.${key}`)) return t(`finder.${key}`);
     }
-    offerDetails.append(term);
+    return label;
+}
 
-    if (typeof loan.urlLoan === "string") {
-        try {
-            const url = new URL(loan.urlLoan);
-            if (url.protocol === "https:") {
-                const link = document.createElement("a");
-                link.href = url.href;
-                link.target = "_blank";
-                link.rel = "noopener noreferrer";
-                link.textContent = t("calculator.more");
-                offerDetails.append(document.createElement("br"), link);
-            }
-        } catch {
-            // An invalid source URL does not prevent the estimate from working.
-        }
+function localizeFilters() {
+    options(type, loans.map((loan) => loan.loanTypeDescription), shortLoanType);
+    options($("loan-rate-type"), loans.map((loan) => loan.interesetRateTypeDescription), categoryLabel);
+    options($("loan-income-type"), loans.map((loan) => loan.incomeTypeDescription), categoryLabel);
+    for (const id of ["loan-secured", "loan-fx"]) {
+        options($(id), ["true", "false"], (value) => formatBoolean(value === "true"));
     }
 }
 
-function calculate() {
-    const principal = readNumber(amountInput);
-    const loanYears = readNumber(yearsInput);
-    const initialFee = readNumber(upfrontFeeInput);
-    const recurringFee = readNumber(monthlyFeeInput);
-    const selectedLoan = eligibleLoans.find((loan) => loan.id === offerSelect.value);
-    const valid =
-        isValidAmountAndTerm() &&
-        isValidFee(upfrontFeeInput, 1000000) &&
-        isValidFee(monthlyFeeInput, 100000);
-
-    if (!valid) {
-        error.textContent = t("calculator.invalid");
-        clearResults();
-        return;
+// A currency change switches between separate amounts. It is not an FX conversion.
+function updateCurrency() {
+    const code = currency.value;
+    if (code !== previousCurrency) {
+        savedAmounts.set(previousCurrency, currencyInputs.map((field) => field.value));
+        const saved = savedAmounts.get(code) ?? [code === "MKD" ? "1000000" : "20000"];
+        currencyInputs.forEach((field, i) => { field.value = saved[i] ?? ""; });
+        previousCurrency = code;
     }
-
-    error.textContent = "";
-    if (!selectedLoan) {
-        clearResults();
-        return;
-    }
-
-    const months = loanYears * 12;
-    const monthlyRate = selectedLoan.nominalInterestRate / 1200;
-    const payment =
-        monthlyRate === 0
-            ? principal / months
-            : (principal * monthlyRate) / (1 - Math.pow(1 + monthlyRate, -months));
-    const interest = Math.max(0, payment * months - principal);
-    const fees = initialFee + recurringFee * months;
-
-    document.getElementById("loan-monthly-payment").textContent = formatMoney(payment);
-    document.getElementById("loan-monthly-total").textContent =
-        formatMoney(payment + recurringFee);
-    document.getElementById("loan-selected-rate").textContent = formatPercentage(
-        selectedLoan.nominalInterestRate,
-    );
-    document.getElementById("loan-total-interest").textContent = formatMoney(interest);
-    document.getElementById("loan-total-fees").textContent = formatMoney(fees);
-    document.getElementById("loan-total-repayment").textContent = formatMoney(
-        principal + interest + fees,
-    );
+    const step = code === "MKD" ? 10000 : 100;
+    amountRange.min = step;
+    amountRange.step = step;
+    // Keep the slider precise for everyday loans. Larger amounts secured
+    // by deposits are still available by typing or filtering for collateral.
+    const matches = loans.filter((loan) => loan.currency === code && (!type.value || loan.loanTypeDescription === type.value));
+    const unsecured = matches.filter((loan) => loan.isLoanSecured === false);
+    const range = unsecured.length && $("loan-secured").value !== "true" ? unsecured : matches;
+    amountRange.max = Math.max(step, ...range.map((loan) => loan.maxAmount), Number(amount.value) || 0);
+    amountRange.value = amount.value;
+    extraInputs.forEach((field) => { field.placeholder = code; });
 }
 
-function updateOffers() {
-    const previousSelection = offerSelect.value;
-    offerSelect.replaceChildren();
-    eligibleLoans = [];
-
-    function showStatus(optionKey, statusKey) {
-        offerSelect.disabled = true;
-        offerCount.textContent = "";
-        offerDetails.textContent = "";
-        apiStatus.textContent = t(statusKey);
-        offerSelect.append(new Option(t(optionKey), ""));
-        calculate();
-    }
-
-    if (loanStatus === "loading") {
-        return showStatus("calculator.loading", "calculator.loadingStatus");
-    }
-    if (loanStatus === "error") {
-        return showStatus("calculator.unavailable", "calculator.error");
-    }
-    if (!isValidAmountAndTerm()) {
-        return showStatus("calculator.invalidTerm", "calculator.invalidStatus");
-    }
-
-    const principal = readNumber(amountInput);
-    const months = readNumber(yearsInput) * 12;
-    eligibleLoans = loans
-        .filter((loan) => loan.maxAmount >= principal && loan.deadlineMonths >= months)
-        .sort(
-            (first, second) =>
-                first.nominalInterestRate - second.nominalInterestRate ||
-                first.bankDescription.localeCompare(second.bankDescription, getLocale()),
-        );
-
-    if (eligibleLoans.length === 0) {
-        return showStatus("calculator.noMatch", "calculator.noMatchStatus");
-    }
-
-    eligibleLoans.forEach((loan) => {
-        const option = document.createElement("option");
-        option.value = loan.id;
-        option.textContent =
-            `${loan.bankDescription || t("common.bank")} — ` +
-            `${categoryLabel(loan.loanTypeDescription) || t("common.loan")} — ` +
-            `${formatPercentage(loan.nominalInterestRate)}`;
-        offerSelect.append(option);
-    });
-
-    const selectedLoan =
-        eligibleLoans.find((loan) => loan.id === previousSelection) || eligibleLoans[0];
-    offerSelect.value = selectedLoan.id;
-    offerSelect.disabled = false;
-    offerCount.textContent = formatCount("calculator.count", eligibleLoans.length);
-    apiStatus.textContent = t("calculator.source");
-    showOfferDetails(selectedLoan);
-    calculate();
-}
-
-function normalizeLoan(loan) {
-    if (!loan || typeof loan !== "object") {
-        return null;
-    }
-
-    const currency =
-        typeof loan.currencyDescription === "string"
-            ? loan.currencyDescription.trim().toLocaleLowerCase()
-            : "";
-    const toNumber = (value) =>
-        value === null || value === undefined || value === "" ? NaN : Number(value);
-    const maxAmount = toNumber(loan.maxAmount);
-    const deadlineMonths = toNumber(loan.deadlineMonths);
-    const nominalInterestRate = toNumber(loan.nominalInterestRate);
-
-    if (
-        !["мкд", "mkd"].includes(currency) ||
-        loan.loanId === undefined ||
-        !Number.isFinite(maxAmount) ||
-        maxAmount <= 0 ||
-        !Number.isFinite(deadlineMonths) ||
-        deadlineMonths <= 0 ||
-        !Number.isFinite(nominalInterestRate) ||
-        nominalInterestRate < 0
-    ) {
-        return null;
-    }
-
+function readInput() {
     return {
-        id: String(loan.loanId),
-        bankDescription: String(loan.bankDescription ?? ""),
-        loanTypeDescription: String(loan.loanTypeDescription ?? ""),
-        maxAmount,
-        deadlineMonths,
-        nominalInterestRate,
-        totalCostRate: toNumber(loan.totalCostRate),
-        urlLoan: loan.urlLoan,
+        amount: amount.valueAsNumber,
+        months: Math.round(term.valueAsNumber * Number(unit.value)),
+        currency: currency.value,
+        type: type.value,
+        rateType: $("loan-rate-type").value,
+        incomeType: $("loan-income-type").value,
+        secured: $("loan-secured").value,
+        fx: $("loan-fx").value,
+        income: Number($("loan-income").value),
+        limit: Number($("loan-limit").value),
+        upfront: Number($("loan-upfront-fee").value),
+        monthly: Number($("loan-monthly-fee").value),
     };
 }
 
-async function loadLoans() {
-    loanStatus = "loading";
-    loans = [];
-    retryButton.hidden = true;
-    updateOffers();
-
-    try {
-        const response = await getLoans();
-        if (response?.isSuccess !== true || !Array.isArray(response.data)) {
-            throw new Error("The loan API returned an invalid response.");
-        }
-
-        loans = response.data.map(normalizeLoan).filter(Boolean);
-        if (loans.length === 0) {
-            throw new Error("The loan API returned no usable MKD loan offers.");
-        }
-
-        loanStatus = "ready";
-        updateOffers();
-    } catch (loadError) {
-        console.error("Could not load loan offers:", loadError);
-        loanStatus = "error";
-        updateOffers();
-        retryButton.hidden = false;
-    }
+function renderCards() {
+    const visible = expanded ? ranked : ranked.slice(0, 3);
+    $("ranked-offers").innerHTML = visible.map((offer, i) => offerCard(offer, i + 1)).join("");
+    more.hidden = ranked.length <= 3;
+    more.textContent = expanded ? t("finder.less") : t("finder.all", { count: ranked.length });
+    more.setAttribute("aria-expanded", String(expanded));
+    syncCompareButtons();
 }
 
-[[amountInput, amountRange], [yearsInput, yearsRange]].forEach(([input, range]) => {
-    input.addEventListener("input", () => {
-        if (input.value !== "") {
-            range.value = input.value;
-        }
-        updateOffers();
-    });
-    range.addEventListener("input", () => {
-        input.value = range.value;
-        updateOffers();
-    });
-});
+function hasScheduledTotals() {
+    return ranked.some((offer) => offer.total !== null);
+}
 
-[upfrontFeeInput, monthlyFeeInput].forEach((input) =>
-    input.addEventListener("input", calculate),
-);
-offerSelect.addEventListener("change", () => {
-    const selectedLoan = eligibleLoans.find((loan) => loan.id === offerSelect.value);
-    if (selectedLoan) {
-        showOfferDetails(selectedLoan);
+function render() {
+    input = readInput();
+    const error = !form.checkValidity();
+    const ready = state === "ready" && !error;
+    $("loan-error").textContent = error ? t("calculator.invalid") : "";
+    const count = filters.filter((field) => field.value !== "").length;
+    $("filter-count").textContent = count ? `(${count})` : "";
+    for (const field of [amount, term, ...extraInputs]) {
+        field.setAttribute("aria-invalid", String(!field.validity.valid));
     }
-    calculate();
-});
-retryButton.addEventListener("click", loadLoans);
-form.addEventListener("submit", (event) => event.preventDefault());
+    if (amount.validity.valid) amountRange.setAttribute("aria-valuetext", formatAmount(input.amount, input.currency));
+    if (term.validity.valid) termRange.setAttribute("aria-valuetext", formatMonths(input.months));
 
-onLanguageChange(() => {
-    renderRangeLimits();
-    updateOffers();
+    ranked = ready ? rankLoans(loans, input, sort.value) : [];
+    $("loan-offer-count").textContent = ready
+        ? `${formatCount("finder.count", ranked.length)} (${input.currency})`
+        : t("finder.results");
+    const onlyIllustrations = !hasScheduledTotals() && ranked.some((offer) => offer.nominalTotal !== null);
+    totalOption.textContent = t(onlyIllustrations ? "finder.nominalSort" : "finder.total");
+    sort.disabled = !ranked.length;
+    status.textContent = "";
+    if (state === "loading") status.textContent = t("calculator.loadingStatus");
+    else if (state === "error") status.textContent = t("calculator.error");
+    else if (ready && !ranked.length) status.textContent = t("finder.noMatch");
+    $("loan-api-retry").hidden = state !== "error";
+    $("loan-source").hidden = !ready;
+    renderCards();
+}
+
+function openDetails(id) {
+    const index = ranked.findIndex((offer) => offer.loan.id === id);
+    if (index === -1) return;
+    renderDetails(ranked[index], input, index + 1, sort.value, hasScheduledTotals());
+    dialog.dataset.loanId = id;
+    if (!dialog.open) dialog.showModal();
+    dialog.scrollTop = 0;
+}
+
+async function loadLoans() {
+    state = "loading";
+    render();
+    try {
+        const response = await getLoans();
+        const rows = Array.isArray(response) ? response : response?.data;
+        if (response?.isSuccess === false || !Array.isArray(rows)) throw new Error("Invalid loan response");
+        loans = prepareLoans(rows);
+        if (rows.length && !loans.length) throw new Error("No usable loan records");
+        localizeFilters();
+        const consumer = loans.find((loan) => /ненаменски|general.purpose/i.test(loan.loanTypeDescription));
+        if (consumer) type.value = consumer.loanTypeDescription;
+        options(currency, loans.length ? loans.map((loan) => loan.currency) : ["MKD"], (value) => value, false);
+        updateCurrency();
+        currency.disabled = type.disabled = !loans.length;
+        state = "ready";
+    } catch (error) {
+        console.error("Could not load loans", error);
+        state = "error";
+    }
+    render();
+}
+
+form.addEventListener("submit", (event) => event.preventDefault());
+function changeField(field) {
+    if (field === amountRange) amount.value = amountRange.value;
+    if (field === termRange) term.value = termRange.value;
+    if (field === amount && amount.value) {
+        if (amount.valueAsNumber > Number(amountRange.max)) amountRange.max = amount.value;
+        amountRange.value = amount.value;
+    }
+    if (field === term && term.value) termRange.value = term.value;
+    if (field === currency || field === type || field === $("loan-secured")) updateCurrency();
+    if (field === unit) {
+        const years = unit.value === "12";
+        term.max = termRange.max = years ? 30 : 360;
+        term.min = years ? 0.08 : 1;
+        term.step = years ? "any" : 1;
+        if (input.months > 0) {
+            term.value = Number((input.months / Number(unit.value)).toFixed(2));
+            termRange.value = term.value;
+        }
+    }
+    expanded = false;
+    render();
+}
+form.addEventListener("input", (event) => {
+    if (event.target.tagName === "INPUT") changeField(event.target);
 });
-renderRangeLimits();
+form.addEventListener("change", (event) => {
+    if (event.target.tagName === "SELECT") changeField(event.target);
+});
+
+$("reset-filters").addEventListener("click", () => {
+    filters.forEach((field) => { field.value = ""; });
+    updateCurrency();
+    expanded = false;
+    render();
+});
+sort.addEventListener("change", render);
+more.addEventListener("click", () => {
+    expanded = !expanded;
+    renderCards();
+    if (!expanded) $("loan-offer-count").scrollIntoView({ block: "start" });
+});
+$("loan-api-retry").addEventListener("click", loadLoans);
+$("close-details").addEventListener("click", () => dialog.close());
+dialog.addEventListener("click", (event) => {
+    if (event.target !== dialog) return;
+    const box = dialog.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right ||
+        event.clientY < box.top || event.clientY > box.bottom) dialog.close();
+});
+document.querySelector(".loan-results").addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    if (button.dataset.openLoan) openDetails(button.dataset.openLoan);
+    const id = button.dataset.compareLoan;
+    if (!id) return;
+    if (button.getAttribute("aria-pressed") === "true") window.removeFromCompare(id);
+    else window.addToCompare(id);
+});
+window.addEventListener("compare:change", syncCompareButtons);
+window.addEventListener("storage", syncCompareButtons);
+onLanguageChange(() => {
+    localizeFilters();
+    render();
+    if (dialog.open) openDetails(dialog.dataset.loanId);
+});
+
+delete status.dataset.i18n;
+localizeFilters();
 loadLoans();
