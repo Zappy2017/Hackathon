@@ -88,7 +88,7 @@ const months = (value) =>
 // Global filter state, keyed by request parameter name. "" or missing means "all"
 const filterState = { loans: {}, deposits: {} };
 
-// TODO: match the "param" names to what your backend expects
+// "param" names match the getLoans/getDeposits arguments in api.js
 const FILTERS = {
     loans: [
         {
@@ -98,7 +98,7 @@ const FILTERS = {
             format: (text) => categoryLabel(text),
         },
         {
-            param: "interestRateTypeId",
+            param: "interesetRateTypeId",
             label: "filter.rateType",
             load: () => getInterestRateTypes(),
         },
@@ -111,7 +111,7 @@ const FILTERS = {
         },
         { param: "incomeTypeId", label: "filter.income", load: () => getIncomeTypes() },
         {
-            param: "isSecured",
+            param: "isLoanSecured",
             label: "filter.secured",
             // No API function for this one
             load: async () => [
@@ -123,7 +123,7 @@ const FILTERS = {
     ],
     deposits: [
         {
-            param: "interestRateTypeId",
+            param: "interesetRateTypeId",
             label: "filter.rateType",
             load: () => getInterestRateTypes(),
         },
@@ -176,7 +176,10 @@ function renderFilters(form, key) {
 
         try {
             const response = await load();
-            const items = Array.isArray(response) ? response : response.data;
+            // Some endpoints nest the list: { data: { data: [...] } }
+            let items = response;
+            while (items && !Array.isArray(items)) items = items.data;
+            if (!items) throw new Error("No list in response");
 
             items.map(toOption).forEach(({ value, text }) => {
                 select.add(new Option(format ? format(text) : text, value));
