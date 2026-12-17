@@ -57,8 +57,6 @@ function calculate() {
     $("error").textContent =
         !limits || valid ? "" : "Проверете ги внесените вредности и дозволените опсези.";
     rows = [];
-    $("schedule").replaceChildren();
-    $("csv").disabled = true;
 
     if (!valid || !offer) {
         ["total", "profit", "rate", "interest", "taxed", "principal"].forEach(
@@ -85,13 +83,6 @@ function calculate() {
         monthly * (i + 1),
         amount() + monthly * (i + 1),
     ]);
-    rows.forEach(([month, ...values]) => {
-        const line = $("schedule").insertRow();
-        [month, ...values.map((v) => format.format(v))].forEach(
-            (v) => (line.insertCell().textContent = v)
-        );
-    });
-    $("csv").disabled = false;
 }
 
 function showDetails() {
@@ -274,19 +265,5 @@ $("offer").addEventListener("change", () => {
 });
 $("retry").addEventListener("click", () => (months.length ? loadDeposits() : init()));
 $("form").addEventListener("submit", (event) => event.preventDefault());
-$("csv").addEventListener("click", () => {
-    const lines = [
-        `Банка;${selected().bank}`,
-        `Стапка;${selected().rate}`,
-        "",
-        "Месец;Камата во месецот;Натрупана камата;Состојба",
-        ...rows.map(([month, ...values]) => [month, ...values.map((v) => v.toFixed(2))].join(";")),
-    ];
-    const url = URL.createObjectURL(
-        new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8" })
-    );
-    Object.assign(document.createElement("a"), { href: url, download: "plan-depozit.csv" }).click();
-    URL.revokeObjectURL(url);
-});
 
 init();
