@@ -1,235 +1,282 @@
-.banks {
-    min-height: calc(100dvh - var(--nav-height));
-    padding-block: 36px 56px;
-    --banks-muted: color-mix(in srgb, var(--text-secondary) 75%, var(--text-color));
-}
+/* Bank cards — uses the project's design tokens from style.css
+   (--primary-color, --surface-color, etc.) so light/dark follows [data-theme]. */
 
-.banks-toolbar,
-.banks-title,
-.banks-search {
-    display: flex;
-    align-items: center;
-}
-
+/* Toolbar (title + search) */
 .banks-toolbar {
-    gap: 16px;
-    margin-bottom: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: 2rem 0rem 1.25rem;
 }
 
 .banks-title {
-    gap: 12px;
-    margin-right: auto;
-    font-size: clamp(1.6rem, 3vw, 2.1rem);
+    margin: 0;
+    font-family: var(--font-main);
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
     font-weight: 700;
-    letter-spacing: -0.035em;
-}
-
-#bank-count {
-    padding: 4px 9px;
-    border-radius: 9px;
-    background: color-mix(in srgb, var(--secondary-color) 10%, transparent);
-    color: var(--primary-color);
-    font-size: 0.875rem;
-    font-weight: 600;
-    letter-spacing: normal;
-    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+    color: var(--text-color);
 }
 
 .banks-search {
-    border: 1px solid var(--border-color);
-    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: min(100%, 22rem);
+    padding: 0.65rem 0.9rem;
     background: var(--surface-color);
-    color: var(--banks-muted);
-    gap: 10px;
-    padding-inline: 15px;
-    min-width: 0;
-    height: 48px;
-    width: min(48%, 370px);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-lg);
+    color: var(--text-secondary);
 }
 
 .banks-search:focus-within {
+    border-color: var(--secondary-color);
     outline: 2px solid var(--secondary-color);
     outline-offset: 2px;
 }
 
 .banks-search input {
+    flex: 1;
     min-width: 0;
-    width: 100%;
-    background: transparent;
     border: 0;
     outline: 0;
+    background: transparent;
     color: var(--text-color);
+    font: inherit;
+    font-family: var(--font-main);
 }
 
 .banks-search input::placeholder {
-    color: var(--banks-muted);
+    color: var(--text-secondary);
 }
 
-.banks-empty {
-    padding: 48px 12px;
-    text-align: center;
-    color: var(--banks-muted);
+/* Grid */
+#destinations-container {
+    width: min(100% - 2rem, var(--max-width));
+    margin: 0 auto 3rem;
 }
 
 .banks-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
-    gap: 18px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr));
+    gap: 1.25rem;
 }
 
+.banks-empty {
+    padding: 3rem 1rem;
+    text-align: center;
+    color: var(--text-secondary);
+}
+
+/* Card */
 .bank-card {
-    --bank-ink: var(--secondary-color);
-    --tint: color-mix(in srgb, var(--bank-ink) 11%, var(--surface-color));
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    border-radius: 20px;
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    gap: 24px 12px;
-    padding: 20px;
-    background: linear-gradient(202deg, var(--tint), var(--surface-color) 70%);
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+    padding: 1.25rem;
+    background: var(--surface-color);
     border: 1px solid var(--border-color);
-    box-shadow: 0 2px 5px rgb(18 48 74 / 4%);
-    min-width: 0;
-    overflow-wrap: anywhere;
-    scroll-margin-block: calc(var(--nav-height) + 16px) calc(var(--nav-height-mobile) + 18px);
+    border-radius: var(--border-radius-lg);
+    box-shadow: var(--shadow);
+    color: var(--text-color);
+    font-family: var(--font-main);
+    transition:
+        border-color 0.15s ease,
+        transform 0.15s ease;
 }
 
-.bank-card[hidden] {
-    display: none;
+.bank-card:hover {
+    border-color: var(--secondary-color);
+    transform: translateY(-2px);
+}
+
+.bank-card__head {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
 }
 
 .bank-card__badge {
-    grid-column: 1 / -1;
-    align-self: start;
+    flex: none;
     display: grid;
     place-items: center;
-    overflow: hidden;
-    width: 56px;
-    height: 56px;
-    border-radius: 15px;
-    background: white;
-    color: #12304a;
+    width: 3rem;
+    height: 3rem;
+    border-radius: var(--border-radius-lg);
+    background: var(--primary-color);
+    /* Light theme: dark teal badge, white text. Dark theme: mint badge, dark text. */
+    color: var(--text-light);
     font-weight: 700;
-    box-shadow: 0 2px 8px rgb(18 48 74 / 8%), 0 0 0 1px rgb(18 48 74 / 6%);
+    font-size: 1.05rem;
 }
 
-.bank-card__logo {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
+[data-theme="dark"] .bank-card__badge {
+    color: var(--background-color);
 }
 
 .bank-card__name {
-    display: block;
-    font-size: 1.0625rem;
-    line-height: 1.35;
-    letter-spacing: -0.02em;
-    font-weight: 600;
-    text-wrap: pretty;
-}
-
-.bank-card__domain {
-    display: block;
-    color: var(--banks-muted);
-    font-size: 0.85rem;
-    line-height: 1.4;
-    margin-top: 5px;
-}
-
-/* The directory and the bank profile share the same tinted lines. */
-.bank-card::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    right: 0;
-    top: 0;
-    width: 83%;
-    height: 98px;
-    background: linear-gradient(to right, transparent, color-mix(in srgb, var(--bank-ink) 82%, var(--text-color)) 80%);
-    opacity: 0.36;
-    mask: url("../assets/bank-lines.svg") center / 100% 100% no-repeat;
-}
-
-.bank-card:nth-child(even)::before {
-    mask-size: 130% 100%;
-    mask-position: right;
-}
-
-.bank-card__arrow {
-    fill: none;
-    stroke: currentColor;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-width: 1.7;
-    width: 36px;
-    height: 36px;
-    padding: 7px;
-    border: 1px solid var(--border-color);
-    border-radius: 50%;
-    background: var(--surface-color);
+    margin: 0;
+    font-size: 1.02rem;
+    line-height: 1.3;
     color: var(--text-color);
 }
 
-a.bank-card:focus-visible,
-a.bank-card:active {
-    border-color: var(--secondary-color);
+.bank-card__short {
+    margin: 0.15rem 0 0;
+    font-size: 0.88rem;
+    color: var(--text-secondary);
 }
 
-@media (hover: hover) {
-    a.bank-card:hover {
-        border-color: color-mix(in srgb, var(--bank-ink) 56%, var(--border-color));
-        box-shadow: var(--shadow);
-    }
-    a.bank-card:hover .bank-card__arrow {
-        color: var(--primary-color);
+.bank-card__meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0.8rem 0;
+    border-block: 1px solid var(--border-color);
+}
+
+.bank-card__meta dt {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+.bank-card__meta dd {
+    margin: 0.15rem 0 0;
+    font-weight: 600;
+    font-size: 0.95rem;
+    overflow-wrap: anywhere;
+}
+
+.bank-card__actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: auto;
+}
+
+/* Deposit = blue (info), Loan = yellow, so the two actions are distinguishable at a glance */
+.bank-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    gap: 0.45rem;
+    padding: 0.55rem 0.85rem;
+    border-radius: var(--border-radius);
+    border: 1px solid transparent;
+    background: color-mix(in srgb, var(--secondary-color) 14%, transparent);
+    color: var(--secondary-color);
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition:
+        background 0.15s ease,
+        color 0.15s ease;
+}
+
+a.bank-link:hover {
+    background: var(--secondary-color);
+    color: var(--text-light);
+}
+
+.bank-link--loan {
+    background: color-mix(in srgb, var(--accent-yellow) 28%, transparent);
+    color: var(--primary-color);
+}
+
+[data-theme="dark"] .bank-link--loan {
+    color: var(--accent-yellow);
+}
+
+a.bank-link--loan:hover {
+    background: var(--accent-yellow);
+    color: #073b4c;
+}
+
+.bank-link.is-disabled {
+    background: transparent;
+    border: 1px dashed var(--border-color);
+    color: var(--text-secondary);
+    cursor: not-allowed;
+}
+
+.bank-card__site {
+    flex: none;
+    margin-left: auto;
+    display: grid;
+    place-items: center;
+    width: 2.3rem;
+    height: 2.3rem;
+    border-radius: var(--border-radius);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    text-decoration: none;
+}
+
+/* Fit the longer rate labels to the card, including in multi-column grids. */
+@container (width < 28rem) {
+    .bank-link:is(:lang(mk), :lang(sq)) {
+        flex-grow: 1;
+        gap: 0.25rem;
+        padding-inline: 0.25rem;
+        font-size: clamp(0.75rem, 3.4cqi, 0.88rem);
     }
 }
 
-@media (prefers-reduced-motion: no-preference) and (hover: hover) {
-    a.bank-card,
-    .bank-card__arrow {
-        transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+@container (width < 22rem) {
+    .bank-card__actions {
+        gap: 0.25rem;
     }
-    a.bank-card:hover {
-        transform: translateY(-2px);
+
+    .bank-link {
+        flex-grow: 1;
+        padding-inline: 0.25rem;
+        font-size: 0.8125rem;
     }
-    a.bank-card:hover .bank-card__arrow {
-        transform: translateX(3px);
+
+    .bank-link:is(:lang(mk), :lang(sq)) i {
+        display: none;
     }
 }
 
-@media (max-width: 700px) {
-    .banks {
-        padding: 18px 16px 28px;
+@container (width < 19rem) {
+    .bank-card__actions {
+        margin-inline: -0.75rem;
     }
-    .banks-toolbar {
-        flex-wrap: wrap;
-        gap: 12px 6px;
-        margin-bottom: 16px;
+
+    .bank-link:is(:lang(mk), :lang(sq)) {
+        padding-inline: 0;
+        letter-spacing: -0.03em;
     }
-    .banks-title {
-        gap: 7px;
-        font-size: 1.5rem;
+
+    .bank-card__site {
+        width: 2rem;
     }
-    .banks-search {
-        width: 100%;
+}
+
+.bank-card__site:hover {
+    color: var(--accent-color);
+    border-color: var(--accent-color);
+}
+
+.bank-link:focus-visible,
+.bank-card__site:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bank-card,
+    .bank-link {
+        transition: none;
     }
-    .banks-grid {
-        gap: 12px;
-    }
-    .bank-card {
-        gap: 18px 10px;
-        padding: 16px;
-    }
-    .bank-card::before {
-        height: 78px;
-    }
-    .bank-card__badge {
-        width: 48px;
-        height: 48px;
-        border-radius: 13px;
+    .bank-card:hover {
+        transform: none;
     }
 }

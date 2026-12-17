@@ -1,29 +1,59 @@
 import { getBankById, getLoans, getDeposits } from "../api.js";
-import { onLanguageChange, t } from "../core/i18n.js";
-import { formatCount, formatNumber } from "../core/formatting.js";
-import { getSafeURL } from "../core/helpers.js";
-import { showBankLogo } from "../core/bankLogo.js";
-import { syncCompareButtons } from "../loanCalculator/loanResults.js";
-import { filterFields, productCard, showProduct } from "./products.js";
+import { categoryLabel, onLanguageChange, t } from "../core/i18n.js";
+import {
+    formatBoolean,
+    formatCurrency,
+    formatDate,
+    formatMonths,
+    formatNumber,
+    formatPercentage,
+} from "../core/formatting.js";
 
-const $ = (id) => document.getElementById(id);
+/* ------------------------------------------------------------
+   CONFIG
+   The banks page links here as inspect.html?id=26
+   (?bankId=26 is accepted too)
+   ------------------------------------------------------------ */
 const params = new URLSearchParams(location.search);
-const bankId = Number(params.get("id") ?? params.get("bankId"));
-const tabs = [...document.querySelectorAll(".product-tabs button")];
-const list = $("product-list");
-const dialog = $("product-details");
-const products = {
-    loans: { load: getLoans, filters: {}, rows: null },
-    deposits: { load: getDeposits, filters: {}, rows: null },
-};
-let bank;
-let view = "loans";
-let visible = [];
-let opened;
+const BANK_ID = Number(params.get("id") ?? params.get("bankId")) || null;
 
-function unwrap(result) {
-    if (result?.isSuccess === false) throw new Error("Bank data unavailable");
-    return result?.data ?? result;
+/* ------------------------------------------------------------
+   HELPERS
+   ------------------------------------------------------------ */
+const $ = (id) => document.getElementById(id);
+
+const escapeHtml = (value = "") =>
+    String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+
+// Only allow http(s) links
+const safeUrl = (url) => {
+    try {
+        const parsed = new URL(url);
+        return ["http:", "https:"].includes(parsed.protocol) ? parsed.href : "";
+    } catch {
+        return "";
+    }
+};
+
+/* Accepts the { isSuccess, data } envelope or the bare payload */
+function unwrap(json) {
+    if (json && json.isSuccess === false) {
+        throw new Error("The request was not successful");
+    }
+    return json && json.data !== undefined ? json.data : json;
+}
+
+/* Accepts [..] or { items: [..] } after unwrapping */
+function toArray(json) {
+    const d = unwrap(json);
+    if (Array.isArray(d)) return d;
+    if (d && Array.isArray(d.items)) return d.items;
+    return [];
 }
 
 function normalize(text) {
@@ -42,254 +72,345 @@ function belongsToBank(row, bank) {
     return rowBank === normalize(bank.description) || rowBank === normalize(bank.shortName);
 }
 
-function setLink(link, url, label) {
-    const href = getSafeURL(url);
-    link.hidden = !href;
-    if (!href) {
-        link.removeAttribute("href");
+/* ------------------------------------------------------------
+   LOGO
+   Logo fields are bare base64 strings (no data: prefix)
+   ------------------------------------------------------------ */
+function mimeFromBase64(b64) {
+    if (b64.startsWith("iVBOR")) return "image/png";
+    if (b64.startsWith("/9j/")) return "image/jpeg";
+    if (b64.startsWith("R0lGOD")) return "image/gif";
+    if (b64.startsWith("UklGR")) return "image/webp";
+    if (b64.startsWith("PHN2Zy") || b64.startsWith("PD94bW")) return "image/svg+xml";
+    return "image/png";
+}
+
+function pickLogoSrc(bank) {
+    const raw = bank?.logoBase64 || bank?.logo;
+    if (typeof raw !== "string" || !raw) return "";
+
+    if (/^data:image\//.test(raw)) return raw;
+    if (/^https?:\/\//.test(raw)) return raw;
+
+    const b64 = raw.replace(/\s/g, "");
+    return `data:${mimeFromBase64(b64)};base64,${b64}`;
+}
+
+/* ------------------------------------------------------------
+   RENDER: BANK
+   ------------------------------------------------------------ */
+function renderBank(bank) {
+    const logo = pickLogoSrc(bank);
+    const logoHtml = logo
+        ? `<img class="hero-logo" src="${escapeHtml(logo)}" alt="${escapeHtml(t("bank.logo", { bank: bank.shortName }))}" />`
+        : "";
+
+    $("bank-hero").innerHTML = `
+        ${logoHtml}
+        <div>
+            <span class="pill ${bank.isActive ? "pill-green" : "pill-pink"}">
+                ${bank.isActive ? t("bank.active") : t("bank.inactive")}
+            </span>
+            <h1>${escapeHtml(bank.shortName)}</h1>
+            <p>${escapeHtml(bank.description)}</p>
+        </div>`;
+
+    const emails = (bank.notifyOnEmailList || [])
+        .map((e) => `<span class="pill pill-neutral">${escapeHtml(e)}</span>`)
+        .join("");
+
+    const link = (url) => {
+        const href = safeUrl(url);
+        return href
+            ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(href)}</a>`
+            : "–";
+    };
+
+    $("bank-details").innerHTML = `
+        <div class="info-grid">
+            <div><div class="info-label">${t("bank.id")}</div><div class="info-value">${escapeHtml(bank.bankId)}</div></div>
+            <div><div class="info-label">BIC</div><div class="info-value">${escapeHtml(bank.bic) || "–"}</div></div>
+            <div><div class="info-label">${t("bank.website")}</div><div class="info-value">${link(bank.baseUrl)}</div></div>
+            <div><div class="info-label">${t("bank.loanData")}</div><div class="info-value">${link(bank.loanUrl)}</div></div>
+            <div><div class="info-label">${t("bank.depositData")}</div><div class="info-value">${link(bank.depositUrl)}</div></div>
+            <div>
+                <div class="info-label">${t("bank.notifications")}</div>
+                <div class="email-list">${emails || "–"}</div>
+            </div>
+        </div>`;
+}
+
+/* ------------------------------------------------------------
+   CELL FORMATTERS
+   ------------------------------------------------------------ */
+const EMPTY = "–";
+const isEmpty = (v) => v === null || v === undefined || v === "";
+
+const fmt = {
+    text: (v) => (isEmpty(v) ? EMPTY : escapeHtml(v)),
+
+    category: (v) => fmt.text(categoryLabel(v)),
+    currency: (v) => fmt.text(formatCurrency(v)),
+    money: (v) => (isEmpty(v) ? EMPTY : formatNumber(v, 2)),
+    percent: (v) => (isEmpty(v) ? EMPTY : formatPercentage(v, 2)),
+    months: (v) => (isEmpty(v) ? EMPTY : formatMonths(v)),
+
+    bool: (v) =>
+        isEmpty(v)
+            ? EMPTY
+            : `<span class="pill ${v ? "pill-green" : "pill-neutral"}">${formatBoolean(v)}</span>`,
+
+    link: (v) => {
+        const href = safeUrl(v);
+        return href
+            ? `<a class="cell-link" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${t("common.open")}</a>`
+            : EMPTY;
+    },
+
+    date: (v) => isEmpty(v) ? EMPTY : formatDate(v, {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+    }),
+};
+
+/* ------------------------------------------------------------
+   COLUMN DEFINITIONS
+   label: translation key, key: field in the API row,
+   format: formatter above, wrap: allow long text to wrap
+   ------------------------------------------------------------ */
+const COLUMNS = {
+    loans: [
+        { label: "common.id", key: "loanId", format: fmt.text },
+        { label: "common.type", key: "loanTypeDescription", format: fmt.category },
+        { label: "common.currency", key: "currencyDescription", format: fmt.currency },
+        { label: "loan.maxAmount", key: "maxAmount", format: fmt.money },
+        { label: "common.term", key: "deadlineMonths", format: fmt.months },
+        {
+            label: "loan.nominalRate",
+            key: "nominalInterestRate",
+            format: fmt.percent,
+        },
+        { label: "loan.totalCost", key: "totalCostRate", format: fmt.percent },
+        {
+            label: "loan.rateType",
+            key: "interesetRateTypeDescription",
+            format: fmt.category,
+        },
+        { label: "loan.incomeType", key: "incomeTypeDescription", format: fmt.category },
+        { label: "loan.fxClause", key: "foreignExchangeClause", format: fmt.bool },
+        { label: "loan.isSecured", key: "isLoanSecured", format: fmt.bool },
+        { label: "common.notes", key: "additionalData", format: fmt.text, wrap: true },
+        { label: "common.source", key: "urlLoan", format: fmt.link },
+        { label: "common.updated", key: "timestamp", format: fmt.date },
+    ],
+    deposits: [
+        { label: "common.id", key: "depozitId", format: fmt.text },
+        { label: "common.currency", key: "currencyDescription", format: fmt.currency },
+        { label: "common.term", key: "deadlineMonths", format: fmt.months },
+        {
+            label: "loan.nominalRate",
+            key: "nominalInterestRate",
+            format: fmt.percent,
+        },
+        {
+            label: "loan.rateType",
+            key: "interesetRateTypeDescription",
+            format: fmt.category,
+        },
+        { label: "deposit.minimum", key: "maxAmount", format: fmt.money },
+        { label: "bank.sightDeposit", key: "isSightDeposit", format: fmt.bool },
+        { label: "common.notes", key: "additionalData", format: fmt.text, wrap: true },
+        { label: "common.source", key: "urlDeposit", format: fmt.link },
+        { label: "common.updated", key: "timestamp", format: fmt.date },
+    ],
+};
+
+/* ------------------------------------------------------------
+   RENDER: TABLE
+   ------------------------------------------------------------ */
+const state = {
+    view: "loans",
+    loans: null,
+    deposits: null,
+    error: {},
+};
+
+function readSelectedIds() {
+    try {
+        const ids = JSON.parse(localStorage.getItem("compareLoanIds"));
+        return Array.isArray(ids) ? ids.slice(0, 2).map(String) : [];
+    } catch {
+        return [];
+    }
+}
+
+function updateSelection() {
+    const selected = readSelectedIds();
+
+    document.querySelectorAll("tr[data-loan-id]").forEach((row) => {
+        const isSelected = selected.includes(row.dataset.loanId);
+        row.classList.toggle("is-selected", isSelected);
+        row.setAttribute("aria-selected", isSelected);
+        row.setAttribute("aria-disabled", !isSelected && selected.length >= 2);
+    });
+
+    if (state.view === "loans" && state.loans?.length) {
+        $("table-title").textContent = t("bank.selection", { count: selected.length });
+    }
+}
+
+function toggleLoan(id) {
+    if (readSelectedIds().includes(id)) window.removeFromCompare(id);
+    else window.addToCompare(id); // saves to localStorage, max two
+
+    updateSelection();
+}
+
+function makeRowsSelectable(wrapper, rows) {
+    wrapper.querySelectorAll("tbody tr").forEach((tr, i) => {
+        const id = String(rows[i].loanId);
+        tr.dataset.loanId = id;
+        tr.tabIndex = 0;
+
+        tr.addEventListener("click", (e) => {
+            if (!e.target.closest("a")) toggleLoan(id);
+        });
+        tr.addEventListener("keydown", (e) => {
+            if (e.target !== tr || (e.key !== "Enter" && e.key !== " ")) return;
+            e.preventDefault();
+            toggleLoan(id);
+        });
+    });
+
+    updateSelection();
+}
+
+window.addEventListener("compare:change", updateSelection);
+window.addEventListener("storage", updateSelection);
+
+function renderTable() {
+    const view = state.view;
+    const rows = state[view];
+    const wrapper = $("table-wrapper");
+    const loans = view === "loans";
+    $("table-title").textContent = loans ? t("common.loans") : t("common.deposits");
+
+    if (state.error[view]) {
+        const message = loans ? t("loan.loadError") : t("bank.depositError");
+        wrapper.innerHTML = `<div class="state"><strong>${message}</strong>${t("bank.retry")}</div>`;
         return;
     }
-    link.href = href;
-    link.querySelector("span").textContent = label || new URL(href).hostname.replace(/^www\./, "");
-}
 
-function bankInformation() {
-    const facts = [
-        [t("bank.shortName"), bank.shortName],
-        ["BIC", /^[A-Z0-9]{8,11}$/.test(bank.bic) ? bank.bic : null],
-        [t("bank.id"), bank.bankId],
-        [t("bank.status"), t(bank.isActive ? "bank.active" : "bank.inactive")],
-    ];
-    if (Array.isArray(bank.notifyOnEmailList) && bank.notifyOnEmailList.length) {
-        facts.push([t("bank.notifications"), bank.notifyOnEmailList.join("\n")]);
+    if (rows === null) {
+        const loading = loans ? t("loan.loading") : t("bank.loadingDeposits");
+        wrapper.innerHTML = `<div class="state"><div class="spinner"></div>${loading}</div>`;
+        return;
     }
-    const dl = $("bank-details").querySelector("dl");
-    dl.replaceChildren();
-    for (const [label, value] of facts) {
-        if (value == null || value === "") continue;
-        const dt = document.createElement("dt");
-        const dd = document.createElement("dd");
-        dt.textContent = label;
-        dd.textContent = value;
-        dl.append(dt, dd);
+
+    if (!rows.length) {
+        const message = loans ? t("bank.noLoans") : t("bank.noDeposits");
+        wrapper.innerHTML = `<div class="state">${message}</div>`;
+        return;
     }
-    document.title = `${$("bank-name").textContent} | Sporedi+`;
-}
 
-function renderBank() {
-    const name = bank.description || bank.shortName;
-    $("bank-name").textContent = name;
-    const hero = $("bank-hero");
-    hero.querySelector(".bank-card__badge").textContent = (bank.shortName || name).slice(0, 2).toUpperCase();
-    showBankLogo(hero, bank);
-    setLink($("bank-website"), bank.baseUrl);
-    bankInformation();
-    $("bank-status").hidden = true;
-    hero.hidden = false;
-    $("products").hidden = false;
-}
+    const columns = COLUMNS[view];
 
-function message(element, key, retry) {
-    element.hidden = !key;
-    element.replaceChildren();
-    if (!key) return;
-    const text = document.createElement("span");
-    text.textContent = t(key, { id: bankId });
-    element.append(text);
-    if (!retry) return;
-    const action = document.createElement("button");
-    action.type = "button";
-    action.textContent = t("common.retry");
-    action.addEventListener("click", retry);
-    element.append(action);
+    wrapper.innerHTML = `
+        <table>
+            <thead>
+                <tr>${columns.map((c) => `<th>${escapeHtml(t(c.label))}</th>`).join("")}</tr>
+            </thead>
+            <tbody>
+                ${rows
+                    .map(
+                        (r) =>
+                            `<tr>${columns
+                                .map(
+                                    (c) =>
+                                        `<td${c.wrap ? ' class="cell-wrap"' : ""}>${c.format(r[c.key])}</td>`
+                                )
+                                .join("")}</tr>`
+                    )
+                    .join("")}
+            </tbody>
+        </table>`;
+
+    if (view === "loans") makeRowsSelectable(wrapper, rows);
 }
 
 function updateCounts() {
-    for (const [key, { rows }] of Object.entries(products)) {
-        $("count-" + key).textContent = rows ? formatNumber(rows.length) : "";
-    }
+    $("count-loans").textContent = state.loans ? `(${formatNumber(state.loans.length)})` : "";
+    $("count-deposits").textContent = state.deposits ? `(${formatNumber(state.deposits.length)})` : "";
 }
 
-function renderFilters() {
-    const { rows, filters } = products[view];
-    const fields = $("filter-fields");
-    fields.replaceChildren();
-    if (rows?.length) {
-        for (const field of filterFields(view === "loans")) {
-            const options = [...new Set(rows.map(field.value).filter((v) => v != null && v !== ""))];
-            if (options.length < 2) continue;
-            if (field.label === "common.term") {
-                options.sort((a, b) => (Number(a) || 0) - (Number(b) || 0));
-            }
-            const label = document.createElement("label");
-            label.textContent = t(field.label);
-            const select = document.createElement("select");
-            select.name = field.label;
-            select.add(new Option(t("finder.any"), ""));
-            for (const value of options) select.add(new Option(field.format(value), value));
-            select.value = filters[field.label] ?? "";
-            label.append(select);
-            fields.append(label);
-        }
-    }
-    $("filter-toggle").hidden = !fields.childElementCount;
-    $("product-filters").hidden = !fields.childElementCount || !products[view].expanded;
-    $("filter-toggle").setAttribute("aria-expanded", String(!$("product-filters").hidden));
-}
-
-function renderOffers() {
-    const loans = view === "loans";
-    const { rows, filters, error } = products[view];
-    const active = filterFields(loans).filter((field) => filters[field.label]);
-    $("filter-count").textContent = active.length ? `(${active.length})` : "";
-    $("match-count").hidden = !active.length;
-    list.replaceChildren();
-    const status = $("product-status");
-    if (error) {
-        message(status, loans ? "loan.loadError" : "bank.depositError", () => loadProducts(view));
-        return;
-    }
-    if (!rows) {
-        message(status, loans ? "loan.loading" : "bank.loadingDeposits");
-        return;
-    }
-    if (!rows.length) {
-        message(status, loans ? "bank.noLoans" : "bank.noDeposits");
-        return;
-    }
-    visible = rows.filter((row) => active.every((field) => String(field.value(row)) === filters[field.label]));
-    $("match-count").textContent = formatCount("finder.count", visible.length);
-    message(status, visible.length ? null : "bank.noOffers");
-    list.innerHTML = visible.map((row, index) => productCard(row, loans, index)).join("");
-    if (loans) syncCompareButtons();
-}
-
-function setView(next) {
-    view = next;
-    for (const tab of tabs) {
-        const active = tab.dataset.view === view;
-        tab.setAttribute("aria-selected", String(active));
-        tab.tabIndex = active ? 0 : -1;
-    }
-    $("offers").setAttribute("aria-labelledby", "tab-" + view);
-    const loans = view === "loans";
-    setLink($("bank-rates"), loans ? bank.loanUrl : bank.depositUrl, t(loans ? "bank.loanRates" : "bank.depositRates"));
-    renderFilters();
-    renderOffers();
-}
-
-function revealProducts() {
-    const section = $("products");
-    if (section.getBoundingClientRect().top < section.querySelector(".product-bar").getBoundingClientRect().top) {
-        section.scrollIntoView({ block: "start" });
-    }
-}
-
-for (const tab of tabs) {
-    tab.addEventListener("click", () => {
-        setView(tab.dataset.view);
-        revealProducts();
+function setView(view) {
+    state.view = view;
+    document.querySelectorAll(".toggle button").forEach((b) => {
+        const active = b.dataset.view === view;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", active);
     });
-    tab.addEventListener("keydown", (event) => {
-        const keys = ["ArrowLeft", "ArrowRight", "Home", "End"];
-        if (!keys.includes(event.key)) return;
-        event.preventDefault();
-        const next = event.key === "Home" ? tabs[0] : event.key === "End" ? tabs[1] : tabs.find((t) => t !== tab);
-        next.focus();
-        next.click();
-    });
+    renderTable();
 }
 
-$("filter-toggle").addEventListener("click", () => {
-    const current = products[view];
-    current.expanded = !current.expanded;
-    $("product-filters").hidden = !current.expanded;
-    $("filter-toggle").setAttribute("aria-expanded", String(current.expanded));
-    revealProducts();
-});
-$("filter-fields").addEventListener("change", ({ target }) => {
-    products[view].filters[target.name] = target.value;
-    renderOffers();
-});
-$("clear-filters").addEventListener("click", () => {
-    products[view].filters = {};
-    renderFilters();
-    renderOffers();
-});
+document
+    .querySelectorAll(".toggle button")
+    .forEach((b) => b.addEventListener("click", () => setView(b.dataset.view)));
 
-list.addEventListener("click", (event) => {
-    const button = event.target.closest("button");
-    if (!button) return;
-    if (button.dataset.compareLoan) {
-        if (button.getAttribute("aria-pressed") === "true") window.removeFromCompare(button.dataset.compareLoan);
-        else window.addToCompare(button.dataset.compareLoan);
-    } else if (button.hasAttribute("data-product")) {
-        opened = visible[Number(button.dataset.product)];
-        showProduct(opened, view === "loans");
-        dialog.showModal();
-        dialog.scrollTop = 0;
-    }
-});
-$("close-details").addEventListener("click", () => dialog.close());
-dialog.addEventListener("click", (event) => {
-    if (event.target !== dialog) return;
-    const rect = dialog.getBoundingClientRect();
-    if (event.clientX < rect.left || event.clientX > rect.right ||
-        event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
-});
-window.addEventListener("compare:change", syncCompareButtons);
-window.addEventListener("storage", syncCompareButtons);
-
-async function loadProducts(key) {
-    const current = products[key];
-    current.error = false;
-    if (key === view) renderOffers();
-    try {
-        const data = unwrap(await current.load());
-        const rows = Array.isArray(data) ? data : data?.items;
-        if (!Array.isArray(rows)) throw new Error("Missing product list");
-        current.rows = rows.filter((row) => belongsToBank(row, bank));
-    } catch (error) {
-        console.error(error);
-        current.error = true;
-    }
-    updateCounts();
-    if (key === view) {
-        renderFilters();
-        renderOffers();
-    }
+/* ------------------------------------------------------------
+   INIT
+   ------------------------------------------------------------ */
+function showBankError() {
+    const title = BANK_ID ? t("bank.loadError", { id: BANK_ID }) : t("bank.noSelection");
+    const message = BANK_ID ? t("bank.retry") : t("bank.selectBank");
+    $("bank-hero").innerHTML =
+        `<div class="state" style="width:100%;color:inherit"><strong>${title}</strong>${message}</div>`;
+    $("bank-details").innerHTML = "";
+    $("table-wrapper").innerHTML = `<div class="state">${t("bank.noProducts")}</div>`;
 }
 
 async function init() {
-    if (!Number.isSafeInteger(bankId) || bankId <= 0) {
-        message($("bank-status"), "bank.noSelection");
+    if (!BANK_ID) {
+        showBankError();
+        onLanguageChange(showBankError);
         return;
     }
-    message($("bank-status"), "bank.loadingBank");
-    try {
-        const data = unwrap(await getBankById(bankId));
-        if (!data?.description && !data?.shortName) throw new Error("Bank not found");
-        bank = data;
-    } catch (error) {
-        console.error(error);
-        message($("bank-status"), "bank.loadError", init);
-        return;
-    }
-    renderBank();
-    setView(view);
-    await Promise.all([loadProducts("loans"), loadProducts("deposits")]);
-}
 
-onLanguageChange(() => {
-    if (!bank) {
-        if ($("bank-status").querySelector("button")) message($("bank-status"), "bank.loadError", init);
-        else message($("bank-status"), bankId > 0 ? "bank.loadingBank" : "bank.noSelection");
+    let bank;
+    try {
+        bank = unwrap(await getBankById(BANK_ID));
+        if (!bank) throw new Error("Bank not found");
+        renderBank(bank);
+    } catch (err) {
+        console.error(err);
+        showBankError();
+        onLanguageChange(showBankError);
         return;
     }
-    bankInformation();
-    updateCounts();
-    setView(view);
-    if (dialog.open) showProduct(opened, view === "loans");
-});
+
+    const load = async (key, fn) => {
+        try {
+            const all = toArray(await fn());
+            state[key] = all.filter((row) => belongsToBank(row, bank));
+        } catch (err) {
+            console.error(err);
+            state.error[key] = true;
+            state[key] = [];
+        }
+        updateCounts();
+        if (state.view === key) renderTable();
+    };
+
+    onLanguageChange(() => {
+        renderBank(bank);
+        updateCounts();
+        renderTable();
+    });
+    renderTable();
+    await Promise.all([load("loans", getLoans), load("deposits", getDeposits)]);
+}
 
 init();

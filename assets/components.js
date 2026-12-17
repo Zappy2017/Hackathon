@@ -111,10 +111,9 @@ updateLanguageButtons();
 onLanguageChange(updateLanguageButtons);
 
 const currentPage = window.location.pathname.split("/").pop() || "index.html";
-const activePage = currentPage === "inspect.html" ? "index.html" : currentPage;
 
 document.querySelectorAll(".link-container a").forEach((link) => {
-    if (link.getAttribute("href") === activePage) {
+    if (link.getAttribute("href") === currentPage) {
         link.classList.add("active");
     }
 });
