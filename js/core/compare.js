@@ -60,52 +60,8 @@ const comparePill = `
             .join("")}
         <button type="button" class="compare-pill-go"><span data-i18n="nav.compare">${t("nav.compare")}</span> &rarr;</button>
         <button type="button" class="compare-pill-close" data-i18n-aria-label="compare.clear" aria-label="${t("compare.clear")}">&times;</button>
-    `;
-    const slots = [...pill.querySelectorAll(".compare-pill-item")];
-    const go = pill.querySelector(".compare-pill-go");
-    if (deposits) go.setAttribute("aria-haspopup", "dialog");
-    go.addEventListener("click", onCompare);
-    pill.querySelector(".compare-pill-close").addEventListener("click", onClear);
-    document.body.append(pill);
-
-    // Show IDs and available bank names immediately. Logo requests must never
-    // block comparison or overwrite a more recent selection.
-    let selection = [];
-    return function render(items) {
-        const previous = selection;
-        selection = items;
-        pill.hidden = items.length === 0;
-        go.disabled = items.length !== 2;
-        return Promise.all(slots.map(async (element, index) => {
-            const item = items[index];
-            if (item && item === previous[index]) return;
-            const logo = element.querySelector(".compare-pill-logo");
-            const bank = element.querySelector(".compare-pill-bank");
-            element.classList.toggle("empty", !item);
-            element.querySelector(".compare-pill-id").textContent = item?.id ?? "";
-            logo.removeAttribute("src");
-            if (item?.bank) {
-                delete bank.dataset.i18n;
-                bank.textContent = item.bank;
-            } else {
-                bank.dataset.i18n = item ? "compare.unknown" : placeholder;
-                bank.textContent = t(bank.dataset.i18n);
-            }
-            if (!item) return;
-            try {
-                const data = await (deposits ? getBankData(item.bank) : window.getLoanData(item.id));
-                if (selection[index] !== item || !data) return;
-                if (data.bankName) {
-                    delete bank.dataset.i18n;
-                    bank.textContent = data.bankName;
-                }
-                if (data.logo) logo.src = data.logo;
-            } catch {
-                // Keep the offer ID and any name already provided by the calculator.
-            }
-        }));
-    };
-}
+    </aside>
+`;
 
 (function () {
     const KEYS = { loan: "compareLoanIds", deposit: "compareDepositIds" };
@@ -233,19 +189,12 @@ const comparePill = `
         location.href =
             "comparison.html?" + new URLSearchParams({ [`${type}1`]: first, [`${type}2`]: second });
     });
-    function renderComparePill() {
-        return render(readIds().map((id) => ({ id })));
-    }
-
     window.addEventListener("storage", (event) => {
         if (event.key === null || Object.values(KEYS).includes(event.key)) renderComparePill();
     });
 
     Object.assign(window, { renderComparePill, addToCompare, removeFromCompare });
     renderComparePill();
-}
-
-// Deposit selections belong to the current calculator inputs, independent of saved loans.
-if (!document.getElementById("deposit-calculator")) initLoanCompare();
+})();
 
 export const addToCompare = (itemId, type) => window.addToCompare(itemId, type);
