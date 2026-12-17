@@ -1,6 +1,6 @@
 // From a site page, run await import("./tests/loanCalculator.test.js") in the browser console.
 // Or run node --experimental-default-type=module tests/loanCalculator.test.js
-import { prepareLoans, payment, rankLoans } from "../js/loanCalculator/loanEngine.js";
+import { prepareLoans, payment, rankLoans, loanScenario } from "../js/loanCalculator/loanEngine.js";
 
 function check(condition, message) {
     if (!condition) throw new Error(message);
@@ -137,4 +137,44 @@ check(first("total") === "3", "Rank by repayment including rate changes");
 check(first("stable") === "2", "Prefer longer fixed periods");
 check(first("initial") === "1", "Rank by initial payment");
 check(first("cost") === "1", "Rank by published cost rate");
+
+// A published reset and a hypothetical shock are different changes.
+const fiveYears = { ...request, amount: 1000000, months: 60, monthly: 20, upfront: 500 };
+const [quoted] = calculate([{
+    ...combined, nominalInterestRate: 4.8,
+    additionalData: "6,30% променлива каматна стапка по истекот на периодот со фиксна камата (2 год.)",
+}], fiveYears);
+const quotedScenario = loanScenario(quoted, fiveYears);
+const raised = quotedScenario.project(2);
+check(raised.remaining === 36, "Only the months after the reset are repriced");
+close(raised.balance, 628480.515361);
+close(raised.base, 19205.14103 + 20);
+close(raised.value, 19781.39014 + 20);
+close(raised.extra, (raised.value - raised.base) * 36);
+close(quotedScenario.project(0).value, quoted.later);
+close(raised.value, quoted.stressed);
+close(quotedScenario.project(1, 12).balance, raised.balance);
+check(loanScenario(calculate([unchanged])[0], request).project(2) === null, "No reset while fixed");
+close(loanScenario(step, request).project(2).value, step.later);
+check(loanScenario(fallback[1], request) === null, "No invented payment for grace periods");
+check(loanScenario(calculate([housing])[0], request) === null, "No guessed schedule for alternatives");
+const variableExample = loanScenario(calculate([{ interesetRateTypeDescription: "Варијабилна" }])[0], request);
+close(variableExample.project(2, 12).balance, 12000);
+close(variableExample.project(2, 12).value, payment(12000, 2, 12));
+check(variableExample.project(2, 24) === null && variableExample.project(2, -1) === null, "Invalid change month");
+const [increment] = calculate([{ ...combined, nominalInterestRate: 3,
+    additionalData: "3% фиксна за првите 12 месеци, потоа каматата се зголемува за 1,5 процентни поени." }]);
+close(increment.loan.conditions.nextRate, 4.5);
+close(loanScenario(increment, request).project(2).newRate, 6.5);
+const [indexedTest] = calculate([indexed]);
+check(indexedTest.later === null && loanScenario(indexedTest, request).nextRate === null, "Index markup is not a reset rate");
+const [missingTime] = calculate([{ ...combined, additionalData: "Потоа променлива 5,65%" }]);
+const untimed = loanScenario(missingTime, request);
+check(untimed.project(2) === null, "Require a change month when the fixed period is unknown");
+close(untimed.project(2, 12).newRate, 7.65);
+const [secondFixed] = calculate([{ ...combined, additionalData: "Fixed for the first year, then 5% fixed." }]);
+close(loanScenario(secondFixed, request).project(2).newRate, 5);
+const [promoReset] = calculate([{ ...combined, nominalInterestRate: 3.3, deadlineMonths: 240,
+    additionalData: "До 28.02.2027 година 3,30% фиксна во првите 5 години, 5,796% (6м ЕУРИБОР + 3,20 процентни поени, не пониска од 4,70%) годишна, променлива по истекот на првите 5 години." }], { months: 120 });
+close(promoReset.loan.conditions.nextRate, 5.796);
 check(calculate([{ ...fees }, { nominalInterestRate: 2 }])[0].loan.id === "2", "Fees affect ranking");

@@ -3,7 +3,7 @@ import { onLanguageChange, t } from "../core/i18n.js";
 import { formatCount, formatNumber } from "../core/formatting.js";
 import { getSafeURL } from "../core/helpers.js";
 import { showBankLogo } from "../core/bankLogo.js";
-import { syncCompareButtons } from "../loanCalculator/loanResults.js";
+import { bindCompareButtons } from "../core/compare.js";
 import { filterFields, productCard, showProduct } from "./products.js";
 
 const $ = (id) => document.getElementById(id);
@@ -11,6 +11,7 @@ const params = new URLSearchParams(location.search);
 const bankId = Number(params.get("id") ?? params.get("bankId"));
 const tabs = [...document.querySelectorAll(".product-tabs button")];
 const list = $("product-list");
+const syncCompareButtons = bindCompareButtons(list, "loan");
 const dialog = $("product-details");
 const products = {
     loans: { load: getLoans, filters: {}, rows: null },
@@ -220,10 +221,7 @@ $("clear-filters").addEventListener("click", () => {
 list.addEventListener("click", (event) => {
     const button = event.target.closest("button");
     if (!button) return;
-    if (button.dataset.compareLoan) {
-        if (button.getAttribute("aria-pressed") === "true") window.removeFromCompare(button.dataset.compareLoan);
-        else window.addToCompare(button.dataset.compareLoan);
-    } else if (button.hasAttribute("data-product")) {
+    if (button.hasAttribute("data-product")) {
         opened = visible[Number(button.dataset.product)];
         showProduct(opened, view === "loans");
         dialog.showModal();
@@ -237,8 +235,6 @@ dialog.addEventListener("click", (event) => {
     if (event.clientX < rect.left || event.clientX > rect.right ||
         event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
 });
-window.addEventListener("compare:change", syncCompareButtons);
-window.addEventListener("storage", syncCompareButtons);
 
 async function loadProducts(key) {
     const current = products[key];

@@ -52,6 +52,7 @@ body:has(.compare-pill:not([hidden])) .calculator {
 }
 
 .loan-panel,
+.offer-priorities,
 .offer-card {
     background: var(--surface-color);
     border: 1px solid var(--border-color);
@@ -60,7 +61,7 @@ body:has(.compare-pill:not([hidden])) .calculator {
     box-shadow: var(--shadow);
 }
 
-.calculator :is(input, select) {
+.loan-panel :is(input, select) {
     min-width: 0;
     width: 100%;
     border: 1px solid var(--border-color);
@@ -101,6 +102,11 @@ body:has(.compare-pill:not([hidden])) .calculator {
 .loan-value {
     display: flex;
     align-items: center;
+}
+
+/* Keep the focus ring inside each half of the joined control. */
+.loan-value > :focus-visible {
+    outline-offset: -2px;
 }
 
 .loan-panel .loan-value input[type="number"] {
@@ -205,8 +211,57 @@ body:has(.compare-pill:not([hidden])) .calculator {
     border-color: var(--danger-color);
 }
 
+/* Ranking preferences */
+.offer-priorities {
+    min-width: 0;
+    padding-bottom: 10px;
+}
+
+.offer-priorities legend {
+    float: left;
+    width: 100%;
+    margin-bottom: 6px;
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.offer-priorities label {
+    clear: both;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 38px;
+    padding-block: 5px;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    cursor: pointer;
+}
+
+.offer-priorities input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    accent-color: var(--loan-ink);
+    cursor: inherit;
+}
+
+.offer-priorities:disabled label {
+    cursor: default;
+    color: var(--loan-muted);
+}
+
+.offer-priorities:enabled label:hover {
+    color: var(--loan-ink);
+}
+
+@media (pointer: coarse) {
+    .offer-priorities label {
+        min-height: 44px;
+    }
+}
+
 /* Results */
-.loan-toolbar,
 .offer-bank,
 .offer-payment,
 .offer-numbers,
@@ -216,20 +271,9 @@ body:has(.compare-pill:not([hidden])) .calculator {
     gap: 8px;
 }
 
-.loan-toolbar {
-    justify-content: space-between;
-}
-
-.loan-toolbar h2 {
+.loan-results > h2 {
     scroll-margin-top: calc(var(--nav-height) + 16px);
     font-size: 1.125rem;
-}
-
-.calculator .loan-toolbar select {
-    width: auto;
-    max-width: 66%;
-    flex-shrink: 0;
-    font-size: 0.875rem;
 }
 
 .offer-list {
@@ -243,6 +287,28 @@ body:has(.compare-pill:not([hidden])) .calculator {
 
 .offer-bank h3 {
     font-size: 1rem;
+}
+
+.offer-logo {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    padding: 2px;
+    border-radius: 9px;
+    background: #fff;
+    color: #12304a;
+    box-shadow: 0 0 0 1px rgb(18 48 74 / 8%);
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.offer-logo img {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+    border-radius: 7px;
 }
 
 .offer-rank {
@@ -287,6 +353,60 @@ body:has(.compare-pill:not([hidden])) .calculator {
     color: var(--text-color);
 }
 
+#cost-priority {
+    display: flex;
+    align-items: center;
+}
+
+button.cost-info {
+    display: inline-flex;
+    vertical-align: middle;
+    flex: none;
+    width: 32px;
+    min-height: 32px;
+    margin-block: -5px;
+    padding: 0;
+    border-radius: 50%;
+    color: var(--secondary-color);
+    background: transparent;
+}
+
+.cost-info span {
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+    width: 17px;
+    height: 17px;
+    font: 700 12px/15px var(--font-main);
+}
+
+.cost-info:is(:hover, :focus-visible) {
+    background: var(--loan-highlight);
+}
+
+.cost-explanation {
+    inset: 0;
+    margin: auto;
+    width: min(320px, 100vw - 32px);
+    padding: 14px 16px;
+    background: var(--surface-elevated);
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    box-shadow: 0 6px 24px rgb(0 0 0 / 18%);
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+@supports (position-area: bottom) {
+    .cost-explanation {
+        inset: auto;
+        margin: 6px 8px;
+        position-area: bottom span-all;
+        justify-self: anchor-center;
+        position-try-fallbacks: flip-block;
+    }
+}
+
 .offer-hint {
     display: flex;
     align-items: baseline;
@@ -307,6 +427,100 @@ body:has(.compare-pill:not([hidden])) .calculator {
 
 .offer-actions .loan-action {
     flex-grow: 1.4;
+}
+
+.rate-simulator {
+    margin-top: 12px;
+    border-block: 1px solid var(--border-color);
+    font-size: 0.875rem;
+}
+
+.rate-simulator summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    font-weight: 600;
+    color: var(--secondary-color);
+    cursor: pointer;
+    list-style: none;
+}
+
+.rate-simulator summary::-webkit-details-marker {
+    display: none;
+}
+
+.rate-simulator summary i:last-child {
+    margin-left: auto;
+}
+
+.rate-simulator[open] summary i:last-child {
+    transform: rotate(180deg);
+}
+
+.rate-body {
+    padding-bottom: 14px;
+    color: var(--loan-muted);
+}
+
+.rate-control,
+.rate-outcome > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+}
+
+.rate-control {
+    margin-top: 12px;
+    font-weight: 600;
+    color: var(--text-color);
+}
+
+.rate-control input[type="number"] {
+    width: 78px;
+    min-height: 40px;
+    padding-inline: 8px;
+    color: inherit;
+    border: 1px solid var(--border-color);
+    background: var(--surface-elevated);
+    border-radius: 8px;
+}
+
+.rate-control input[aria-invalid="true"] {
+    border-color: var(--danger-color);
+}
+
+.rate-control input[type="range"] {
+    width: 100%;
+    height: 32px;
+    cursor: pointer;
+    accent-color: var(--loan-ink);
+}
+
+.rate-outcome {
+    display: grid;
+    gap: 6px;
+    margin-top: 8px;
+    padding: 12px;
+    background: var(--loan-highlight);
+    border-radius: 10px;
+}
+
+.rate-impact {
+    color: var(--text-color);
+    font-size: 1rem;
+}
+
+.rate-control b,
+.rate-outcome b {
+    color: var(--loan-ink);
+}
+
+.rate-outcome > div:last-child {
+    border-top: 1px solid var(--border-color);
+    padding-top: 6px;
 }
 
 .loan-compare,
@@ -498,7 +712,7 @@ html:has(.calculator-details[open]) {
         top: calc(var(--nav-height) + 20px);
     }
 
-    .loan-toolbar h2 {
+    .loan-results > h2 {
         font-size: 1.25rem;
     }
 
