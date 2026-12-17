@@ -33,9 +33,6 @@
     "common.updated": "Updated",
     "common.id": "ID",
 
-    "bank.id": "Bank ID",
-    "bank.depositRates": "Deposit rates",
-    "bank.loanRates": "Loan rates",
     "bank.openWebsite": "Open the website of {bank}",
     "bank.noMatches": "No banks match your search. Try a different name or BIC.",
     "bank.filter": "Search by name or BIC",

@@ -33,9 +33,6 @@
     "common.updated": "Ажурирано",
     "common.id": "ID",
 
-    "bank.id": "Шифра на банката",
-    "bank.depositRates": "Камати на депозити",
-    "bank.loanRates": "Камати на кредити",
     "bank.openWebsite": "Отвори ја веб-страницата на {bank}",
     "bank.noMatches": "Нема банки што одговараат на пребарувањето. Внесете друго име или BIC.",
     "bank.filter": "Пребарај по име или BIC",

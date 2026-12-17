@@ -26,18 +26,6 @@ const safeUrl = (url) => {
     }
 };
 
-function linkButton(url, icon, label, variant = "") {
-    const href = safeUrl(url);
-    if (!href) {
-        return `<span class="bank-link ${variant} is-disabled" aria-disabled="true">
-            <i class="fa-solid ${icon}"></i> ${label}
-        </span>`;
-    }
-    return `<a class="bank-link ${variant}" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">
-        <i class="fa-solid ${icon}"></i> ${label}
-    </a>`;
-}
-
 // ---------- Logos (loaded asynchronously after the page renders) ----------
 
 // bank/{id} returns { isSuccess, data: { logo, logoBase64, ... } } where the
@@ -101,7 +89,7 @@ function bankCard(bank) {
         <article class="bank-card" data-search="${escapeHtml(
             `${bank.description} ${bank.shortName} ${bank.bic}`.toLowerCase(),
         )}">
-            <header class="bank-card__head">
+            <div class="bank-card__head">
                 <div class="bank-card__badge" data-bank-id="${escapeHtml(bank.bankId)}" aria-hidden="true">
                     ${escapeHtml((bank.shortName || "?").slice(0, 2))}
                 </div>
@@ -109,24 +97,20 @@ function bankCard(bank) {
                     <h3 class="bank-card__name">
                         <a href="inspect.html?id=${bank.bankId}">${name}</a>
                     </h3>
-                    <p class="bank-card__short">${escapeHtml(bank.shortName)}</p>
+                    ${
+                        bank.shortName
+                            ? `<p class="bank-card__short">${escapeHtml(bank.shortName)}</p>`
+                            : ""
+                    }
+                    ${
+                        hasBic(bank.bic)
+                            ? `<dl class="bank-card__bic">
+                                <dt>BIC</dt>
+                                <dd>${escapeHtml(bank.bic)}</dd>
+                            </dl>`
+                            : ""
+                    }
                 </div>
-            </header>
-
-            <dl class="bank-card__meta">
-                <div>
-                    <dt>BIC</dt>
-                    <dd>${hasBic(bank.bic) ? escapeHtml(bank.bic) : t("common.noData")}</dd>
-                </div>
-                <div>
-                    <dt>${t("bank.id")}</dt>
-                    <dd>${escapeHtml(bank.bankId)}</dd>
-                </div>
-            </dl>
-
-            <footer class="bank-card__actions">
-                ${linkButton(bank.depositUrl, "fa-piggy-bank", t("bank.depositRates"))}
-                ${linkButton(bank.loanUrl, "fa-hand-holding-dollar", t("bank.loanRates"), "bank-link--loan")}
                 ${
                     website
                         ? `<a class="bank-card__site" href="${escapeHtml(website)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(t("bank.openWebsite", { bank: bank.shortName }))}">
@@ -134,7 +118,7 @@ function bankCard(bank) {
                         </a>`
                         : ""
                 }
-            </footer>
+            </div>
         </article>`;
 }
 

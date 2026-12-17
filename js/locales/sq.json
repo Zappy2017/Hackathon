@@ -33,9 +33,6 @@
     "common.updated": "Përditësimi",
     "common.id": "ID",
 
-    "bank.id": "Kodi i bankës",
-    "bank.depositRates": "Normat e depozitave",
-    "bank.loanRates": "Normat e kredive",
     "bank.openWebsite": "Hap faqen e bankës {bank}",
     "bank.noMatches": "Nuk u gjet asnjë bankë. Provoni një emër ose kod BIC tjetër.",
     "bank.filter": "Kërko sipas emrit ose BIC-it",
