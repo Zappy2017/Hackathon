@@ -76,6 +76,7 @@ const months = (value) =>
 
 const TABLES = {
     loans: {
+        loadingKey: "loan.loading",
         label: "compare.loans",
         emptyKey: "compare.noLoans",
         fetch: () => getLoans(),
@@ -90,6 +91,7 @@ const TABLES = {
         ],
     },
     deposits: {
+        loadingKey: "loan.loading",
         label: "compare.deposits",
         emptyKey: "compare.noDeposits",
         fetch: () => getDeposits(),
@@ -196,6 +198,13 @@ function addLogo(cell, item, logos) {
 
 async function renderTableView(target, config) {
     const { columns, selectable, emptyKey } = config;
+
+    target.innerHTML = `
+        <div class="table-loading" role="status">
+            <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+            <span data-i18n="${config.loadingKey}">${t(config.loadingKey)}</span>
+        </div>
+    `;
 
     try {
         const { isSuccess, data: items } = await config.fetch();
