@@ -1,6 +1,17 @@
 import { categoryLabel, onLanguageChange, t } from "../../core/i18n.js";
 import { formatAmount, formatNumber, formatPercentage } from "../../core/formatting.js";
-import { getLoans, getDeposits, getBanks, getBankById } from "../../api.js";
+import {
+    getLoans,
+    getDeposits,
+    getBanks,
+    getBankById,
+    getLoanTypes,
+    getCurrencies,
+    getInterestRateTypes,
+    getLoanDeadlineMonths,
+    getDepositDeadlineMonths,
+    getIncomeTypes,
+} from "../../api.js";
 
 async function getBanksFull() {
     const list = await getBanks();
@@ -74,12 +85,115 @@ const percent = (value) => formatPercentage(value, 2);
 const months = (value) =>
     value == null ? "—" : t("common.monthsShort", { count: formatNumber(value) });
 
+// Global filter state, keyed by request parameter name. "" or missing means "all"
+const filterState = { loans: {}, deposits: {} };
+
+// TODO: match the "param" names to what your backend expects
+const FILTERS = {
+    loans: [
+        {
+            param: "loanTypeId",
+            label: "filter.loanType",
+            load: () => getLoanTypes(),
+            format: (text) => categoryLabel(text),
+        },
+        {
+            param: "interestRateTypeId",
+            label: "filter.rateType",
+            load: () => getInterestRateTypes(),
+        },
+        { param: "currencyId", label: "filter.currency", load: () => getCurrencies() },
+        {
+            param: "deadlineMonths",
+            label: "filter.term",
+            load: () => getLoanDeadlineMonths(),
+            format: (text) => months(text),
+        },
+        { param: "incomeTypeId", label: "filter.income", load: () => getIncomeTypes() },
+        {
+            param: "isSecured",
+            label: "filter.secured",
+            // No API function for this one
+            load: async () => [
+                { id: true, name: "filter.yes" },
+                { id: false, name: "filter.no" },
+            ],
+            format: (key) => t(key),
+        },
+    ],
+    deposits: [
+        {
+            param: "interestRateTypeId",
+            label: "filter.rateType",
+            load: () => getInterestRateTypes(),
+        },
+        { param: "currencyId", label: "filter.currency", load: () => getCurrencies() },
+        {
+            param: "deadlineMonths",
+            label: "filter.term",
+            load: () => getDepositDeadlineMonths(),
+            format: (text) => months(text),
+        },
+    ],
+};
+
+// Only the filters that have a value
+const getParams = (key) =>
+    Object.fromEntries(Object.entries(filterState[key]).filter(([, value]) => value !== ""));
+
+// Accepts plain values (12, "EUR") or objects with an id and a description
+function toOption(item) {
+    if (typeof item !== "object") return { value: item, text: item };
+
+    const idKey = "id" in item ? "id" : Object.keys(item).find((k) => k.endsWith("Id"));
+    const value = item[idKey] ?? item.value ?? item.deadlineMonths;
+    return { value, text: item.description ?? item.name ?? value };
+}
+
+function renderFilters(form, key) {
+    const state = filterState[key];
+
+    form.innerHTML =
+        FILTERS[key]
+            .map(
+                ({ param, label }) => `
+                <label class="filter">
+                    <span>${t(label)}</span>
+                    <select name="${param}">
+                        <option value="">${t("filter.all")}</option>
+                    </select>
+                </label>`
+            )
+            .join("") +
+        `<button type="submit" class="filter-search">
+            <i class="fa-solid fa-filter" aria-hidden="true"></i>
+            <span>${t("filter.search")}</span>
+        </button>`;
+
+    FILTERS[key].forEach(async ({ param, load, format }) => {
+        const select = form.querySelector(`[name="${param}"]`);
+        select.addEventListener("change", () => (state[param] = select.value));
+
+        try {
+            const response = await load();
+            const items = Array.isArray(response) ? response : response.data;
+
+            items.map(toOption).forEach(({ value, text }) => {
+                select.add(new Option(format ? format(text) : text, value));
+            });
+            select.value = state[param] ?? "";
+        } catch (error) {
+            console.warn(`Failed to load options for ${param}:`, error);
+        }
+    });
+}
+
 const TABLES = {
     loans: {
         loadingKey: "loan.loading",
         label: "compare.loans",
         emptyKey: "compare.noLoans",
-        fetch: () => getLoans(),
+        fetch: (params) => getLoans(params),
         selectable: true,
         columns: [
             ["common.bank", (l) => l.bankDescription],
@@ -94,7 +208,7 @@ const TABLES = {
         loadingKey: "loan.loading",
         label: "compare.deposits",
         emptyKey: "compare.noDeposits",
-        fetch: () => getDeposits(),
+        fetch: (params) => getDeposits(params),
         selectable: false, // the compare storage only handles loan IDs
         // TODO: match these field names to what getDeposits() returns
         columns: [
@@ -121,11 +235,13 @@ function renderLoanTable(target) {
                 .map((key) => `<button type="button" data-table="${key}"></button>`)
                 .join("")}
         </div>
+        <form class="filters"></form>
         <div class="table-view"></div>
     `;
 
     const toggle = target.querySelector(".table-toggle");
     const buttons = toggle.querySelectorAll("button");
+    const form = target.querySelector(".filters");
 
     const updateToggle = () => {
         buttons.forEach((button) => {
@@ -135,14 +251,22 @@ function renderLoanTable(target) {
         });
     };
 
-    const show = () => {
-        updateToggle();
+    const showTable = () => {
+        const config = TABLES[active];
+        const params = getParams(active);
+
         // A fresh container each time: a slow earlier request sees that its
         // own container is disconnected and does nothing
         const view = document.createElement("div");
         view.className = "table-view";
         target.querySelector(".table-view").replaceWith(view);
-        return renderTableView(view, TABLES[active]);
+        return renderTableView(view, config, params);
+    };
+
+    const show = () => {
+        updateToggle();
+        renderFilters(form, active);
+        return showTable();
     };
 
     buttons.forEach((button) => {
@@ -153,8 +277,15 @@ function renderLoanTable(target) {
         });
     });
 
+    form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        showTable();
+    });
+
     onLanguageChange(() => {
-        if (toggle.isConnected) updateToggle();
+        if (!toggle.isConnected) return;
+        updateToggle();
+        renderFilters(form, active);
     });
 
     return show();
@@ -196,7 +327,7 @@ function addLogo(cell, item, logos) {
     cell.prepend(img);
 }
 
-async function renderTableView(target, config) {
+async function renderTableView(target, config, params) {
     const { columns, selectable, emptyKey } = config;
 
     target.innerHTML = `
@@ -207,7 +338,7 @@ async function renderTableView(target, config) {
     `;
 
     try {
-        const { isSuccess, data: items } = await config.fetch();
+        const { isSuccess, data: items } = await config.fetch(params);
 
         // The view may have been switched or re-rendered while we were waiting
         if (!target.isConnected) return;
@@ -306,11 +437,13 @@ async function renderTableView(target, config) {
             });
         });
 
-        // Drop saved loans that no longer exist
-        const available = new Set(items.map((loan) => String(loan.loanId)));
-        readSelectedIds()
-            .filter((id) => !available.has(id))
-            .forEach((id) => window.removeFromCompare(id));
+        // Drop saved loans that no longer exist. Only safe on the unfiltered list
+        if (!Object.keys(params).length) {
+            const available = new Set(items.map((loan) => String(loan.loanId)));
+            readSelectedIds()
+                .filter((id) => !available.has(id))
+                .forEach((id) => window.removeFromCompare(id));
+        }
 
         window.addEventListener("compare:change", update);
         window.addEventListener("storage", update);
