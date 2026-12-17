@@ -1,427 +1,70 @@
-/* Deposit Calculator */
-
-.deposit-calculator {
-    max-width: var(--max-width);
-    margin: 0 auto;
-    padding: 40px 24px 64px;
-}
-
-.deposit-calculator .page-header {
-    margin-bottom: 28px;
-}
-
-.deposit-calculator .page-header h1 {
-    margin-bottom: 6px;
-    font-size: clamp(1.6rem, 3vw, 2.2rem);
-}
-
-.deposit-calculator .page-header p {
-    color: var(--text-secondary);
-}
-
-.calc-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
-    align-items: start;
-    gap: 24px;
-}
-
-.calc-results {
-    min-width: 0;
-}
-
-/* Form */
-
-.calc-form h2 {
-    margin-bottom: 20px;
-    font-size: 1.05rem;
-}
-
-.calc-form .field {
-    margin-bottom: 18px;
-}
-
-.calc-form .field label {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    margin-bottom: 7px;
-    color: var(--text-secondary);
-    font-size: 0.875rem;
-    font-weight: 500;
-}
-
-.calc-form .hint {
-    font-size: 0.8rem;
-    font-weight: 400;
-}
-
-.calc-form .input-wrap {
-    position: relative;
-}
-
-.calc-form input,
-.calc-form select {
-    width: 100%;
-    min-height: 44px;
-    padding: 10px 14px;
-    border: 1px solid var(--border-color);
-    border-radius: var(--border-radius);
-    background: var(--background-color);
-    color: var(--text-color);
-    transition:
-        border-color 0.2s,
-        box-shadow 0.2s;
-}
-
-.calc-form .input-wrap input {
-    padding-right: 64px;
-}
-
-.calc-form .input-wrap .suffix {
-    position: absolute;
-    top: 50%;
-    right: 14px;
-    transform: translateY(-50%);
-    color: var(--text-secondary);
-    font-size: 0.85rem;
-    pointer-events: none;
-}
-
-.calc-form input:focus,
-.calc-form select:focus {
-    border-color: var(--secondary-color);
-    outline: none;
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--secondary-color) 18%, transparent);
-}
-
-.calc-form select:disabled {
-    opacity: 0.6;
-    cursor: wait;
-}
-
-.calc-form .field.invalid input {
-    border-color: var(--danger-color);
-}
-
-.calc-form .error-text {
-    display: none;
-    margin-top: 6px;
-    color: var(--danger-color);
-    font-size: 0.8rem;
-}
-
-.calc-form .field.invalid .error-text {
-    display: block;
-}
-
-.calc-form .btn-primary {
-    width: 100%;
-}
-
-.calc-form .note {
-    margin-top: 16px;
-    color: var(--text-secondary);
-    font-size: 0.8rem;
-    line-height: 1.5;
-}
-
-/* Status */
-
-.deposit-calculator .status {
-    display: none;
-    margin-bottom: 18px;
-    padding: 12px 16px;
-    border: 1px solid var(--border-color);
-    border-left: 4px solid var(--info-color);
-    border-radius: var(--border-radius);
-    background: var(--surface-color);
-    color: var(--text-secondary);
-    font-size: 0.875rem;
-    line-height: 1.5;
-}
-
-.deposit-calculator .status.show {
-    display: block;
-}
-
-.deposit-calculator .status.error {
-    border-left-color: var(--danger-color);
-    color: var(--text-color);
-}
-
-.deposit-calculator .status.demo {
-    border-left-color: var(--warning-color);
-}
-
-/* Main Result */
-
-.result-hero {
-    margin-bottom: 24px;
-    padding: 26px;
-    border-radius: var(--border-radius-lg);
-    background: var(--primary-color);
-    color: var(--text-light);
-}
-
-@media (prefers-color-scheme: dark) {
-    .result-hero {
-        background: var(--surface-elevated);
-    }
-}
-
-.result-hero .label {
-    font-size: 0.85rem;
-    opacity: 0.85;
-}
-
-.result-hero .big {
-    margin: 6px 0;
-    font-size: clamp(1.8rem, 4vw, 2.6rem);
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    overflow-wrap: anywhere;
-}
-
-.result-hero .sub {
-    color: var(--accent-color);
-    font-size: 0.9rem;
-    font-weight: 600;
-}
-
-.result-hero .meta {
-    margin-top: 10px;
-    font-size: 0.85rem;
-    opacity: 0.85;
-}
-
-/* Statistics */
-
-.stats {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
-    margin-bottom: 24px;
-}
-
-.stat {
-    min-width: 0;
-    padding: 16px;
-    border: 1px solid var(--border-color);
-    border-left: 4px solid var(--secondary-color);
-    border-radius: var(--border-radius);
-    background: var(--surface-color);
-}
-
-.stat.interest {
-    border-left-color: var(--accent-color);
-}
-
-.stat.tax {
-    border-left-color: var(--accent-pink);
-}
-
-.stat.rate {
-    border-left-color: var(--accent-yellow);
-}
-
-.stat .label {
-    color: var(--text-secondary);
-    font-size: 0.8rem;
-}
-
-.stat .value {
-    margin-top: 5px;
-    font-size: 1.2rem;
-    font-weight: 700;
-    overflow-wrap: anywhere;
-}
-
-/* Result Cards */
-
-.calc-results .card + .card {
-    margin-top: 24px;
-}
-
-.calc-results .table-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 14px;
-}
-
-.calc-results .table-head h2 {
-    margin-bottom: 0;
-    font-size: 1.05rem;
-}
-
-/* Tables */
-
-.calc-results .table-wrap {
-    max-height: 380px;
-    overflow: auto;
-    border: 1px solid var(--border-color);
-    border-radius: var(--border-radius);
-}
-
-.calc-results table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.85rem;
-}
-
-.calc-results th,
-.calc-results td {
-    padding: 12px 14px;
+#term-select {
     text-align: right;
-    white-space: nowrap;
-}
-
-.calc-results th:first-child,
-.calc-results td:first-child {
-    text-align: left;
-}
-
-.calc-results thead th {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    border-bottom: 1px solid var(--border-color);
-    background: var(--surface-elevated);
-    color: var(--text-secondary);
-    font-size: 0.8rem;
+    color: var(--loan-ink);
+    background-color: var(--loan-highlight);
     font-weight: 600;
 }
 
-.calc-results tbody tr + tr td {
-    border-top: 1px solid var(--border-color);
+.bank-option,
+.loan-options .deposit-check {
+    grid-column: 1 / -1;
 }
 
-.calc-results .empty {
-    padding: 28px 16px;
-    color: var(--text-secondary);
+.loan-options .deposit-check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    cursor: pointer;
+}
+
+#deposit-calculator .deposit-check input {
+    flex: none;
+    width: 20px;
+    min-height: 20px;
+    height: 20px;
+    accent-color: var(--loan-ink);
+}
+
+#deposit-calculator .loan-compare:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.deposit-pair {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    margin-block: 16px;
     text-align: center;
 }
 
-/* Selectable Offers */
-
-.calc-results #offersBody tr {
-    cursor: pointer;
-    transition: background 0.15s ease;
+.deposit-pair :is(td, th) {
+    padding: 9px 6px;
+    border-bottom: 1px solid var(--border-color);
 }
 
-.calc-results #offersBody tr:hover td,
-.calc-results #offersBody tr.selected td {
+.deposit-pair th[colspan] {
+    padding-block: 5px;
     background: var(--background-color);
+    color: var(--loan-muted);
+    font-size: 0.825rem;
 }
 
-.calc-results #offersBody tr.selected td:first-child {
-    box-shadow: inset 3px 0 0 var(--accent-color);
+.deposit-pair td + td,
+.deposit-pair th + th {
+    border-left: 1px solid var(--border-color);
 }
 
-.calc-results #scheduleBody tr:last-child td {
-    background: var(--background-color);
-    font-weight: 600;
+.deposit-pair .higher {
+    color: var(--loan-ink);
+    font-weight: 700;
+    background: var(--loan-highlight);
 }
 
-/* Offer Badges */
-
-.deposit-calculator .badge {
-    display: inline-block;
-    margin-left: 8px;
-    padding: 3px 8px;
-    border-radius: 999px;
-    background: var(--accent-color);
-    color: #073b4c;
-    font-size: 0.7rem;
-    font-weight: 600;
-}
-
-.deposit-calculator .badge.warn {
-    background: var(--warning-color);
-}
-
-/* Offer Details */
-
-.offer-detail {
-    margin-top: 14px;
-    color: var(--text-secondary);
-    font-size: 0.85rem;
-    line-height: 1.6;
-}
-
-.offer-detail a {
+#deposit-details summary {
+    padding-block: 12px;
     color: var(--secondary-color);
     font-weight: 600;
-}
-
-.offer-detail a:hover {
-    text-decoration: underline;
-}
-
-/* Responsive */
-
-@media (max-width: 900px) {
-    .calc-layout {
-        grid-template-columns: 1fr;
-    }
-}
-
-@media (max-width: 600px) {
-    .deposit-calculator {
-        padding: 28px 16px 48px;
-    }
-
-    .calc-results .card {
-        padding: 16px;
-    }
-
-    .calc-results .table-wrap {
-        max-height: 320px;
-    }
-}
-
-@media (max-width: 400px) {
-    .stats {
-        grid-template-columns: 1fr;
-    }
-
-    .calc-results .table-head {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-}
-
-/* Only what loanCalculator.css does not cover */
-#loan-calculator [hidden] {
-    display: none;
-}
-#loan-calculator .dep-plan {
-    margin-top: 24px;
-    padding: 18px 22px;
-    border: 1px solid var(--border-color);
-    border-radius: 20px;
-    background: var(--surface-color);
-}
-#loan-calculator summary {
     cursor: pointer;
-    font-weight: 600;
-}
-#loan-calculator .dep-table {
-    max-height: 360px;
-    margin-top: 14px;
-    overflow: auto;
-}
-#loan-calculator table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.85rem;
-}
-#loan-calculator th,
-#loan-calculator td {
-    padding: 9px;
-    border-bottom: 1px solid var(--border-color);
-    text-align: right;
-    white-space: nowrap;
 }
