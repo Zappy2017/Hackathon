@@ -6,6 +6,12 @@
     "nav.search": "Search banks",
     "nav.language": "Language",
 
+    "nav.theme": "Theme",
+    "nav.light": "Light",
+    "nav.dark": "Dark",
+
+    "nav.settings": "Settings",
+
     "footer.tagline": "Compare banking products. Make informed decisions.",
     "footer.rights": "All rights reserved.",
 

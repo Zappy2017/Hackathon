@@ -4,7 +4,10 @@
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <title data-i18n="calculators.loan">Калкулатор за кредит | Sporedi+</title>
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
+        <link
+            rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+        />
         <link rel="stylesheet" href="css/style.css" />
         <link rel="stylesheet" href="css/loanCalculator.css" />
     </head>
@@ -25,28 +28,65 @@
                         <div class="loan-control">
                             <label for="loan-amount" data-i18n="loan.amount">Износ на кредит</label>
                             <div class="loan-value">
-                                <input id="loan-amount" type="number" min="1" step="any" value="1000000" required inputmode="decimal" />
-                                <select id="loan-currency" data-i18n-aria-label="common.currency" disabled>
+                                <input
+                                    id="loan-amount"
+                                    type="number"
+                                    min="1"
+                                    step="any"
+                                    value="1000000"
+                                    required
+                                    inputmode="decimal"
+                                />
+                                <select
+                                    id="loan-currency"
+                                    data-i18n-aria-label="common.currency"
+                                    disabled
+                                >
                                     <option>MKD</option>
                                 </select>
                             </div>
                         </div>
-                        <input id="loan-amount-range" type="range" min="10000" max="10000000" step="10000"
-                               value="1000000" data-i18n-aria-label="loan.amount" />
+                        <input
+                            id="loan-amount-range"
+                            type="range"
+                            min="10000"
+                            max="10000000"
+                            step="10000"
+                            value="1000000"
+                            data-i18n-aria-label="loan.amount"
+                        />
                     </div>
                     <div class="loan-field">
                         <div class="loan-control">
-                            <label for="loan-years" data-i18n="calculator.term">Период на отплата</label>
+                            <label for="loan-years" data-i18n="calculator.term"
+                                >Период на отплата</label
+                            >
                             <div class="loan-value">
-                                <input id="loan-years" type="number" min="0.08" max="30" step="any" value="5" required inputmode="decimal" />
+                                <input
+                                    id="loan-years"
+                                    type="number"
+                                    min="0.08"
+                                    max="30"
+                                    step="any"
+                                    value="5"
+                                    required
+                                    inputmode="decimal"
+                                />
                                 <select id="loan-unit" data-i18n-aria-label="finder.termUnit">
                                     <option value="12" data-i18n="finder.years">Години</option>
                                     <option value="1" data-i18n="finder.months">Месеци</option>
                                 </select>
                             </div>
                         </div>
-                        <input id="loan-years-range" type="range" min="1" max="30" step="1" value="5"
-                               data-i18n-aria-label="calculator.term" />
+                        <input
+                            id="loan-years-range"
+                            type="range"
+                            min="1"
+                            max="30"
+                            step="1"
+                            value="5"
+                            data-i18n-aria-label="calculator.term"
+                        />
                     </div>
                     <details id="loan-filters">
                         <summary>
@@ -56,32 +96,73 @@
                             <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
                         </summary>
                         <div class="loan-options">
-                            <label><span data-i18n="loan.rateType">Тип на каматна стапка</span>
+                            <label
+                                ><span data-i18n="loan.rateType">Тип на каматна стапка</span>
                                 <select id="loan-rate-type"></select>
                             </label>
-                            <label><span data-i18n="finder.incomeBank">Примања во</span>
+                            <label
+                                ><span data-i18n="finder.incomeBank">Примања во</span>
                                 <select id="loan-income-type"></select>
                             </label>
-                            <label><span data-i18n="loan.isSecured">Обезбеден кредит</span>
+                            <label
+                                ><span data-i18n="loan.isSecured">Обезбеден кредит</span>
                                 <select id="loan-secured"></select>
                             </label>
-                            <label><span data-i18n="loan.fxClause">Девизна клаузула</span>
+                            <label
+                                ><span data-i18n="loan.fxClause">Девизна клаузула</span>
                                 <select id="loan-fx"></select>
                             </label>
-                            <label><span data-i18n="finder.income">Месечни примања</span>
-                                <input id="loan-income" type="number" inputmode="decimal" step="any" min="0.01" />
+                            <label
+                                ><span data-i18n="finder.income">Месечни примања</span>
+                                <input
+                                    id="loan-income"
+                                    type="number"
+                                    inputmode="decimal"
+                                    step="any"
+                                    min="0.01"
+                                />
                             </label>
-                            <label><span data-i18n="finder.limit">Највисока месечна рата</span>
-                                <input id="loan-limit" type="number" inputmode="decimal" step="any" min="0.01" />
+                            <label
+                                ><span data-i18n="finder.limit">Највисока месечна рата</span>
+                                <input
+                                    id="loan-limit"
+                                    type="number"
+                                    inputmode="decimal"
+                                    step="any"
+                                    min="0.01"
+                                />
                             </label>
-                            <p data-i18n="finder.extra">Додајте само трошоци што банката не ги навела.</p>
-                            <label><span data-i18n="calculator.upfrontFee">Еднократен надомест</span>
-                                <input id="loan-upfront-fee" type="number" inputmode="decimal" step="any" min="0" />
+                            <p data-i18n="finder.extra">
+                                Додајте само трошоци што банката не ги навела.
+                            </p>
+                            <label
+                                ><span data-i18n="calculator.upfrontFee">Еднократен надомест</span>
+                                <input
+                                    id="loan-upfront-fee"
+                                    type="number"
+                                    inputmode="decimal"
+                                    step="any"
+                                    min="0"
+                                />
                             </label>
-                            <label><span data-i18n="calculator.monthlyFee">Месечен надомест</span>
-                                <input id="loan-monthly-fee" type="number" inputmode="decimal" step="any" min="0" />
+                            <label
+                                ><span data-i18n="calculator.monthlyFee">Месечен надомест</span>
+                                <input
+                                    id="loan-monthly-fee"
+                                    type="number"
+                                    inputmode="decimal"
+                                    step="any"
+                                    min="0"
+                                />
                             </label>
-                            <button type="button" class="loan-subtle" id="reset-filters" data-i18n="finder.reset">Исчисти ги филтрите</button>
+                            <button
+                                type="button"
+                                class="loan-subtle"
+                                id="reset-filters"
+                                data-i18n="finder.reset"
+                            >
+                                Исчисти ги филтрите
+                            </button>
                         </div>
                     </details>
                     <p id="loan-error" role="alert"></p>
@@ -92,15 +173,33 @@
                         <h2 id="loan-offer-count" aria-live="polite"></h2>
                         <select id="loan-sort" data-i18n-aria-label="search.sort" disabled>
                             <option value="total" data-i18n="finder.total">Вкупна отплата</option>
-                            <option value="stable" data-i18n="finder.stable">Најдолга фиксна камата</option>
+                            <option value="stable" data-i18n="finder.stable">
+                                Најдолга фиксна камата
+                            </option>
                             <option value="initial" data-i18n="finder.initial">Почетна рата</option>
                             <option value="cost" data-i18n="finder.costRate">СВТ</option>
                         </select>
                     </div>
-                    <div id="loan-api-status" role="status" data-i18n="calculator.loadingStatus">Се вчитуваат понуди…</div>
-                    <button id="loan-api-retry" type="button" class="loan-action" data-i18n="common.retry" hidden>Обиди се повторно</button>
+                    <div id="loan-api-status" role="status" data-i18n="calculator.loadingStatus">
+                        Се вчитуваат понуди…
+                    </div>
+                    <button
+                        id="loan-api-retry"
+                        type="button"
+                        class="loan-action"
+                        data-i18n="common.retry"
+                        hidden
+                    >
+                        Обиди се повторно
+                    </button>
                     <ol id="ranked-offers" class="offer-list"></ol>
-                    <button id="more-offers" type="button" class="loan-subtle" aria-controls="ranked-offers" hidden></button>
+                    <button
+                        id="more-offers"
+                        type="button"
+                        class="loan-subtle"
+                        aria-controls="ranked-offers"
+                        hidden
+                    ></button>
                     <p id="loan-source" class="calculator-source" data-i18n="finder.estimates"></p>
                 </section>
             </div>
@@ -119,5 +218,6 @@
         <script src="js/core/toast.js"></script>
         <script src="js/core/compare.js" type="module"></script>
         <script src="js/loanCalculator/loanCalculator.js" type="module"></script>
+        <script src="js/core/theme-init.js"></script>
     </body>
 </html>

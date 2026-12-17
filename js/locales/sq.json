@@ -6,6 +6,12 @@
     "nav.search": "Kërko banka",
     "nav.language": "Gjuha",
 
+    "nav.theme": "Tema",
+    "nav.light": "E çelët",
+    "nav.dark": "E errët",
+
+    "nav.settings": "Cilësimet",
+
     "footer.tagline": "Krahasoni produktet bankare. Merrni vendime të informuara.",
     "footer.rights": "Të gjitha të drejtat e rezervuara.",
 

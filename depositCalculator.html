@@ -4,7 +4,10 @@
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <title data-i18n="calculators.deposit">Калкулатор за депозит | Sporedi+</title>
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
+        <link
+            rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+        />
         <link rel="stylesheet" href="css/style.css" />
         <link rel="stylesheet" href="css/loanCalculator.css" />
         <link rel="stylesheet" href="css/depositCalculator.css" />
@@ -20,24 +23,55 @@
                 <form id="form" class="loan-panel" novalidate>
                     <div class="loan-field">
                         <div class="loan-control">
-                            <label for="amount" data-i18n="deposit.amount">Износ на депозитот</label>
+                            <label for="amount" data-i18n="deposit.amount"
+                                >Износ на депозитот</label
+                            >
                             <div class="loan-value">
-                                <input id="amount" type="number" inputmode="decimal" min="0.01" step="any" required value="100000" />
-                                <select id="currency" data-i18n-aria-label="common.currency" disabled>
+                                <input
+                                    id="amount"
+                                    type="number"
+                                    inputmode="decimal"
+                                    min="0.01"
+                                    step="any"
+                                    required
+                                    value="100000"
+                                />
+                                <select
+                                    id="currency"
+                                    data-i18n-aria-label="common.currency"
+                                    disabled
+                                >
                                     <option>MKD</option>
                                 </select>
                             </div>
                         </div>
-                        <input id="amount-range" type="range" min="1000" max="1000000" step="1000" value="100000"
-                               data-i18n-aria-label="deposit.amount" />
+                        <input
+                            id="amount-range"
+                            type="range"
+                            min="1000"
+                            max="1000000"
+                            step="1000"
+                            value="100000"
+                            data-i18n-aria-label="deposit.amount"
+                        />
                     </div>
                     <div class="loan-field">
                         <div class="loan-control">
-                            <label for="term-select" data-i18n="deposit.term">Рок на орочување</label>
+                            <label for="term-select" data-i18n="deposit.term"
+                                >Рок на орочување</label
+                            >
                             <select id="term-select" disabled></select>
                         </div>
-                        <input id="term" type="range" min="0" max="0" step="1" value="0" disabled
-                               data-i18n-aria-label="deposit.term" />
+                        <input
+                            id="term"
+                            type="range"
+                            min="0"
+                            max="0"
+                            step="1"
+                            value="0"
+                            disabled
+                            data-i18n-aria-label="deposit.term"
+                        />
                     </div>
                     <details id="deposit-filters">
                         <summary>
@@ -47,14 +81,26 @@
                             <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
                         </summary>
                         <div class="loan-options">
-                            <label class="bank-option"><span data-i18n="common.bank">Банка</span>
+                            <label class="bank-option"
+                                ><span data-i18n="common.bank">Банка</span>
                                 <select id="bank"></select>
                             </label>
-                            <label><span data-i18n="loan.rateType">Тип на каматна стапка</span>
+                            <label
+                                ><span data-i18n="loan.rateType">Тип на каматна стапка</span>
                                 <select id="rate-type"></select>
                             </label>
-                            <label><span data-i18n="deposit.taxRate">Данок на камата (%)</span>
-                                <input id="tax" type="number" inputmode="decimal" min="0" max="100" step="any" value="0" required />
+                            <label
+                                ><span data-i18n="deposit.taxRate">Данок на камата (%)</span>
+                                <input
+                                    id="tax"
+                                    type="number"
+                                    inputmode="decimal"
+                                    min="0"
+                                    max="100"
+                                    step="any"
+                                    value="0"
+                                    required
+                                />
                             </label>
                             <label class="deposit-check">
                                 <input type="checkbox" id="early" />
@@ -64,7 +110,14 @@
                                 <input type="checkbox" id="top-up" />
                                 <span data-i18n="deposit.topUp">Дополнителни уплати</span>
                             </label>
-                            <button id="reset-filters" type="button" class="loan-subtle" data-i18n="finder.reset">Исчисти ги филтрите</button>
+                            <button
+                                id="reset-filters"
+                                type="button"
+                                class="loan-subtle"
+                                data-i18n="finder.reset"
+                            >
+                                Исчисти ги филтрите
+                            </button>
                         </div>
                     </details>
                     <p id="error" role="alert"></p>
@@ -73,17 +126,47 @@
                     <div class="loan-toolbar">
                         <h2 id="deposit-count" aria-live="polite"></h2>
                         <select id="deposit-sort" data-i18n-aria-label="deposit.sort" disabled>
-                            <option value="earnings" data-i18n="deposit.earnings">Нето заработка</option>
+                            <option value="earnings" data-i18n="deposit.earnings">
+                                Нето заработка
+                            </option>
                             <option value="rate" data-i18n="deposit.rate">Годишна камата</option>
-                            <option value="minimum" data-i18n="deposit.minimum">Минимален износ</option>
+                            <option value="minimum" data-i18n="deposit.minimum">
+                                Минимален износ
+                            </option>
                         </select>
                     </div>
-                    <p id="deposit-priority" class="calculator-source" data-i18n="deposit.priority" hidden></p>
-                    <div id="status" role="status" data-i18n="calculator.loadingStatus">Се вчитуваат понуди…</div>
-                    <button type="button" class="loan-action" id="retry" hidden data-i18n="common.retry">Обиди се повторно</button>
+                    <p
+                        id="deposit-priority"
+                        class="calculator-source"
+                        data-i18n="deposit.priority"
+                        hidden
+                    ></p>
+                    <div id="status" role="status" data-i18n="calculator.loadingStatus">
+                        Се вчитуваат понуди…
+                    </div>
+                    <button
+                        type="button"
+                        class="loan-action"
+                        id="retry"
+                        hidden
+                        data-i18n="common.retry"
+                    >
+                        Обиди се повторно
+                    </button>
                     <ol id="ranked-offers" class="offer-list"></ol>
-                    <button type="button" id="more-offers" class="loan-subtle" aria-controls="ranked-offers" hidden></button>
-                    <p id="deposit-source" class="calculator-source" data-i18n="deposit.source" hidden></p>
+                    <button
+                        type="button"
+                        id="more-offers"
+                        class="loan-subtle"
+                        aria-controls="ranked-offers"
+                        hidden
+                    ></button>
+                    <p
+                        id="deposit-source"
+                        class="calculator-source"
+                        data-i18n="deposit.source"
+                        hidden
+                    ></p>
                 </section>
             </div>
         </main>
@@ -99,5 +182,6 @@
         <div data-component="footer"></div>
         <script src="assets/components.js" type="module"></script>
         <script src="js/depositCalculator/depositCalculator.js" type="module"></script>
+        <script src="js/core/theme-init.js"></script>
     </body>
 </html>

@@ -4,7 +4,10 @@
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <title data-i18n="bank.details">Bank details | Sporedi+</title>
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
+        <link
+            rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+        />
         <link rel="stylesheet" href="css/style.css" />
         <link rel="stylesheet" href="css/banks.css" />
         <link rel="stylesheet" href="css/loanCalculator.css" />
@@ -28,7 +31,10 @@
                         <h1 id="bank-name"></h1>
                         <a id="bank-website" target="_blank" rel="noopener noreferrer" hidden>
                             <span></span>
-                            <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                            <i
+                                class="fa-solid fa-arrow-up-right-from-square"
+                                aria-hidden="true"
+                            ></i>
                         </a>
                     </div>
                 </div>
@@ -44,12 +50,32 @@
 
             <section id="products" hidden>
                 <div class="product-bar">
-                    <div class="product-tabs" role="tablist" data-i18n-aria-label="bank.productType" aria-label="Product type">
-                        <button type="button" role="tab" id="tab-loans" data-view="loans" aria-controls="offers" aria-selected="true">
+                    <div
+                        class="product-tabs"
+                        role="tablist"
+                        data-i18n-aria-label="bank.productType"
+                        aria-label="Product type"
+                    >
+                        <button
+                            type="button"
+                            role="tab"
+                            id="tab-loans"
+                            data-view="loans"
+                            aria-controls="offers"
+                            aria-selected="true"
+                        >
                             <span data-i18n="common.loans">Loans</span>
                             <span class="count" id="count-loans"></span>
                         </button>
-                        <button type="button" role="tab" id="tab-deposits" data-view="deposits" aria-controls="offers" aria-selected="false" tabindex="-1">
+                        <button
+                            type="button"
+                            role="tab"
+                            id="tab-deposits"
+                            data-view="deposits"
+                            aria-controls="offers"
+                            aria-selected="false"
+                            tabindex="-1"
+                        >
                             <span data-i18n="common.deposits">Deposits</span>
                             <span class="count" id="count-deposits"></span>
                         </button>
@@ -57,9 +83,18 @@
                     <div class="product-tools">
                         <a id="bank-rates" target="_blank" rel="noopener noreferrer" hidden>
                             <span></span>
-                            <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                            <i
+                                class="fa-solid fa-arrow-up-right-from-square"
+                                aria-hidden="true"
+                            ></i>
                         </a>
-                        <button type="button" id="filter-toggle" aria-controls="product-filters" aria-expanded="false" hidden>
+                        <button
+                            type="button"
+                            id="filter-toggle"
+                            aria-controls="product-filters"
+                            aria-expanded="false"
+                            hidden
+                        >
                             <i class="fa-solid fa-sliders" aria-hidden="true"></i>
                             <span data-i18n="bank.filters">Filters</span>
                             <span id="filter-count"></span>
@@ -70,7 +105,9 @@
                 <div id="offers" role="tabpanel" aria-labelledby="tab-loans">
                     <div id="product-filters" hidden>
                         <div id="filter-fields"></div>
-                        <button id="clear-filters" type="button" data-i18n="finder.reset">Clear filters</button>
+                        <button id="clear-filters" type="button" data-i18n="finder.reset">
+                            Clear filters
+                        </button>
                     </div>
                     <p id="match-count" role="status" hidden></p>
                     <div id="product-status" class="bank-state" role="status" hidden></div>
@@ -82,7 +119,12 @@
         <dialog id="product-details" class="calculator-details" aria-labelledby="detail-title">
             <header>
                 <h2 id="detail-title"></h2>
-                <button type="button" id="close-details" data-i18n-aria-label="finder.close" aria-label="Close details">
+                <button
+                    type="button"
+                    id="close-details"
+                    data-i18n-aria-label="finder.close"
+                    aria-label="Close details"
+                >
                     <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                 </button>
             </header>
@@ -94,5 +136,6 @@
         <script src="js/core/toast.js"></script>
         <script src="js/core/compare.js" type="module"></script>
         <script src="js/inspect/index.js" type="module"></script>
+        <script src="js/core/theme-init.js"></script>
     </body>
 </html>
