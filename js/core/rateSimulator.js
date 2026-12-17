@@ -1,16 +1,23 @@
 import { t } from "./i18n.js";
-import { formatAmount, formatCount, formatMonths, formatNumber } from "./formatting.js";
+import { formatAmount, formatCount, formatMoneyNumber, formatMonths, formatNumber } from "./formatting.js";
 
 const percent = (rate) => `${formatNumber(rate, 0, 4)}%`;
 const settings = new WeakMap();
 
-function monthlyImpact(base, value, currency) {
+function monthlyImpact({ base, value, remaining }, { type, renewal }, currency) {
+    const deposit = type === "deposit";
     const increase = value - base;
-    if (increase < 0.005) return t("scenario.noIncrease", { amount: formatAmount(base, currency, 2) });
-    const amount = currency === "MKD" && increase >= 1
-        ? formatCount("scenario.denars", Math.round(increase))
-        : formatAmount(increase, currency, 2);
-    return t("scenario.monthlyImpact", { amount });
+    if (increase < 0.005) {
+        return t(deposit ? "scenario.sameNet" : "scenario.noIncrease", { amount: formatAmount(base, currency, 2) });
+    }
+    // Deposit projections give net interest for the term. Only the months at the new rate contribute.
+    const monthly = deposit ? increase / remaining : increase;
+    if (monthly < 0.005) return t("scenario.termGain", { amount: formatAmount(increase, currency, 2) });
+    const amount = currency === "MKD" && monthly >= 1
+        ? formatCount("scenario.denars", Math.round(monthly), formatMoneyNumber)
+        : formatAmount(monthly, currency, 2);
+    if (!deposit) return t("scenario.monthlyImpact", { amount });
+    return t(renewal ? "scenario.renewalImpact" : "scenario.depositImpact", { amount });
 }
 
 export function rateSimulator() {
@@ -111,7 +118,7 @@ function render(body, model, input, state) {
         const line = (text, amount) => `<div><span>${text}</span><b>${cash(amount)}</b></div>`;
         const metric = (r) => t(loan ? "scenario.payment" : "scenario.earnings", { rate: percent(r) });
         outcome.innerHTML = `
-            ${loan && !scheduled ? `<strong class="rate-impact">${monthlyImpact(base, value, input.currency)}</strong>` : ""}
+            ${!scheduled ? `<strong class="rate-impact">${monthlyImpact(result, model, input.currency)}</strong>` : ""}
             ${loan ? `<p>${t("scenario.remaining", { balance: cash(balance), term: formatMonths(remaining) })}</p>` : ""}
             ${loan && !scheduled && baseRate !== newRate ? line(metric(baseRate), base) : ""}
             ${line(metric(newRate), value)}

@@ -1,6 +1,6 @@
 import { getLoans } from "../api.js";
 import { availableLanguages, categoryLabel, onLanguageChange, t } from "../core/i18n.js";
-import { formatCount, formatCurrency, formatNumber, formatPercentage } from "../core/formatting.js";
+import { formatCount, formatCurrency, formatMoneyNumber, formatNumber, formatPercentage } from "../core/formatting.js";
 
 const PAGE_SIZE = 12;
 
@@ -72,7 +72,7 @@ const cardTemplate = (l) => `
         </div>
 
         <div class="loan-card__amount">
-            ${formatNumber(l.maxAmount, 0, 0)} <small>${escapeHtml(formatCurrency(l.currency))}</small>
+            ${formatMoneyNumber(l.maxAmount, 0, 0)} <small>${escapeHtml(formatCurrency(l.currency))}</small>
         </div>
 
         <div class="loan-card__tags">

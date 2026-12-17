@@ -104,12 +104,29 @@ body:has(.compare-pill:not([hidden])) .calculator {
     align-items: center;
 }
 
+.amount-equivalent,
+.term-months {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: 0 8px;
+    margin-top: 4px;
+    font-size: 0.8125rem;
+    color: var(--loan-muted);
+}
+
+.amount-equivalent strong {
+    color: var(--loan-ink);
+    font-size: 0.875rem;
+}
+
 /* Keep the focus ring inside each half of the joined control. */
 .loan-value > :focus-visible {
     outline-offset: -2px;
 }
 
-.loan-panel .loan-value input[type="number"] {
+.loan-panel .loan-value input {
     appearance: textfield;
     border-radius: 10px 0 0 10px;
     border-right: 0;
@@ -693,7 +710,7 @@ html:has(.calculator-details[open]) {
     }
 
     .loan-control {
-        grid-template-columns: 1fr minmax(190px, 60%);
+        grid-template-columns: 1fr minmax(210px, 60%);
     }
 }
 
@@ -721,6 +738,12 @@ html:has(.calculator-details[open]) {
     }
 }
 
+@media (max-width: 420px) {
+    .loan-control {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
 @media (max-width: 360px) {
     .calculator {
         width: calc(100% - 20px);
@@ -729,9 +752,5 @@ html:has(.calculator-details[open]) {
     .loan-panel,
     .offer-card {
         padding: 12px;
-    }
-
-    .loan-control {
-        grid-template-columns: 1fr 64%;
     }
 }

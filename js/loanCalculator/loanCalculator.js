@@ -3,6 +3,8 @@ import { showOfferLogos } from "../core/bankLogo.js";
 import { bindCompareButtons } from "../core/compare.js";
 import { categoryLabel, onLanguageChange, t } from "../core/i18n.js";
 import { formatAmount, formatBoolean, formatCount, formatMonths } from "../core/formatting.js";
+import { bindMoneyInputs } from "../core/moneyInput.js";
+import { bindCurrencyEquivalent } from "../core/currencyEquivalent.js";
 import { prepareLoans, rankLoans, loanScenario } from "./loanEngine.js";
 import { bindSimulator } from "../core/rateSimulator.js";
 import { costRateInfo, offerCard, renderDetails } from "./loanResults.js";
@@ -26,6 +28,8 @@ const status = $("loan-api-status");
 const extraInputs = [...form.querySelectorAll(".loan-options input")];
 const filters = [...form.querySelectorAll(".loan-options select, .loan-options input")];
 const currencyInputs = [amount, ...extraInputs];
+const money = bindMoneyInputs(amount, amountRange, () => t("calculator.invalid"), extraInputs);
+const showEquivalent = bindCurrencyEquivalent($("currency-equivalent"));
 const savedAmounts = new Map();
 let previousCurrency = "MKD";
 let loans = [];
@@ -76,15 +80,15 @@ function updateCurrency() {
     const matches = loans.filter((loan) => loan.currency === code && (!type.value || loan.loanTypeDescription === type.value));
     const unsecured = matches.filter((loan) => loan.isLoanSecured === false);
     const range = unsecured.length && $("loan-secured").value !== "true" ? unsecured : matches;
-    amountRange.max = Math.max(step, ...range.map((loan) => loan.maxAmount), Number(amount.value) || 0);
-    amountRange.value = amount.value;
+    amountRange.max = Math.max(step, ...range.map((loan) => loan.maxAmount));
+    money.refresh();
     extraInputs.forEach((field) => { field.placeholder = code; });
 }
 
 function readInput() {
     return {
         priority: sort.querySelector("input:checked").value,
-        amount: amount.valueAsNumber,
+        amount: money.value(amount),
         months: Math.round(term.valueAsNumber * Number(unit.value)),
         currency: currency.value,
         type: type.value,
@@ -92,10 +96,10 @@ function readInput() {
         incomeType: $("loan-income-type").value,
         secured: $("loan-secured").value,
         fx: $("loan-fx").value,
-        income: Number($("loan-income").value),
-        limit: Number($("loan-limit").value),
-        upfront: Number($("loan-upfront-fee").value),
-        monthly: Number($("loan-monthly-fee").value),
+        income: money.value($("loan-income")),
+        limit: money.value($("loan-limit")),
+        upfront: money.value($("loan-upfront-fee")),
+        monthly: money.value($("loan-monthly-fee")),
     };
 }
 
@@ -124,6 +128,7 @@ function render() {
     for (const field of [amount, term, ...extraInputs]) {
         field.setAttribute("aria-invalid", String(!field.validity.valid));
     }
+    showEquivalent(input.currency, amount.validity.valid ? input.amount : null);
     if (amount.validity.valid) amountRange.setAttribute("aria-valuetext", formatAmount(input.amount, input.currency));
     if (term.validity.valid) termRange.setAttribute("aria-valuetext", formatMonths(input.months));
 
@@ -179,12 +184,7 @@ async function loadLoans() {
 
 form.addEventListener("submit", (event) => event.preventDefault());
 function changeField(field) {
-    if (field === amountRange) amount.value = amountRange.value;
     if (field === termRange) term.value = termRange.value;
-    if (field === amount && amount.value) {
-        if (amount.valueAsNumber > Number(amountRange.max)) amountRange.max = amount.value;
-        amountRange.value = amount.value;
-    }
     if (field === term && term.value) termRange.value = term.value;
     if (field === currency || field === type || field === $("loan-secured")) updateCurrency();
     if (field === unit) {
