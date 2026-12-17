@@ -3,9 +3,9 @@
 /* ============================== */
 
 .calculators-page {
-    max-width: 1050px;
+    max-width: 1120px;
     margin: 0 auto;
-    padding: 65px 20px 20px;
+    padding: 64px 24px 44px;
 }
 
 /* Header */
@@ -13,7 +13,7 @@
 .calculators-header {
     text-align: center;
     max-width: 620px;
-    margin: 0 auto 45px;
+    margin: 0 auto 42px;
 }
 
 .section-label {
@@ -22,21 +22,21 @@
     gap: 8px;
     margin-bottom: 16px;
     color: var(--accent-color);
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
 }
 
 .calculators-header h1 {
-    margin-bottom: 12px;
-    font-size: clamp(1.8rem, 4vw, 2.5rem);
-    letter-spacing: -0.04em;
+    margin-bottom: 14px;
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    letter-spacing: -0.05em;
 }
 
 .calculators-header p {
     color: var(--text-secondary);
-    font-size: 0.95rem;
-    line-height: 1.7;
+    font-size: 1rem;
+    line-height: 1.65;
 }
 
 /* Calculator Cards */
@@ -44,48 +44,48 @@
 .calculator-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px;
+    gap: 16px;
 }
 
 .calculator-card {
     display: flex;
     flex-direction: column;
-    min-height: 310px;
-    padding: 28px;
+    min-height: 300px;
+    padding: 26px;
     background: var(--surface-color);
     border: 1px solid var(--border-color);
-    border-radius: var(--border-radius-lg);
-    box-shadow: var(--shadow);
+    border-radius: 14px;
+    box-shadow: 0 1px 3px rgba(29, 29, 31, 0.035);
     transition:
-        transform 0.2s ease,
-        border-color 0.2s ease,
-        box-shadow 0.2s ease;
+        transform 0.22s ease,
+        border-color 0.22s ease,
+        box-shadow 0.22s ease;
 }
 
 .calculator-card:hover {
-    transform: translateY(-5px);
-    border-color: var(--accent-color);
-    box-shadow: 0 8px 24px rgba(18, 48, 74, 0.1);
+    transform: translateY(-3px);
+    border-color: color-mix(in srgb, var(--accent-color) 36%, var(--border-color));
+    box-shadow: var(--shadow);
 }
 
 .calculator-icon {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 54px;
-    height: 54px;
-    margin-bottom: 25px;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 24px;
     border-radius: 12px;
-    font-size: 1.5rem;
+    font-size: 1.25rem;
 }
 
 .deposit-icon {
-    background: color-mix(in srgb, var(--accent-color) 13%, transparent);
+    background: color-mix(in srgb, var(--accent-color) 10%, transparent);
     color: var(--accent-color);
 }
 
 .loan-icon {
-    background: color-mix(in srgb, var(--secondary-color) 13%, transparent);
+    background: color-mix(in srgb, var(--secondary-color) 10%, transparent);
     color: var(--secondary-color);
 }
 
@@ -99,21 +99,22 @@
     display: block;
     margin-bottom: 8px;
     color: var(--text-secondary);
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
+    font-size: 0.69rem;
+    font-weight: 600;
+    letter-spacing: 0.075em;
 }
 
 .calculator-content h2 {
     margin-bottom: 10px;
-    font-size: 1.3rem;
+    font-size: 1.25rem;
+    letter-spacing: -0.025em;
 }
 
 .calculator-content p {
     max-width: 380px;
     color: var(--text-secondary);
-    font-size: 0.88rem;
-    line-height: 1.7;
+    font-size: 0.9rem;
+    line-height: 1.65;
 }
 
 /* Card Action */
@@ -122,8 +123,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-top: 28px;
-    padding-top: 18px;
+    margin-top: 26px;
+    padding-top: 16px;
     border-top: 1px solid var(--border-color);
     color: var(--accent-color);
     font-size: 0.9rem;
@@ -144,11 +145,11 @@
     display: flex;
     align-items: flex-start;
     gap: 16px;
-    margin-top: 32px;
-    padding: 22px 24px;
-    background: var(--surface-elevated);
+    margin-top: 24px;
+    padding: 20px 22px;
+    background: color-mix(in srgb, var(--text-color) 2%, var(--surface-color));
     border: 1px solid var(--border-color);
-    border-radius: var(--border-radius-lg);
+    border-radius: 13px;
 }
 
 .info-icon {
@@ -156,10 +157,10 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    width: 40px;
-    height: 40px;
+    width: 38px;
+    height: 38px;
     border-radius: 10px;
-    background: color-mix(in srgb, var(--accent-yellow) 15%, transparent);
+    background: color-mix(in srgb, var(--accent-yellow) 12%, transparent);
     color: var(--accent-yellow);
 }
 
@@ -178,7 +179,7 @@
 
 @media (max-width: 650px) {
     .calculators-page {
-        padding-top: 40px;
+        padding: 40px 18px 30px;
     }
 
     .calculators-header {
@@ -191,8 +192,8 @@
     }
 
     .calculator-card {
-        min-height: 270px;
-        padding: 23px;
+        min-height: 260px;
+        padding: 21px;
     }
 
     .calculator-info {

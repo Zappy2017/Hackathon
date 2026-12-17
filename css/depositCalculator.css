@@ -35,18 +35,18 @@
     width: 100%;
     table-layout: fixed;
     border-collapse: collapse;
-    margin-block: 16px;
+    margin-block: 18px;
     text-align: center;
 }
 
 .deposit-pair :is(td, th) {
-    padding: 9px 6px;
+    padding: 11px 8px;
     border-bottom: 1px solid var(--border-color);
 }
 
 .deposit-pair th[colspan] {
-    padding-block: 5px;
-    background: var(--background-color);
+    padding-block: 7px;
+    background: color-mix(in srgb, var(--text-color) 3%, var(--surface-color));
     color: var(--loan-muted);
     font-size: 0.825rem;
 }
@@ -63,8 +63,21 @@
 }
 
 #deposit-details summary {
+    min-height: 44px;
     padding-block: 12px;
     color: var(--secondary-color);
     font-weight: 600;
     cursor: pointer;
+    transition: color 0.18s ease;
+}
+
+#deposit-details summary:hover {
+    color: var(--accent-color);
+}
+
+@media (max-width: 420px) {
+    .deposit-pair :is(td, th) {
+        padding-inline: 4px;
+        font-size: 0.82rem;
+    }
 }
