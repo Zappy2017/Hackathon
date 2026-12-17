@@ -155,6 +155,10 @@
     background: var(--surface-color);
 }
 
+.comparison-summary > .summary-item:only-child {
+    grid-column: 1 / -1;
+}
+
 .summary-item h3 {
     margin-bottom: 18px;
     color: var(--text-secondary);
