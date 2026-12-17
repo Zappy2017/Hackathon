@@ -29,8 +29,10 @@
 
             <!-- BANK DETAILS -->
 
-            <section class="section">
-                <h2 class="section-title" data-i18n="bank.details">Bank details</h2>
+            <section class="section bank-details-section" aria-labelledby="bank-details-title">
+                <h2 class="section-title" id="bank-details-title" data-i18n="bank.details">
+                    Bank details
+                </h2>
                 <div class="card" id="bank-details">
                     <div class="state">
                         <div class="spinner"></div>
@@ -41,7 +43,7 @@
 
             <!-- PRODUCTS TABLE -->
 
-            <section class="section">
+            <section class="section products-section" aria-labelledby="table-title">
                 <div class="section-head">
                     <h2 class="section-title" id="table-title">
                         <span data-i18n="common.loans">Loans</span>
@@ -75,7 +77,13 @@
                     </div>
                 </div>
 
-                <div class="table-wrapper" id="table-wrapper">
+                <div
+                    class="table-wrapper"
+                    id="table-wrapper"
+                    tabindex="0"
+                    role="region"
+                    aria-labelledby="table-title"
+                >
                     <div class="state">
                         <div class="spinner"></div>
                         <span data-i18n="bank.loadingProducts">Loading products…</span>
