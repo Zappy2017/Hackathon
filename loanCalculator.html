@@ -30,9 +30,9 @@
                             <div class="loan-value">
                                 <input
                                     id="loan-amount"
-                                    type="number"
-                                    min="1"
-                                    step="any"
+                                    type="text"
+                                    data-min="1"
+                                    aria-describedby="currency-equivalent"
                                     value="1000000"
                                     required
                                     inputmode="decimal"
@@ -46,6 +46,7 @@
                                 </select>
                             </div>
                         </div>
+                        <output id="currency-equivalent" class="amount-equivalent" for="loan-amount loan-currency" hidden></output>
                         <input
                             id="loan-amount-range"
                             type="range"
@@ -116,20 +117,18 @@
                                 ><span data-i18n="finder.income">Месечни примања</span>
                                 <input
                                     id="loan-income"
-                                    type="number"
+                                    type="text"
                                     inputmode="decimal"
-                                    step="any"
-                                    min="0.01"
+                                    data-min="0.01"
                                 />
                             </label>
                             <label
                                 ><span data-i18n="finder.limit">Највисока месечна рата</span>
                                 <input
                                     id="loan-limit"
-                                    type="number"
+                                    type="text"
                                     inputmode="decimal"
-                                    step="any"
-                                    min="0.01"
+                                    data-min="0.01"
                                 />
                             </label>
                             <p data-i18n="finder.extra">
@@ -139,20 +138,18 @@
                                 ><span data-i18n="calculator.upfrontFee">Еднократен надомест</span>
                                 <input
                                     id="loan-upfront-fee"
-                                    type="number"
+                                    type="text"
                                     inputmode="decimal"
-                                    step="any"
-                                    min="0"
+                                    data-min="0"
                                 />
                             </label>
                             <label
                                 ><span data-i18n="calculator.monthlyFee">Месечен надомест</span>
                                 <input
                                     id="loan-monthly-fee"
-                                    type="number"
+                                    type="text"
                                     inputmode="decimal"
-                                    step="any"
-                                    min="0"
+                                    data-min="0"
                                 />
                             </label>
                             <button

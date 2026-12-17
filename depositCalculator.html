@@ -29,10 +29,10 @@
                             <div class="loan-value">
                                 <input
                                     id="amount"
-                                    type="number"
+                                    type="text"
                                     inputmode="decimal"
-                                    min="0.01"
-                                    step="any"
+                                    data-min="0.01"
+                                    aria-describedby="currency-equivalent"
                                     required
                                     value="100000"
                                 />
@@ -45,6 +45,7 @@
                                 </select>
                             </div>
                         </div>
+                        <output id="currency-equivalent" class="amount-equivalent" for="amount currency" hidden></output>
                         <input
                             id="amount-range"
                             type="range"
@@ -57,11 +58,29 @@
                     </div>
                     <div class="loan-field">
                         <div class="loan-control">
-                            <label for="term-select" data-i18n="deposit.term"
+                            <label for="deposit-term" data-i18n="deposit.term"
                                 >Рок на орочување</label
                             >
-                            <select id="term-select" disabled></select>
+                            <div class="loan-value">
+                                <input
+                                    id="deposit-term"
+                                    type="number"
+                                    aria-describedby="term-months"
+                                    list="term-options"
+                                    inputmode="decimal"
+                                    step="any"
+                                    value="1"
+                                    required
+                                    disabled
+                                />
+                                <datalist id="term-options"></datalist>
+                                <select id="deposit-unit" data-i18n-aria-label="finder.termUnit" disabled>
+                                    <option value="12" data-i18n="finder.years">Години</option>
+                                    <option value="1" data-i18n="finder.months">Месеци</option>
+                                </select>
+                            </div>
                         </div>
+                        <output id="term-months" class="term-months" for="deposit-term deposit-unit" hidden></output>
                         <input
                             id="term"
                             type="range"

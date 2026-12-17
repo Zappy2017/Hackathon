@@ -3,6 +3,8 @@ import { showOfferLogos } from "../core/bankLogo.js";
 import { bindCompareButtons } from "../core/compare.js";
 import { categoryLabel, onLanguageChange, t } from "../core/i18n.js";
 import { formatAmount, formatCount, formatMonths } from "../core/formatting.js";
+import { bindMoneyInputs } from "../core/moneyInput.js";
+import { bindCurrencyEquivalent } from "../core/currencyEquivalent.js";
 import { depositRows, depositTerms, prepareDeposits, rankDeposits, depositScenario } from "./depositEngine.js";
 import { bindSimulator } from "../core/rateSimulator.js";
 import { depositCard, renderDepositDetails } from "./depositResults.js";
@@ -12,7 +14,12 @@ const form = $("form");
 const amount = $("amount");
 const amountRange = $("amount-range");
 const currency = $("currency");
-const term = $("term-select");
+const money = bindMoneyInputs(amount, amountRange, () => t("deposit.invalid"));
+const showEquivalent = bindCurrencyEquivalent($("currency-equivalent"));
+const term = $("deposit-term");
+const unit = $("deposit-unit");
+const termOptions = $("term-options");
+const termMonths = $("term-months");
 const termRange = $("term");
 const tax = $("tax");
 const bank = $("bank");
@@ -26,6 +33,7 @@ const amounts = new Map();
 let previousCurrency = "MKD";
 let state = "loading";
 let deposits = [];
+let terms = [];
 let ranked = [];
 let expanded = false;
 let input;
@@ -39,21 +47,40 @@ function options(select, values, label, any = false) {
 }
 
 function updateFilters() {
-    const available = deposits.filter((d) => d.currency === currency.value && d.months === Number(term.value));
+    const months = selectedMonths();
+    const available = deposits.filter((d) => d.currency === currency.value && d.months === months);
     options(bank, available.map((d) => d.bank).sort((a, b) => a.localeCompare(b)), String, true);
     options(rateType, available.map((d) => d.rateType), categoryLabel, true);
 }
 
+function termValue(months) {
+    return Number((months / Number(unit.value)).toFixed(2));
+}
+
+// A displayed fraction of a year always maps back to the bank's exact month count.
+function selectedMonths() {
+    const value = term.valueAsNumber;
+    return terms.find((months) => termValue(months) === value);
+}
+
+function updateTermOptions() {
+    termOptions.replaceChildren(...terms.map((period) => new Option(formatMonths(period), termValue(period))));
+}
+
+function displayTerm(months) {
+    term.step = unit.value === "12" ? "any" : "1";
+    updateTermOptions();
+    term.value = months ? termValue(months) : "";
+}
+
 function updateTerms() {
-    const months = depositTerms(deposits, currency.value);
-    const previous = Number(term.value) || 12;
-    options(term, months, formatMonths);
-    if (months.includes(previous)) term.value = String(previous);
-    else if (months.includes(12)) term.value = "12";
-    term.disabled = months.length === 0;
-    termRange.max = Math.max(0, months.length - 1);
-    termRange.value = term.selectedIndex;
-    termRange.disabled = months.length < 2;
+    const previous = selectedMonths();
+    terms = depositTerms(deposits, currency.value);
+    const months = terms.includes(previous) ? previous : terms.includes(12) ? 12 : terms[0];
+    term.disabled = unit.disabled = !terms.length;
+    termRange.max = Math.max(0, terms.length - 1);
+    termRange.disabled = terms.length < 2;
+    displayTerm(months);
     updateFilters();
 }
 
@@ -67,8 +94,8 @@ function updateCurrency() {
     }
     const denars = code === "MKD";
     amountRange.min = amountRange.step = denars ? 1000 : 50;
-    amountRange.max = Math.max(denars ? 1000000 : 50000, Number(amount.value));
-    amountRange.value = amount.value;
+    amountRange.max = denars ? 1000000 : 50000;
+    money.refresh();
     updateTerms();
 }
 
@@ -87,20 +114,31 @@ function render() {
     input = {
         priority: sort.querySelector("input:checked").value,
         currency: currency.value,
-        amount: amount.valueAsNumber,
-        months: Number(term.value),
+        amount: money.value(amount),
+        months: selectedMonths(),
         tax: tax.valueAsNumber,
         bank: bank.value,
         rateType: rateType.value,
         early: $("early").checked,
         topUp: $("top-up").checked,
     };
+    const termError = terms.length && !input.months ? t("deposit.invalidTerm") : "";
+    term.setCustomValidity(termError);
+    unit.options[0].textContent = t(input.months === 12 ? "finder.year" : "finder.years");
+    unit.options[1].textContent = t(input.months === 1 ? "finder.month" : "finder.months");
     const valid = form.checkValidity();
     const ready = state === "ready" && valid;
-    $("error").textContent = valid ? "" : t("deposit.invalid");
-    for (const field of [amount, tax]) field.setAttribute("aria-invalid", String(!field.validity.valid));
+    $("error").textContent = valid ? "" : termError || t("deposit.invalid");
+    for (const field of [amount, term, tax]) field.setAttribute("aria-invalid", String(!field.validity.valid));
+    showEquivalent(input.currency, amount.validity.valid ? input.amount : null);
     if (amount.validity.valid) amountRange.setAttribute("aria-valuetext", formatAmount(input.amount, input.currency));
-    if (input.months) termRange.setAttribute("aria-valuetext", formatMonths(input.months));
+    const duration = input.months ? formatMonths(input.months) : "";
+    termMonths.hidden = !input.months || unit.value !== "12";
+    termMonths.textContent = termMonths.hidden ? "" : duration;
+    if (input.months) {
+        termRange.value = terms.indexOf(input.months);
+        termRange.setAttribute("aria-valuetext", duration);
+    }
     const count = [input.bank, input.rateType, input.tax, input.early, input.topUp].filter(Boolean).length;
     $("filter-count").textContent = count ? `(${count})` : "";
 
@@ -152,25 +190,15 @@ async function loadDeposits() {
 form.addEventListener("submit", (event) => event.preventDefault());
 form.addEventListener("input", ({ target }) => {
     if (target.tagName !== "INPUT") return;
-    if (target === amountRange) amount.value = amountRange.value;
-    if (target === amount && amount.value) {
-        if (amount.valueAsNumber > Number(amountRange.max)) amountRange.max = amount.value;
-        amountRange.value = amount.value;
-    }
-    if (target === termRange) {
-        term.selectedIndex = Number(termRange.value);
-        updateFilters();
-    }
+    if (target === termRange) term.value = termValue(terms[termRange.valueAsNumber]);
+    if ((target === termRange || target === term) && selectedMonths()) updateFilters();
     expanded = false;
     render();
 });
 form.addEventListener("change", ({ target }) => {
     if (target.tagName !== "SELECT") return;
     if (target === currency) updateCurrency();
-    if (target === term) {
-        termRange.value = term.selectedIndex;
-        updateFilters();
-    }
+    if (target === unit) displayTerm(input.months);
     expanded = false;
     render();
 });
@@ -200,7 +228,8 @@ dialog.addEventListener("click", (event) => {
 });
 $("retry").addEventListener("click", loadDeposits);
 onLanguageChange(() => {
-    updateTerms();
+    updateTermOptions();
+    updateFilters();
     render();
     if (dialog.open) openDetails(dialog.dataset.depositId);
 });

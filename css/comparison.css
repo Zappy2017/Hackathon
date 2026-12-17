@@ -531,6 +531,12 @@
     font-size: 14px;
 }
 
+.loan-table tbody td:first-child {
+    display: flex;
+    align-items: center;
+    justify-content: start;
+}
+
 .loan-table tbody tr:last-child td {
     border-bottom: none;
 }

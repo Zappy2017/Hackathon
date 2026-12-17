@@ -11,11 +11,10 @@ const params = new URLSearchParams(location.search);
 const bankId = Number(params.get("id") ?? params.get("bankId"));
 const tabs = [...document.querySelectorAll(".product-tabs button")];
 const list = $("product-list");
-const syncCompareButtons = bindCompareButtons(list, "loan");
 const dialog = $("product-details");
 const products = {
-    loans: { load: getLoans, filters: {}, rows: null },
-    deposits: { load: getDeposits, filters: {}, rows: null },
+    loans: { load: getLoans, filters: {}, rows: null, syncCompare: bindCompareButtons(list, "loan") },
+    deposits: { load: getDeposits, filters: {}, rows: null, syncCompare: bindCompareButtons(list, "deposit") },
 };
 let bank;
 let view = "loans";
@@ -58,12 +57,13 @@ function bankInformation() {
     const facts = [
         [t("bank.shortName"), bank.shortName],
         ["BIC", /^[A-Z0-9]{8,11}$/.test(bank.bic) ? bank.bic : null],
-        [t("bank.id"), bank.bankId],
         [t("bank.status"), t(bank.isActive ? "bank.active" : "bank.inactive")],
     ];
-    if (Array.isArray(bank.notifyOnEmailList) && bank.notifyOnEmailList.length) {
-        facts.push([t("bank.notifications"), bank.notifyOnEmailList.join("\n")]);
-    }
+    const emails = Array.isArray(bank.notifyOnEmailList)
+        ? bank.notifyOnEmailList.map((email) => String(email).trim()).filter(Boolean)
+        : [];
+    if (emails.length) facts.push([t("bank.notifications"), emails]);
+
     const dl = $("bank-details").querySelector("dl");
     dl.replaceChildren();
     for (const [label, value] of facts) {
@@ -71,7 +71,17 @@ function bankInformation() {
         const dt = document.createElement("dt");
         const dd = document.createElement("dd");
         dt.textContent = label;
-        dd.textContent = value;
+        if (Array.isArray(value)) {
+            dd.className = "email-pills";
+            for (const email of value) {
+                const pill = document.createElement("span");
+                pill.className = "email-pill";
+                pill.textContent = email;
+                dd.append(pill);
+            }
+        } else {
+            dd.textContent = value;
+        }
         dl.append(dt, dd);
     }
     document.title = `${$("bank-name").textContent} | Sporedi+`;
@@ -81,7 +91,9 @@ function renderBank() {
     const name = bank.description || bank.shortName;
     $("bank-name").textContent = name;
     const hero = $("bank-hero");
-    hero.querySelector(".bank-card__badge").textContent = (bank.shortName || name).slice(0, 2).toUpperCase();
+    hero.querySelector(".bank-card__badge").textContent = (bank.shortName || name)
+        .slice(0, 2)
+        .toUpperCase();
     showBankLogo(hero, bank);
     setLink($("bank-website"), bank.baseUrl);
     bankInformation();
@@ -117,7 +129,9 @@ function renderFilters() {
     fields.replaceChildren();
     if (rows?.length) {
         for (const field of filterFields(view === "loans")) {
-            const options = [...new Set(rows.map(field.value).filter((v) => v != null && v !== ""))];
+            const options = [
+                ...new Set(rows.map(field.value).filter((v) => v != null && v !== "")),
+            ];
             if (options.length < 2) continue;
             if (field.label === "common.term") {
                 options.sort((a, b) => (Number(a) || 0) - (Number(b) || 0));
@@ -158,11 +172,13 @@ function renderOffers() {
         message(status, loans ? "bank.noLoans" : "bank.noDeposits");
         return;
     }
-    visible = rows.filter((row) => active.every((field) => String(field.value(row)) === filters[field.label]));
+    visible = rows.filter((row) =>
+        active.every((field) => String(field.value(row)) === filters[field.label])
+    );
     $("match-count").textContent = formatCount("finder.count", visible.length);
     message(status, visible.length ? null : "bank.noOffers");
     list.innerHTML = visible.map((row, index) => productCard(row, loans, index)).join("");
-    if (loans) syncCompareButtons();
+    products[view].syncCompare();
 }
 
 function setView(next) {
@@ -174,14 +190,21 @@ function setView(next) {
     }
     $("offers").setAttribute("aria-labelledby", "tab-" + view);
     const loans = view === "loans";
-    setLink($("bank-rates"), loans ? bank.loanUrl : bank.depositUrl, t(loans ? "bank.loanRates" : "bank.depositRates"));
+    setLink(
+        $("bank-rates"),
+        loans ? bank.loanUrl : bank.depositUrl,
+        t(loans ? "bank.loanRates" : "bank.depositRates")
+    );
     renderFilters();
     renderOffers();
 }
 
 function revealProducts() {
     const section = $("products");
-    if (section.getBoundingClientRect().top < section.querySelector(".product-bar").getBoundingClientRect().top) {
+    if (
+        section.getBoundingClientRect().top <
+        section.querySelector(".product-bar").getBoundingClientRect().top
+    ) {
         section.scrollIntoView({ block: "start" });
     }
 }
@@ -195,7 +218,12 @@ for (const tab of tabs) {
         const keys = ["ArrowLeft", "ArrowRight", "Home", "End"];
         if (!keys.includes(event.key)) return;
         event.preventDefault();
-        const next = event.key === "Home" ? tabs[0] : event.key === "End" ? tabs[1] : tabs.find((t) => t !== tab);
+        const next =
+            event.key === "Home"
+                ? tabs[0]
+                : event.key === "End"
+                  ? tabs[1]
+                  : tabs.find((t) => t !== tab);
         next.focus();
         next.click();
     });
@@ -232,8 +260,13 @@ $("close-details").addEventListener("click", () => dialog.close());
 dialog.addEventListener("click", (event) => {
     if (event.target !== dialog) return;
     const rect = dialog.getBoundingClientRect();
-    if (event.clientX < rect.left || event.clientX > rect.right ||
-        event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+    if (
+        event.clientX < rect.left ||
+        event.clientX > rect.right ||
+        event.clientY < rect.top ||
+        event.clientY > rect.bottom
+    )
+        dialog.close();
 });
 
 async function loadProducts(key) {
@@ -278,7 +311,8 @@ async function init() {
 
 onLanguageChange(() => {
     if (!bank) {
-        if ($("bank-status").querySelector("button")) message($("bank-status"), "bank.loadError", init);
+        if ($("bank-status").querySelector("button"))
+            message($("bank-status"), "bank.loadError", init);
         else message($("bank-status"), bankId > 0 ? "bank.loadingBank" : "bank.noSelection");
         return;
     }
