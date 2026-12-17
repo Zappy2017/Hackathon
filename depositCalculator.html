@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="mk">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Калкулатор за депозит</title>
+        <link
+            rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+        />
+        <link rel="stylesheet" href="css/style.css" />
+        <link rel="stylesheet" href="css/loanCalculator.css" />
+        <link rel="stylesheet" href="css/depositCalculator.css" />
+    </head>
+    <body>
+        <div data-component="navbar"></div>
+        <div class="container">
+            <main id="loan-calculator">
+                <header class="loan-heading">
+                    <p class="loan-eyebrow">КАЛКУЛАТОР ЗА ДЕПОЗИТ</p>
+                    <h1>Планирајте ја вашата заштеда</h1>
+                    <p class="loan-intro">
+                        Внесете износ и рок и добијте брза проценка на каматата, данокот и износот
+                        за исплата.
+                    </p>
+                </header>
+                <div class="loan-grid">
+                    <form class="loan-form" id="form" novalidate>
+                        <div class="loan-field">
+                            <div class="loan-label-row">
+                                <label for="amount">Износ на депозитот</label
+                                ><span class="loan-hint" id="amount-hint"></span>
+                            </div>
+                            <div class="loan-input-wrap">
+                                <input
+                                    class="loan-input"
+                                    id="amount"
+                                    type="number"
+                                    inputmode="decimal"
+                                    step="any"
+                                /><span class="loan-unit" id="amount-unit"></span>
+                            </div>
+                            <input
+                                class="loan-range"
+                                id="amount-range"
+                                type="range"
+                                aria-label="Износ на депозитот"
+                            />
+                            <div class="loan-range-ends">
+                                <span id="amount-range-min"></span
+                                ><span id="amount-range-max"></span>
+                            </div>
+                        </div>
+                        <div class="loan-field">
+                            <div class="loan-label-row">
+                                <label for="term">Рок на орочување</label
+                                ><span class="loan-hint" id="term-hint"></span>
+                            </div>
+                            <input
+                                class="loan-range"
+                                id="term"
+                                type="range"
+                                aria-label="Рок на орочување"
+                            />
+                            <div class="loan-range-ends">
+                                <span id="term-min"></span><span id="term-max"></span>
+                            </div>
+                        </div>
+                        <div class="loan-field">
+                            <div class="loan-label-row">
+                                <label for="currency">Валута</label
+                                ><span class="loan-hint" id="currency-hint"></span>
+                            </div>
+                            <select class="loan-input loan-select" id="currency" disabled>
+                                <option value="">Се вчитува...</option>
+                            </select>
+                        </div>
+                        <div class="loan-field">
+                            <div class="loan-label-row">
+                                <label for="offer">Понуда од банка</label
+                                ><span class="loan-hint" id="offer-hint"></span>
+                            </div>
+                            <select class="loan-input loan-select" id="offer" disabled>
+                                <option value="">Се вчитува...</option>
+                            </select>
+                            <p class="loan-offer-details" id="details"></p>
+                            <p class="loan-api-status" id="status" role="status"></p>
+                            <button class="loan-retry" id="retry" type="button" hidden>
+                                Обиди се повторно
+                            </button>
+                        </div>
+                        <div class="loan-field">
+                            <div class="loan-label-row">
+                                <label for="tax">Данок на камата</label
+                                ><span class="loan-hint" id="tax-hint">0 = без данок</span>
+                            </div>
+                            <div class="loan-input-wrap">
+                                <input
+                                    class="loan-input"
+                                    id="tax"
+                                    type="number"
+                                    inputmode="decimal"
+                                    min="0"
+                                    max="100"
+                                    step="0.5"
+                                    value="15"
+                                /><span class="loan-unit" id="tax-unit">%</span>
+                            </div>
+                        </div>
+                        <p class="loan-error" id="error" aria-live="polite"></p>
+                    </form>
+                    <section class="loan-results">
+                        <h2>Вашата проценка</h2>
+                        <div class="loan-monthly" aria-live="polite">
+                            <span class="loan-result-label">Вкупно на крајот на рокот</span>
+                            <output class="loan-monthly-value" id="total">—</output>
+                            <span class="loan-with-fees"
+                                >Нето заработка: <strong id="profit">—</strong></span
+                            >
+                        </div>
+                        <div class="loan-breakdown">
+                            <div class="loan-breakdown-row">
+                                <span>Номинална годишна каматна стапка</span
+                                ><strong id="rate">—</strong>
+                            </div>
+                            <div class="loan-breakdown-row">
+                                <span>Бруто камата</span><strong id="interest">—</strong>
+                            </div>
+                            <div class="loan-breakdown-row">
+                                <span>Данок на камата</span><strong id="taxed">—</strong>
+                            </div>
+                        </div>
+                        <div class="loan-total">
+                            <span>Вложен износ</span><strong id="principal">—</strong>
+                        </div>
+                        <p class="loan-disclaimer">
+                            Информативна пресметка со проста камата, а не обврзувачка понуда.
+                            Проверете ги целосните услови кај банката.
+                        </p>
+                    </section>
+                </div>
+            </main>
+        </div>
+
+        <div data-component="footer"></div>
+
+        <script src="assets/components.js"></script>
+        <script type="module" src="js/depositCalculator/depositCalculator.js"></script>
+    </body>
+</html>
