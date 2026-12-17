@@ -2,94 +2,90 @@
 <html lang="en">
     <head>
         <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title data-i18n="bank.details">Bank details | Sporedi+</title>
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
+        <!-- Font Icons -->
+        <link
+            rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+        />
         <link rel="stylesheet" href="css/style.css" />
-        <link rel="stylesheet" href="css/banks.css" />
-        <link rel="stylesheet" href="css/loanCalculator.css" />
         <link rel="stylesheet" href="css/inspect.css" />
     </head>
+
     <body>
+        <!-- navbar injected as a component -->
         <div data-component="navbar"></div>
 
-        <main class="bank-page">
-            <a class="back-banks" href="index.html">
-                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
-                <span data-i18n="bank.back">All banks</span>
-            </a>
-            <div id="bank-status" class="bank-state" role="status">
-                <span data-i18n="bank.loadingBank">Loading bank…</span>
-            </div>
-            <section id="bank-hero" class="bank-card" aria-labelledby="bank-name" hidden>
-                <div class="bank-profile">
-                    <span class="bank-card__badge" aria-hidden="true"></span>
-                    <div>
-                        <h1 id="bank-name"></h1>
-                        <a id="bank-website" target="_blank" rel="noopener noreferrer" hidden>
-                            <span></span>
-                            <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
-                        </a>
-                    </div>
+        <main class="preview-container container">
+            <!-- BANK HERO -->
+
+            <section class="hero" id="bank-hero" aria-live="polite">
+                <div class="state" style="width: 100%; color: inherit">
+                    <div class="spinner"></div>
+                    <span data-i18n="bank.loadingBank">Loading bank…</span>
                 </div>
-                <details id="bank-details">
-                    <summary>
-                        <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
-                        <span data-i18n="bank.details">Bank details</span>
-                        <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
-                    </summary>
-                    <dl class="bank-facts"></dl>
-                </details>
             </section>
 
-            <section id="products" hidden>
-                <div class="product-bar">
-                    <div class="product-tabs" role="tablist" data-i18n-aria-label="bank.productType" aria-label="Product type">
-                        <button type="button" role="tab" id="tab-loans" data-view="loans" aria-controls="offers" aria-selected="true">
-                            <span data-i18n="common.loans">Loans</span>
-                            <span class="count" id="count-loans"></span>
-                        </button>
-                        <button type="button" role="tab" id="tab-deposits" data-view="deposits" aria-controls="offers" aria-selected="false" tabindex="-1">
-                            <span data-i18n="common.deposits">Deposits</span>
-                            <span class="count" id="count-deposits"></span>
-                        </button>
+            <!-- BANK DETAILS -->
+
+            <section class="section">
+                <h2 class="section-title" data-i18n="bank.details">Bank details</h2>
+                <div class="card" id="bank-details">
+                    <div class="state">
+                        <div class="spinner"></div>
+                        <span data-i18n="bank.loadingDetails">Loading details…</span>
                     </div>
-                    <div class="product-tools">
-                        <a id="bank-rates" target="_blank" rel="noopener noreferrer" hidden>
-                            <span></span>
-                            <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
-                        </a>
-                        <button type="button" id="filter-toggle" aria-controls="product-filters" aria-expanded="false" hidden>
-                            <i class="fa-solid fa-sliders" aria-hidden="true"></i>
-                            <span data-i18n="bank.filters">Filters</span>
-                            <span id="filter-count"></span>
+                </div>
+            </section>
+
+            <!-- PRODUCTS TABLE -->
+
+            <section class="section">
+                <div class="section-head">
+                    <h2 class="section-title" id="table-title">
+                        <span data-i18n="common.loans">Loans</span>
+                    </h2>
+
+                    <div
+                        class="toggle"
+                        role="tablist"
+                        data-i18n-aria-label="bank.productType"
+                        aria-label="Product type"
+                    >
+                        <button
+                            role="tab"
+                            id="tab-loans"
+                            class="active"
+                            aria-selected="true"
+                            data-view="loans"
+                        >
+                            <span data-i18n="common.loans">Loans</span
+                            ><span class="count" id="count-loans"></span>
+                        </button>
+                        <button
+                            role="tab"
+                            id="tab-deposits"
+                            aria-selected="false"
+                            data-view="deposits"
+                        >
+                            <span data-i18n="common.deposits">Deposits</span
+                            ><span class="count" id="count-deposits"></span>
                         </button>
                     </div>
                 </div>
 
-                <div id="offers" role="tabpanel" aria-labelledby="tab-loans">
-                    <div id="product-filters" hidden>
-                        <div id="filter-fields"></div>
-                        <button id="clear-filters" type="button" data-i18n="finder.reset">Clear filters</button>
+                <div class="table-wrapper" id="table-wrapper">
+                    <div class="state">
+                        <div class="spinner"></div>
+                        <span data-i18n="bank.loadingProducts">Loading products…</span>
                     </div>
-                    <p id="match-count" role="status" hidden></p>
-                    <div id="product-status" class="bank-state" role="status" hidden></div>
-                    <ul id="product-list"></ul>
                 </div>
             </section>
         </main>
 
-        <dialog id="product-details" class="calculator-details" aria-labelledby="detail-title">
-            <header>
-                <h2 id="detail-title"></h2>
-                <button type="button" id="close-details" data-i18n-aria-label="finder.close" aria-label="Close details">
-                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-                </button>
-            </header>
-            <div id="detail-body"></div>
-        </dialog>
-
         <div data-component="footer"></div>
+
         <script src="assets/components.js" type="module"></script>
         <script src="js/core/toast.js"></script>
         <script src="js/core/compare.js" type="module"></script>
