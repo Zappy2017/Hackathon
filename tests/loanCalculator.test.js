@@ -1,4 +1,5 @@
-// Run with node --experimental-default-type=module tests/loanCalculator.test.mjs
+// From a site page, run await import("./tests/loanCalculator.test.js") in the browser console.
+// Or run node --experimental-default-type=module tests/loanCalculator.test.js
 import { prepareLoans, payment, rankLoans } from "../js/loanCalculator/loanEngine.js";
 
 function check(condition, message) {

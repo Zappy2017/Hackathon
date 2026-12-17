@@ -1,4 +1,5 @@
-// Run with node --experimental-default-type=module tests/depositCalculator.test.mjs
+// From a site page, run await import("./tests/depositCalculator.test.js") in the browser console.
+// Or run node --experimental-default-type=module tests/depositCalculator.test.js
 import { depositRows, depositTerms, prepareDeposits, rankDeposits } from "../js/depositCalculator/depositEngine.js";
 
 function check(condition, message) {
