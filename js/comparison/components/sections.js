@@ -1,7 +1,8 @@
-"use strict";
+import { categoryLabel, t } from "../../core/i18n.js";
 
 import {
-    formatNumber,
+    formatCurrency,
+    formatMonths,
     formatAmount,
     formatPercentage,
     formatBoolean,
@@ -39,7 +40,7 @@ function renderComparisonSection(title, icon, rows, loan1, loan2) {
                 <table class="comparison-table">
                     <thead>
                         <tr>
-                            <th>Карактеристика</th>
+                            <th>${t("compare.feature")}</th>
                             <th>${escapeHTML(loan1.bankDescription)}</th>
                             <th>${escapeHTML(loan2.bankDescription)}</th>
                         </tr>
@@ -57,62 +58,61 @@ function renderComparisonSection(title, icon, rows, loan1, loan2) {
 export function renderSections(container, loan1, loan2) {
     const sections = [
         {
-            title: "Каматни стапки",
+            title: t("compare.rates"),
             icon: "fa-solid fa-percent",
             rows: [
                 {
-                    label: "Номинална каматна стапка",
+                    label: t("loan.nominalRate"),
                     field: "nominalInterestRate",
                     formatter: (value) => formatPercentage(value),
                 },
                 {
-                    label: "Стапка на вкупни трошоци (СВТ)",
+                    label: t("loan.totalCost"),
                     field: "totalCostRate",
                     formatter: (value) => formatPercentage(value),
                 },
                 {
-                    label: "Тип на каматна стапка",
+                    label: t("loan.rateType"),
                     field: "interesetRateTypeDescription",
-                    formatter: (value) => escapeHTML(value || "Нема податок"),
+                    formatter: (value) => escapeHTML(categoryLabel(value) || t("common.noData")),
                 },
             ],
         },
         {
-            title: "Услови на кредитот",
+            title: t("compare.terms"),
             icon: "fa-solid fa-file-contract",
             rows: [
                 {
-                    label: "Максимален износ",
+                    label: t("loan.maxAmount"),
                     field: "maxAmount",
-                    formatter: (value, loan) => formatAmount(value, loan.currencyDescription),
+                    formatter: (value, loan) => escapeHTML(formatAmount(value, loan.currencyDescription)),
                 },
                 {
-                    label: "Максимален рок",
+                    label: t("loan.maxTerm"),
                     field: "deadlineMonths",
-                    formatter: (value) =>
-                        value !== null && value !== undefined && value !== ""
-                            ? `${formatNumber(value)} месеци`
-                            : "Нема податок",
+                    formatter: (value) => formatMonths(value),
                 },
                 {
-                    label: "Валута",
+                    label: t("common.currency"),
                     field: "currencyDescription",
-                    formatter: (value) => escapeHTML(value || "Нема податок"),
+                    formatter: (value) => escapeHTML(formatCurrency(value) || t("common.noData")),
                 },
                 {
-                    label: "Обезбеден кредит",
+                    label: t("loan.isSecured"),
                     field: "isLoanSecured",
                     formatter: (value) => formatBoolean(value),
                 },
                 {
-                    label: "Приходен тип",
+                    label: t("loan.incomeType"),
                     field: "incomeTypeDescription",
-                    formatter: (value) => escapeHTML(value || "Нема податок"),
+                    formatter: (value) => escapeHTML(categoryLabel(value) || t("common.noData")),
                 },
                 {
-                    label: "Девизна клаузула",
+                    label: t("loan.fxClause"),
                     field: "foreignExchangeClause",
-                    formatter: (value) => escapeHTML(value || "Нема податок"),
+                    formatter: (value) => typeof value === "boolean"
+                        ? formatBoolean(value)
+                        : escapeHTML(value || t("common.noData")),
                 },
             ],
         },

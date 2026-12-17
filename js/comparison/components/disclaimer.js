@@ -1,11 +1,5 @@
-"use strict";
+import { t } from "../../core/i18n.js";
 
 export function renderDisclaimer(container) {
-    container.innerHTML = `
-        <p>
-            Прикажаните информации се преземени од Народната банка.
-            Каматните стапки и условите може да се променат.
-            Дополнителните трошоци и услови проверете ги кај соодветната банка.
-        </p>
-    `;
+    container.innerHTML = `<p>${t("compare.disclaimer")}</p>`;
 }

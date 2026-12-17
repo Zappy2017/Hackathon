@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="mk">
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <meta name="theme-color" content="#f4f8fa" />
-        <title>Hackathon Template</title>
+        <title data-i18n="compare.title">Споредба на кредити | Sporedi+</title>
 
         <link
             rel="stylesheet"
@@ -22,19 +22,17 @@
                 <div class="comparison-heading-content">
                     <span class="comparison-eyebrow">
                         <i class="fa-solid fa-scale-balanced"></i>
-                        КРЕДИТИ / СПОРЕДБА
+                        <span data-i18n="compare.label">КРЕДИТИ / СПОРЕДБА</span>
                     </span>
 
-                    <h1>Споредба на кредити</h1>
+                    <h1 data-i18n="compare.title">Споредба на кредити</h1>
 
-                    <p>
-                        Споредете ги условите, каматните стапки и трошоците на два станбени кредити.
-                    </p>
+                    <p data-i18n="compare.intro">Споредете ги условите, каматните стапки и трошоците на два кредита.</p>
                 </div>
 
                 <a href="index.html" class="back-link">
                     <i class="fa-solid fa-arrow-left"></i>
-                    Назад кон пребарување
+                    <span data-i18n="common.back">Назад кон пребарување</span>
                 </a>
             </div>
 
@@ -42,7 +40,7 @@
                 <div id="comparison-products" class="comparison-products">
                     <div class="comparison-loading">
                         <i class="fa-solid fa-circle-notch fa-spin"></i>
-                        <p>Се вчитуваат податоците...</p>
+                        <p data-i18n="compare.loading">Се вчитуваат податоците…</p>
                     </div>
                 </div>
 
@@ -60,7 +58,7 @@
 
         <div data-component="footer"></div>
 
-        <script src="assets/components.js"></script>
+        <script src="assets/components.js" type="module"></script>
         <script src="js/core/toast.js"></script>
         <script src="js/core/compare.js" type="module"></script>
         <script src="js/comparison/index.js" type="module"></script>

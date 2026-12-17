@@ -1,4 +1,4 @@
-"use strict;";
+import { onLanguageChange } from "../core/i18n.js";
 
 import { getLoans } from "../api.js";
 
@@ -9,7 +9,6 @@ import { renderAdditionalInformation } from "./components/additional.js";
 import { renderDisclaimer } from "./components/disclaimer.js";
 import { renderFooter } from "./components/footer.js";
 import { renderEmptyState } from "./components/emptyState.js";
-import { addToCompare } from "../core/compare.js";
 
 // DOM elements
 
@@ -35,10 +34,9 @@ async function initializeComparison() {
     if (!loanId1 || !loanId2) {
         renderEmptyState(
             containers,
-            "Не се избрани два кредити",
-            "Вратете се на пребарувањето и изберете два кредити за споредба.",
-            "fa-solid fa-scale-balanced",
-            addToCompare
+            "compare.select",
+            "compare.instructions",
+            "fa-solid fa-scale-balanced"
         );
 
         return;
@@ -47,8 +45,8 @@ async function initializeComparison() {
     if (loanId1 === loanId2) {
         renderEmptyState(
             containers,
-            "Избрани се исти кредити",
-            "За споредба треба да изберете два различни кредити.",
+            "compare.same",
+            "compare.instructions",
             "fa-solid fa-scale-balanced"
         );
 
@@ -61,7 +59,7 @@ async function initializeComparison() {
         const loans = Array.isArray(response) ? response : response?.data;
 
         if (!Array.isArray(loans)) {
-            throw new Error("Неочекуван формат на податоци од API.");
+            throw new Error("Unexpected response from the loans API");
         }
 
         const loan1 = loans.find((loan) => String(loan.loanId) === loanId1);
@@ -69,24 +67,27 @@ async function initializeComparison() {
         const loan2 = loans.find((loan) => String(loan.loanId) === loanId2);
 
         if (!loan1 || !loan2) {
-            throw new Error("Еден или двата избрани кредити не беа пронајдени.");
+            renderEmptyState(containers, "compare.error", "compare.missing", "fa-solid fa-triangle-exclamation");
+            return;
         }
 
-        // Render comparison
-
-        renderProductCards(containers.products, loan1, loan2);
-        renderSummary(containers.summary, loan1, loan2);
-        renderSections(containers.sections, loan1, loan2);
-        renderAdditionalInformation(containers.additional, loan1, loan2);
-        renderDisclaimer(containers.disclaimer);
-        renderFooter(containers.footer, loan1, loan2);
+        function render() {
+            renderProductCards(containers.products, loan1, loan2);
+            renderSummary(containers.summary, loan1, loan2);
+            renderSections(containers.sections, loan1, loan2);
+            renderAdditionalInformation(containers.additional, loan1, loan2);
+            renderDisclaimer(containers.disclaimer);
+            renderFooter(containers.footer, loan1, loan2);
+        }
+        render();
+        onLanguageChange(render);
     } catch (error) {
         console.error("Comparison error:", error);
 
         renderEmptyState(
             containers,
-            "Грешка при вчитување",
-            error.message || "Настана неочекувана грешка при вчитување на кредитите.",
+            "compare.error",
+            "loan.loadError",
             "fa-solid fa-triangle-exclamation"
         );
     }

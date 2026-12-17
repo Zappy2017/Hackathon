@@ -1,4 +1,4 @@
-"use strict";
+import { t } from "../../core/i18n.js";
 
 import { formatDate } from "../../core/formatting.js";
 import { escapeHTML, getSafeURL } from "../../core/helpers.js";
@@ -19,8 +19,7 @@ export function renderFooter(container, loan1, loan2) {
     container.innerHTML = `
         <p>
             <i class="fa-regular fa-clock"></i>
-            Последно ажурирање на податоците:
-            ${latestDate ? formatDate(latestDate) : "Нема податок"}
+            ${latestDate ? t("compare.lastUpdated", { date: formatDate(latestDate) }) : t("common.noData")}
         </p>
 
         ${
@@ -28,7 +27,7 @@ export function renderFooter(container, loan1, loan2) {
                 ? `
             <a href="${escapeHTML(url1)}" target="_blank" rel="noopener noreferrer">
                 <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                Повеќе информации за кредитот од ${escapeHTML(loan1.bankDescription)}
+                ${escapeHTML(t("compare.details", { bank: loan1.bankDescription }))}
             </a>
         `
                 : ""
@@ -39,7 +38,7 @@ export function renderFooter(container, loan1, loan2) {
                 ? `
             <a href="${escapeHTML(url2)}" target="_blank" rel="noopener noreferrer">
                 <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                Повеќе информации за кредитот од ${escapeHTML(loan2.bankDescription)}
+                ${escapeHTML(t("compare.details", { bank: loan2.bankDescription }))}
             </a>
         `
                 : ""
