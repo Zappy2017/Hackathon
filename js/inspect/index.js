@@ -1,4 +1,13 @@
 import { getBankById, getLoans, getDeposits } from "../api.js";
+import { categoryLabel, onLanguageChange, t } from "../core/i18n.js";
+import {
+    formatBoolean,
+    formatCurrency,
+    formatDate,
+    formatMonths,
+    formatNumber,
+    formatPercentage,
+} from "../core/formatting.js";
 
 /* ------------------------------------------------------------
    CONFIG
@@ -93,14 +102,14 @@ function pickLogoSrc(bank) {
 function renderBank(bank) {
     const logo = pickLogoSrc(bank);
     const logoHtml = logo
-        ? `<img class="hero-logo" src="${escapeHtml(logo)}" alt="${escapeHtml(bank.shortName)} logo" />`
+        ? `<img class="hero-logo" src="${escapeHtml(logo)}" alt="${escapeHtml(t("bank.logo", { bank: bank.shortName }))}" />`
         : "";
 
     $("bank-hero").innerHTML = `
         ${logoHtml}
         <div>
             <span class="pill ${bank.isActive ? "pill-green" : "pill-pink"}">
-                ${bank.isActive ? "Active" : "Inactive"}
+                ${bank.isActive ? t("bank.active") : t("bank.inactive")}
             </span>
             <h1>${escapeHtml(bank.shortName)}</h1>
             <p>${escapeHtml(bank.description)}</p>
@@ -119,13 +128,13 @@ function renderBank(bank) {
 
     $("bank-details").innerHTML = `
         <div class="info-grid">
-            <div><div class="info-label">Bank ID</div><div class="info-value">${escapeHtml(bank.bankId)}</div></div>
+            <div><div class="info-label">${t("bank.id")}</div><div class="info-value">${escapeHtml(bank.bankId)}</div></div>
             <div><div class="info-label">BIC</div><div class="info-value">${escapeHtml(bank.bic) || "–"}</div></div>
-            <div><div class="info-label">Website</div><div class="info-value">${link(bank.baseUrl)}</div></div>
-            <div><div class="info-label">Loan data source</div><div class="info-value">${link(bank.loanUrl)}</div></div>
-            <div><div class="info-label">Deposit data source</div><div class="info-value">${link(bank.depositUrl)}</div></div>
+            <div><div class="info-label">${t("bank.website")}</div><div class="info-value">${link(bank.baseUrl)}</div></div>
+            <div><div class="info-label">${t("bank.loanData")}</div><div class="info-value">${link(bank.loanUrl)}</div></div>
+            <div><div class="info-label">${t("bank.depositData")}</div><div class="info-value">${link(bank.depositUrl)}</div></div>
             <div>
-                <div class="info-label">Notification recipients</div>
+                <div class="info-label">${t("bank.notifications")}</div>
                 <div class="email-list">${emails || "–"}</div>
             </div>
         </div>`;
@@ -140,98 +149,82 @@ const isEmpty = (v) => v === null || v === undefined || v === "";
 const fmt = {
     text: (v) => (isEmpty(v) ? EMPTY : escapeHtml(v)),
 
-    money: (v) =>
-        isEmpty(v)
-            ? EMPTY
-            : Number(v).toLocaleString("en-US", {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-              }),
-
-    /* The API already returns percentages (0.60 means 0.60%) */
-    percent: (v) => (isEmpty(v) ? EMPTY : `${Number(v).toFixed(2)}%`),
-
-    months: (v) => {
-        if (isEmpty(v)) return EMPTY;
-        const n = Number(v);
-        return `${n} ${n === 1 ? "month" : "months"}`;
-    },
+    category: (v) => fmt.text(categoryLabel(v)),
+    currency: (v) => fmt.text(formatCurrency(v)),
+    money: (v) => (isEmpty(v) ? EMPTY : formatNumber(v, 2)),
+    percent: (v) => (isEmpty(v) ? EMPTY : formatPercentage(v, 2)),
+    months: (v) => (isEmpty(v) ? EMPTY : formatMonths(v)),
 
     bool: (v) =>
         isEmpty(v)
             ? EMPTY
-            : `<span class="pill ${v ? "pill-green" : "pill-neutral"}">${v ? "Yes" : "No"}</span>`,
+            : `<span class="pill ${v ? "pill-green" : "pill-neutral"}">${formatBoolean(v)}</span>`,
 
     link: (v) => {
         const href = safeUrl(v);
         return href
-            ? `<a class="cell-link" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">Open</a>`
+            ? `<a class="cell-link" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${t("common.open")}</a>`
             : EMPTY;
     },
 
-    date: (v) => {
-        const d = new Date(v);
-        return isNaN(d)
-            ? EMPTY
-            : d.toLocaleString("en-GB", {
-                  day: "2-digit",
-                  month: "short",
-                  year: "numeric",
-                  hour: "2-digit",
-                  minute: "2-digit",
-              });
-    },
+    date: (v) => isEmpty(v) ? EMPTY : formatDate(v, {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+    }),
 };
 
 /* ------------------------------------------------------------
    COLUMN DEFINITIONS
-   label: header text, key: field in the API row,
+   label: translation key, key: field in the API row,
    format: formatter above, wrap: allow long text to wrap
    ------------------------------------------------------------ */
 const COLUMNS = {
     loans: [
-        { label: "ID", key: "loanId", format: fmt.text },
-        { label: "Type", key: "loanTypeDescription", format: fmt.text },
-        { label: "Currency", key: "currencyDescription", format: fmt.text },
-        { label: "Max amount", key: "maxAmount", format: fmt.money },
-        { label: "Term", key: "deadlineMonths", format: fmt.months },
+        { label: "common.id", key: "loanId", format: fmt.text },
+        { label: "common.type", key: "loanTypeDescription", format: fmt.category },
+        { label: "common.currency", key: "currencyDescription", format: fmt.currency },
+        { label: "loan.maxAmount", key: "maxAmount", format: fmt.money },
+        { label: "common.term", key: "deadlineMonths", format: fmt.months },
         {
-            label: "Nominal rate",
+            label: "loan.nominalRate",
             key: "nominalInterestRate",
             format: fmt.percent,
         },
-        { label: "Total cost rate", key: "totalCostRate", format: fmt.percent },
+        { label: "loan.totalCost", key: "totalCostRate", format: fmt.percent },
         {
-            label: "Rate type",
+            label: "loan.rateType",
             key: "interesetRateTypeDescription",
-            format: fmt.text,
+            format: fmt.category,
         },
-        { label: "Income via", key: "incomeTypeDescription", format: fmt.text },
-        { label: "FX clause", key: "foreignExchangeClause", format: fmt.bool },
-        { label: "Secured", key: "isLoanSecured", format: fmt.bool },
-        { label: "Notes", key: "additionalData", format: fmt.text, wrap: true },
-        { label: "Source", key: "urlLoan", format: fmt.link },
-        { label: "Updated", key: "timestamp", format: fmt.date },
+        { label: "loan.incomeType", key: "incomeTypeDescription", format: fmt.category },
+        { label: "loan.fxClause", key: "foreignExchangeClause", format: fmt.bool },
+        { label: "loan.isSecured", key: "isLoanSecured", format: fmt.bool },
+        { label: "common.notes", key: "additionalData", format: fmt.text, wrap: true },
+        { label: "common.source", key: "urlLoan", format: fmt.link },
+        { label: "common.updated", key: "timestamp", format: fmt.date },
     ],
     deposits: [
-        { label: "ID", key: "depozitId", format: fmt.text },
-        { label: "Currency", key: "currencyDescription", format: fmt.text },
-        { label: "Term", key: "deadlineMonths", format: fmt.months },
+        { label: "common.id", key: "depozitId", format: fmt.text },
+        { label: "common.currency", key: "currencyDescription", format: fmt.currency },
+        { label: "common.term", key: "deadlineMonths", format: fmt.months },
         {
-            label: "Nominal rate",
+            label: "loan.nominalRate",
             key: "nominalInterestRate",
             format: fmt.percent,
         },
         {
-            label: "Rate type",
+            label: "loan.rateType",
             key: "interesetRateTypeDescription",
-            format: fmt.text,
+            format: fmt.category,
         },
-        { label: "Max amount", key: "maxAmount", format: fmt.money },
-        { label: "Sight deposit", key: "isSightDeposit", format: fmt.bool },
-        { label: "Notes", key: "additionalData", format: fmt.text, wrap: true },
-        { label: "Source", key: "urlDeposit", format: fmt.link },
-        { label: "Updated", key: "timestamp", format: fmt.date },
+        { label: "loan.maxAmount", key: "maxAmount", format: fmt.money },
+        { label: "bank.sightDeposit", key: "isSightDeposit", format: fmt.bool },
+        { label: "common.notes", key: "additionalData", format: fmt.text, wrap: true },
+        { label: "common.source", key: "urlDeposit", format: fmt.link },
+        { label: "common.updated", key: "timestamp", format: fmt.date },
     ],
 };
 
@@ -265,7 +258,7 @@ function updateSelection() {
     });
 
     if (state.view === "loans" && state.loans?.length) {
-        $("table-title").textContent = `Loans (${selected.length} of 2 selected)`;
+        $("table-title").textContent = t("bank.selection", { count: selected.length });
     }
 }
 
@@ -302,22 +295,24 @@ function renderTable() {
     const view = state.view;
     const rows = state[view];
     const wrapper = $("table-wrapper");
-    const label = view === "loans" ? "loans" : "deposits";
-
-    $("table-title").textContent = view === "loans" ? "Loans" : "Deposits";
+    const loans = view === "loans";
+    $("table-title").textContent = loans ? t("common.loans") : t("common.deposits");
 
     if (state.error[view]) {
-        wrapper.innerHTML = `<div class="state"><strong>Couldn’t load ${label}</strong>${escapeHtml(state.error[view])}. Check the endpoint and try again.</div>`;
+        const message = loans ? t("loan.loadError") : t("bank.depositError");
+        wrapper.innerHTML = `<div class="state"><strong>${message}</strong>${t("bank.retry")}</div>`;
         return;
     }
 
     if (rows === null) {
-        wrapper.innerHTML = `<div class="state"><div class="spinner"></div>Loading ${label}…</div>`;
+        const loading = loans ? t("loan.loading") : t("bank.loadingDeposits");
+        wrapper.innerHTML = `<div class="state"><div class="spinner"></div>${loading}</div>`;
         return;
     }
 
     if (!rows.length) {
-        wrapper.innerHTML = `<div class="state"><strong>No ${label} found</strong>This bank has no ${label} in the current data.</div>`;
+        const message = loans ? t("bank.noLoans") : t("bank.noDeposits");
+        wrapper.innerHTML = `<div class="state">${message}</div>`;
         return;
     }
 
@@ -326,7 +321,7 @@ function renderTable() {
     wrapper.innerHTML = `
         <table>
             <thead>
-                <tr>${columns.map((c) => `<th>${escapeHtml(c.label)}</th>`).join("")}</tr>
+                <tr>${columns.map((c) => `<th>${escapeHtml(t(c.label))}</th>`).join("")}</tr>
             </thead>
             <tbody>
                 ${rows
@@ -347,8 +342,8 @@ function renderTable() {
 }
 
 function updateCounts() {
-    $("count-loans").textContent = state.loans ? `(${state.loans.length})` : "";
-    $("count-deposits").textContent = state.deposits ? `(${state.deposits.length})` : "";
+    $("count-loans").textContent = state.loans ? `(${formatNumber(state.loans.length)})` : "";
+    $("count-deposits").textContent = state.deposits ? `(${formatNumber(state.deposits.length)})` : "";
 }
 
 function setView(view) {
@@ -368,20 +363,19 @@ document
 /* ------------------------------------------------------------
    INIT
    ------------------------------------------------------------ */
-function showBankError(title, message) {
+function showBankError() {
+    const title = BANK_ID ? t("bank.loadError", { id: BANK_ID }) : t("bank.noSelection");
+    const message = BANK_ID ? t("bank.retry") : t("bank.selectBank");
     $("bank-hero").innerHTML =
-        `<div class="state" style="width:100%;color:inherit"><strong>${escapeHtml(title)}</strong>${escapeHtml(message)}</div>`;
+        `<div class="state" style="width:100%;color:inherit"><strong>${title}</strong>${message}</div>`;
     $("bank-details").innerHTML = "";
-    $("table-wrapper").innerHTML =
-        `<div class="state"><strong>No bank selected</strong>Products can’t be filtered without a bank.</div>`;
+    $("table-wrapper").innerHTML = `<div class="state">${t("bank.noProducts")}</div>`;
 }
 
 async function init() {
     if (!BANK_ID) {
-        showBankError(
-            "No bank selected",
-            "Open this page from the banks list so it has an id in the address."
-        );
+        showBankError();
+        onLanguageChange(showBankError);
         return;
     }
 
@@ -392,7 +386,8 @@ async function init() {
         renderBank(bank);
     } catch (err) {
         console.error(err);
-        showBankError(`Couldn’t load bank ${BANK_ID}`, err.message);
+        showBankError();
+        onLanguageChange(showBankError);
         return;
     }
 
@@ -402,13 +397,18 @@ async function init() {
             state[key] = all.filter((row) => belongsToBank(row, bank));
         } catch (err) {
             console.error(err);
-            state.error[key] = err.message;
+            state.error[key] = true;
             state[key] = [];
         }
         updateCounts();
         if (state.view === key) renderTable();
     };
 
+    onLanguageChange(() => {
+        renderBank(bank);
+        updateCounts();
+        renderTable();
+    });
     renderTable();
     await Promise.all([load("loans", getLoans), load("deposits", getDeposits)]);
 }

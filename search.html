@@ -3,7 +3,7 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Hackathon Template</title>
+        <title data-i18n="common.loans">Loans | Sporedi+</title>
         <!-- Font Icons -->
         <link
             rel="stylesheet"
@@ -18,8 +18,8 @@
 
         <div class="container page-actions">
             <div class="page-header">
-                <h1>Loans</h1>
-                <p id="loans-count" class="text-secondary">Loading…</p>
+                <h1 data-i18n="common.loans">Loans</h1>
+                <p id="loans-count" class="text-secondary" data-i18n="common.loading">Loading…</p>
             </div>
 
             <div class="toolbar">
@@ -28,20 +28,22 @@
                     <input
                         id="loan-search"
                         type="search"
+                        data-i18n-aria-label="search.filter"
+                        data-i18n-placeholder="search.filter"
                         placeholder="Search bank, type or details…"
                     />
                 </div>
-                <select id="loan-type">
-                    <option value="">All types</option>
+                <select id="loan-type" data-i18n-aria-label="loan.type">
+                    <option value="" data-i18n="search.allTypes">All types</option>
                 </select>
-                <select id="loan-currency">
-                    <option value="">All currencies</option>
+                <select id="loan-currency" data-i18n-aria-label="common.currency">
+                    <option value="" data-i18n="search.allCurrencies">All currencies</option>
                 </select>
-                <select id="loan-sort">
-                    <option value="rate-asc">Interest: Low → High</option>
-                    <option value="cost-asc">Total cost: Low → High</option>
-                    <option value="amount-desc">Max amount: High → Low</option>
-                    <option value="term-desc">Term: Long → Short</option>
+                <select id="loan-sort" data-i18n-aria-label="search.sort">
+                    <option value="rate-asc" data-i18n="search.sortRate">Interest: Low → High</option>
+                    <option value="cost-asc" data-i18n="search.sortCost">Total cost: Low → High</option>
+                    <option value="amount-desc" data-i18n="search.sortAmount">Max amount: High → Low</option>
+                    <option value="term-desc" data-i18n="search.sortTerm">Term: Long → Short</option>
                 </select>
             </div>
         </div>
@@ -54,7 +56,7 @@
         </div>
 
         <div class="container load-more-wrap">
-            <button id="load-more" class="btn-primary" hidden>Show more</button>
+            <button id="load-more" class="btn-primary" hidden data-i18n="search.more">Show more</button>
         </div>
 
         <!-- Footer injected as a component -->
@@ -63,7 +65,7 @@
         <!-- POPUPS -->
         <!-- Here should be written the structure for each popup needed then in js use them as components -->
 
-        <script src="assets/components.js"></script>
+        <script src="assets/components.js" type="module"></script>
         <script src="js/search/index.js" type="module"></script>
     </body>
 </html>

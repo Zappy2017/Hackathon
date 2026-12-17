@@ -75,6 +75,7 @@
 
 /* Card */
 .bank-card {
+    container-type: inline-size;
     display: flex;
     flex-direction: column;
     gap: 1.1rem;
@@ -155,7 +156,6 @@
 
 .bank-card__actions {
     display: flex;
-    flex-wrap: wrap;
     gap: 0.5rem;
     margin-top: auto;
 }
@@ -164,6 +164,8 @@
 .bank-link {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
+    white-space: nowrap;
     gap: 0.45rem;
     padding: 0.55rem 0.85rem;
     border-radius: var(--border-radius);
@@ -205,6 +207,7 @@ a.bank-link--loan:hover {
 }
 
 .bank-card__site {
+    flex: none;
     margin-left: auto;
     display: grid;
     place-items: center;
@@ -214,6 +217,47 @@ a.bank-link--loan:hover {
     border: 1px solid var(--border-color);
     color: var(--text-secondary);
     text-decoration: none;
+}
+
+/* Fit the longer rate labels to the card, including in multi-column grids. */
+@container (width < 28rem) {
+    .bank-link:is(:lang(mk), :lang(sq)) {
+        flex-grow: 1;
+        gap: 0.25rem;
+        padding-inline: 0.25rem;
+        font-size: clamp(0.75rem, 3.4cqi, 0.88rem);
+    }
+}
+
+@container (width < 22rem) {
+    .bank-card__actions {
+        gap: 0.25rem;
+    }
+
+    .bank-link {
+        flex-grow: 1;
+        padding-inline: 0.25rem;
+        font-size: 0.8125rem;
+    }
+
+    .bank-link:is(:lang(mk), :lang(sq)) i {
+        display: none;
+    }
+}
+
+@container (width < 19rem) {
+    .bank-card__actions {
+        margin-inline: -0.75rem;
+    }
+
+    .bank-link:is(:lang(mk), :lang(sq)) {
+        padding-inline: 0;
+        letter-spacing: -0.03em;
+    }
+
+    .bank-card__site {
+        width: 2rem;
+    }
 }
 
 .bank-card__site:hover {

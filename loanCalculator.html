@@ -3,7 +3,7 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Калкулатор за кредит</title>
+        <title data-i18n="calculators.loan">Калкулатор за кредит | Sporedi+</title>
         <!-- Font Icons -->
         <link
             rel="stylesheet"
@@ -21,20 +21,17 @@
 
             <main id="loan-calculator">
                 <header class="loan-heading">
-                    <p class="loan-eyebrow">КАЛКУЛАТОР ЗА КРЕДИТ</p>
-                    <h1>Планирајте ја вашата месечна рата</h1>
-                    <p class="loan-intro">
-                        Внесете ги основните услови и добијте брза проценка на ратата,
-                        каматата и вкупниот износ за отплата.
-                    </p>
+                    <p class="loan-eyebrow" data-i18n="calculator.label">КАЛКУЛАТОР ЗА КРЕДИТ</p>
+                    <h1 data-i18n="calculator.title">Планирајте ја вашата месечна рата</h1>
+                    <p class="loan-intro" data-i18n="calculator.intro">Внесете ги основните услови и добијте брза проценка на ратата, каматата и вкупниот износ за отплата.</p>
                 </header>
 
                 <div class="loan-grid">
                     <form class="loan-form" id="loan-form" novalidate>
                         <div class="loan-field">
                             <div class="loan-label-row">
-                                <label for="loan-amount">Износ на кредитот</label>
-                                <span class="loan-hint">денари</span>
+                                <label for="loan-amount" data-i18n="loan.amount">Износ на кредит</label>
+                                <span class="loan-hint" data-i18n="calculator.denars">денари</span>
                             </div>
                             <div class="loan-input-wrap">
                                 <input
@@ -50,7 +47,7 @@
                                     aria-describedby="loan-amount-range"
                                     required
                                 />
-                                <span class="loan-unit" aria-hidden="true">ден.</span>
+                                <span class="loan-unit" aria-hidden="true" data-i18n="common.mkd">ден.</span>
                             </div>
                             <input
                                 class="loan-range"
@@ -60,17 +57,19 @@
                                 max="10000000"
                                 step="10000"
                                 value="1000000"
+                                data-i18n-aria-label="calculator.amountRange"
                                 aria-label="Износ на кредитот во денари"
                             />
                             <div class="loan-range-ends" aria-hidden="true">
-                                <span>10.000 ден.</span><span>10.000.000 ден.</span>
+                                <span id="loan-min-amount">10.000 ден.</span>
+                                <span id="loan-max-amount">10.000.000 ден.</span>
                             </div>
                         </div>
 
                         <div class="loan-field">
                             <div class="loan-label-row">
-                                <label for="loan-years">Период на отплата</label>
-                                <span class="loan-hint">1–30 години</span>
+                                <label for="loan-years" data-i18n="calculator.term">Период на отплата</label>
+                                <span class="loan-hint" data-i18n="calculator.yearsHint">1–30 години</span>
                             </div>
                             <div class="loan-input-wrap">
                                 <input
@@ -86,7 +85,7 @@
                                     aria-describedby="loan-years-range"
                                     required
                                 />
-                                <span class="loan-unit" aria-hidden="true">год.</span>
+                                <span class="loan-unit" aria-hidden="true" data-i18n="calculator.yearsUnit">год.</span>
                             </div>
                             <input
                                 class="loan-range"
@@ -96,16 +95,17 @@
                                 max="30"
                                 step="1"
                                 value="10"
+                                data-i18n-aria-label="calculator.termRange"
                                 aria-label="Период на отплата во години"
                             />
                             <div class="loan-range-ends" aria-hidden="true">
-                                <span>1 година</span><span>30 години</span>
+                                <span data-i18n="calculator.minYears">1 година</span><span data-i18n="calculator.maxYears">30 години</span>
                             </div>
                         </div>
 
                         <div class="loan-field">
                             <div class="loan-label-row">
-                                <label for="loan-offer">Понуда од банка</label>
+                                <label for="loan-offer" data-i18n="calculator.offer">Понуда од банка</label>
                                 <span class="loan-hint" id="loan-offer-count"></span>
                             </div>
                             <select
@@ -116,23 +116,19 @@
                                 disabled
                                 required
                             >
-                                <option value="">Се вчитуваат понуди...</option>
+                                <option value="" data-i18n="calculator.loading">Се вчитуваат понуди…</option>
                             </select>
                             <p class="loan-offer-details" id="loan-offer-details"></p>
                             <p class="loan-api-status" id="loan-api-status" role="status" aria-live="polite">
                                 Се вчитуваат понуди од банките...
                             </p>
-                            <button class="loan-retry" id="loan-api-retry" type="button" hidden>
-                                Обиди се повторно
-                            </button>
+                            <button class="loan-retry" id="loan-api-retry" type="button" hidden data-i18n="common.retry">Обиди се повторно</button>
                         </div>
 
                         <div class="loan-costs">
                             <div class="loan-field">
                                 <div class="loan-label-row">
-                                    <label class="loan-label" for="loan-upfront-fee">
-                                        Еднократен надомест
-                                    </label>
+                                    <label class="loan-label" for="loan-upfront-fee" data-i18n="calculator.upfrontFee">Еднократен надомест</label>
                                 </div>
                                 <div class="loan-input-wrap">
                                     <input
@@ -147,14 +143,12 @@
                                         inputmode="decimal"
                                         required
                                     />
-                                    <span class="loan-unit" aria-hidden="true">ден.</span>
+                                    <span class="loan-unit" aria-hidden="true" data-i18n="common.mkd">ден.</span>
                                 </div>
                             </div>
                             <div class="loan-field">
                                 <div class="loan-label-row">
-                                    <label class="loan-label" for="loan-monthly-fee">
-                                        Месечен надомест
-                                    </label>
+                                    <label class="loan-label" for="loan-monthly-fee" data-i18n="calculator.monthlyFee">Месечен надомест</label>
                                 </div>
                                 <div class="loan-input-wrap">
                                     <input
@@ -169,7 +163,7 @@
                                         inputmode="decimal"
                                         required
                                     />
-                                    <span class="loan-unit" aria-hidden="true">ден.</span>
+                                    <span class="loan-unit" aria-hidden="true" data-i18n="common.mkd">ден.</span>
                                 </div>
                             </div>
                         </div>
@@ -178,37 +172,33 @@
                     </form>
 
                     <section class="loan-results" aria-labelledby="loan-results-title">
-                        <h2 id="loan-results-title">Вашата проценка</h2>
+                        <h2 id="loan-results-title" data-i18n="calculator.estimate">Вашата проценка</h2>
                         <div class="loan-monthly" aria-live="polite">
-                            <span class="loan-result-label">Месечна рата (главнина + камата)</span>
+                            <span class="loan-result-label" data-i18n="calculator.monthlyPayment">Месечна рата (главнина + камата)</span>
                             <output class="loan-monthly-value" id="loan-monthly-payment">—</output>
                             <span class="loan-with-fees">
-                                Со месечен надомест: <strong id="loan-monthly-total">—</strong>
+                                <span data-i18n="calculator.withFees">Со месечен надомест</span> <strong id="loan-monthly-total">—</strong>
                             </span>
                         </div>
                         <div class="loan-breakdown">
                             <div class="loan-breakdown-row">
-                                <span>Номинална годишна каматна стапка</span>
+                                <span data-i18n="calculator.annualRate">Номинална годишна каматна стапка</span>
                                 <strong id="loan-selected-rate">—</strong>
                             </div>
                             <div class="loan-breakdown-row">
-                                <span>Вкупна камата</span>
+                                <span data-i18n="calculator.interest">Вкупна камата</span>
                                 <strong id="loan-total-interest">—</strong>
                             </div>
                             <div class="loan-breakdown-row">
-                                <span>Вкупни надоместоци</span>
+                                <span data-i18n="calculator.fees">Вкупни надоместоци</span>
                                 <strong id="loan-total-fees">—</strong>
                             </div>
                         </div>
                         <div class="loan-total">
-                            <span>Вкупно за отплата</span>
+                            <span data-i18n="calculator.repayment">Вкупно за отплата</span>
                             <strong id="loan-total-repayment">—</strong>
                         </div>
-                        <p class="loan-disclaimer">
-                            Ова е информативна проценка со фиксна каматна стапка и еднакви
-                            месечни рати. Не вклучува осигурување и други ненаведени трошоци.
-                            Проверете ја ЕКС и целосните услови во понудата од банката.
-                        </p>
+                        <p class="loan-disclaimer" data-i18n="calculator.disclaimer">Ова е информативна проценка со фиксна каматна стапка и еднакви месечни рати. Не вклучува осигурување и други ненаведени трошоци. Проверете ја ЕКС и целосните услови во понудата од банката.</p>
                     </section>
                 </div>
             </main>
@@ -227,7 +217,7 @@
         <!-- POPUPS -->
         <!-- Here should be written the structure for each popup needed then in js use them as components -->
 
-        <script src="assets/components.js"></script>
+        <script src="assets/components.js" type="module"></script>
         <script type="module" src="js/loanCalculator/loanCalculator.js"></script>
     </body>
 </html>

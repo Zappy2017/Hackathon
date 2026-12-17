@@ -1,6 +1,7 @@
 "use strict";
 
 import { getBanks, getBankById, getLoans } from "../api.js";
+import { t } from "./i18n.js";
 
 let loansRequest;
 let banksRequest;
@@ -43,9 +44,8 @@ async function getLoanData(loanId) {
 
 window.getLoanData = getLoanData;
 
-/* compare-pill.js: load after `components`, toast.js and getLoanData */
-components.comparePill = `
-    <aside class="compare-pill" aria-label="Loans to compare" hidden>
+const comparePill = `
+    <aside class="compare-pill" data-i18n-aria-label="compare.pill" aria-label="${t("compare.pill")}" hidden>
         ${[0, 1]
             .map(
                 () => `
@@ -59,8 +59,8 @@ components.comparePill = `
         `
             )
             .join("")}
-        <button type="button" class="compare-pill-go">Compare &rarr;</button>
-        <button type="button" class="compare-pill-close" aria-label="Clear selection">&times;</button>
+        <button type="button" class="compare-pill-go"><span data-i18n="nav.compare">${t("nav.compare")}</span> &rarr;</button>
+        <button type="button" class="compare-pill-close" data-i18n-aria-label="compare.clear" aria-label="${t("compare.clear")}">&times;</button>
     </aside>
 `;
 
@@ -77,12 +77,18 @@ components.comparePill = `
         }
     }
 
+    function showMessage(key, type) {
+        const toast = window.showToast(t(key), type);
+        toast.dataset.i18n = key;
+    }
+
     function writeIds(ids) {
         try {
             localStorage.setItem(KEY, JSON.stringify(ids));
         } catch {
-            window.showToast("Couldn't save your selection.");
+            showMessage("compare.storageError");
         }
+        window.dispatchEvent(new Event("compare:change"));
         renderComparePill();
     }
 
@@ -120,9 +126,14 @@ components.comparePill = `
             if (loan?.logo) logo.src = loan.logo;
             else logo.removeAttribute("src");
 
-            item.querySelector(".compare-pill-bank").textContent = id
-                ? loan?.bankName || "Unknown bank"
-                : "Pick another loan";
+            const bank = item.querySelector(".compare-pill-bank");
+            if (loan?.bankName) {
+                delete bank.dataset.i18n;
+                bank.textContent = loan.bankName;
+            } else {
+                bank.dataset.i18n = id ? "compare.unknown" : "compare.pickAnother";
+                bank.textContent = t(bank.dataset.i18n);
+            }
             item.querySelector(".compare-pill-id").textContent = id || "";
         });
 
@@ -134,8 +145,8 @@ components.comparePill = `
     function addToCompare(loanId) {
         const id = String(loanId);
         const ids = readIds();
-        if (ids.includes(id)) return window.showToast("That loan is already selected.", "info");
-        if (ids.length >= 2) return window.showToast("You can compare two loans at a time.");
+        if (ids.includes(id)) return showMessage("compare.duplicate", "info");
+        if (ids.length >= 2) return showMessage("compare.limit");
         writeIds([...ids, id]);
     }
 
@@ -143,7 +154,7 @@ components.comparePill = `
         writeIds(readIds().filter((id) => id !== String(loanId)));
     }
 
-    document.body.insertAdjacentHTML("beforeend", components.comparePill);
+    document.body.insertAdjacentHTML("beforeend", comparePill);
     const pill = document.querySelector(".compare-pill");
 
     pill.querySelector(".compare-pill-close").addEventListener("click", () => writeIds([]));
@@ -153,7 +164,9 @@ components.comparePill = `
 
         location.href = "comparison.html?" + new URLSearchParams({ loan1, loan2 });
     });
-    window.addEventListener("storage", renderComparePill); // other tabs
+    window.addEventListener("storage", (event) => {
+        if (event.key === KEY || event.key === null) renderComparePill();
+    });
 
     Object.assign(window, { renderComparePill, addToCompare, removeFromCompare });
     renderComparePill();

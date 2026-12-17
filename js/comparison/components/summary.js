@@ -1,4 +1,4 @@
-"use strict";
+import { t } from "../../core/i18n.js";
 
 import { formatPercentage } from "../../core/formatting.js";
 import { getNumericValue, escapeHTML } from "../../core/helpers.js";
@@ -6,13 +6,13 @@ import { getNumericValue, escapeHTML } from "../../core/helpers.js";
 export function renderSummary(container, loan1, loan2) {
     const comparisons = [
         {
-            title: "Номинална каматна стапка",
+            title: t("loan.nominalRate"),
             value1: loan1.nominalInterestRate,
             value2: loan2.nominalInterestRate,
             formatter: formatPercentage,
         },
         {
-            title: "Стапка на вкупни трошоци (СВТ)",
+            title: t("loan.totalCost"),
             value1: loan1.totalCostRate,
             value2: loan2.totalCostRate,
             formatter: formatPercentage,
@@ -37,7 +37,7 @@ export function renderSummary(container, loan1, loan2) {
                             ${item.formatter(item.value1)}
                         </span>
 
-                        <span class="summary-vs">VS</span>
+                        <span class="summary-vs">${t("compare.vs")}</span>
 
                         <span class="${secondIsBetter ? "better-value" : ""}">
                             ${item.formatter(item.value2)}
@@ -47,12 +47,12 @@ export function renderSummary(container, loan1, loan2) {
                     <p class="summary-note">
                         ${
                             firstIsBetter
-                                ? `Пониска стапка кај ${escapeHTML(loan1.bankDescription)}`
+                                ? escapeHTML(t("compare.lower", { bank: loan1.bankDescription }))
                                 : secondIsBetter
-                                  ? `Пониска стапка кај ${escapeHTML(loan2.bankDescription)}`
+                                  ? escapeHTML(t("compare.lower", { bank: loan2.bankDescription }))
                                   : value1 !== null && value2 !== null
-                                    ? "Двете банки имаат иста стапка."
-                                    : "Нема доволно податоци за споредба."
+                                    ? t("compare.equal")
+                                    : t("compare.insufficient")
                         }
                     </p>
                 </div>

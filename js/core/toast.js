@@ -32,6 +32,7 @@
                 toast.remove();
             }, 220);
         }, duration);
+        return toast;
     }
 
     window.showToast = showToast;

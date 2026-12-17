@@ -3,7 +3,7 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-        <title>Hackathon Template</title>
+        <title data-i18n="calculators.title">Financial calculators | Sporedi+</title>
 
         <link
             rel="stylesheet"
@@ -20,15 +20,12 @@
             <section class="calculators-header">
                 <span class="section-label">
                     <i class="fa-solid fa-calculator"></i>
-                    FINANCIAL TOOLS
+                    <span data-i18n="calculators.label">FINANCIAL TOOLS</span>
                 </span>
 
-                <h1>Financial Calculators</h1>
+                <h1 data-i18n="calculators.title">Financial calculators</h1>
 
-                <p>
-                    Plan ahead and explore your financial possibilities with our easy-to-use
-                    calculators.
-                </p>
+                <p data-i18n="calculators.intro">Plan ahead and explore your financial options with our calculators.</p>
             </section>
 
             <section class="calculator-grid">
@@ -39,18 +36,15 @@
                     </div>
 
                     <div class="calculator-content">
-                        <span class="calculator-category">SAVINGS</span>
+                        <span class="calculator-category" data-i18n="calculators.savings">SAVINGS</span>
 
-                        <h2>Deposit Calculator</h2>
+                        <h2 data-i18n="calculators.deposit">Deposit calculator</h2>
 
-                        <p>
-                            Discover how your savings can grow over time. Calculate potential
-                            interest earnings and estimate your final deposit amount.
-                        </p>
+                        <p data-i18n="calculators.depositIntro">See how your savings could grow. Estimate the interest you could earn and your final deposit balance.</p>
                     </div>
 
                     <div class="calculator-action">
-                        <span>Calculate deposits</span>
+                        <span data-i18n="calculators.depositAction">Calculate deposits</span>
                         <i class="fa-solid fa-arrow-right"></i>
                     </div>
                 </a>
@@ -62,18 +56,15 @@
                     </div>
 
                     <div class="calculator-content">
-                        <span class="calculator-category">BORROWING</span>
+                        <span class="calculator-category" data-i18n="calculators.borrowing">BORROWING</span>
 
-                        <h2>Loan Calculator</h2>
+                        <h2 data-i18n="calculators.loan">Loan calculator</h2>
 
-                        <p>
-                            Estimate your monthly loan installments, explore interest rates and
-                            understand the total cost of borrowing.
-                        </p>
+                        <p data-i18n="calculators.loanIntro">Estimate your monthly payments, explore interest rates and see the total cost of borrowing.</p>
                     </div>
 
                     <div class="calculator-action">
-                        <span>Calculate loans</span>
+                        <span data-i18n="calculators.loanAction">Calculate loans</span>
                         <i class="fa-solid fa-arrow-right"></i>
                     </div>
                 </a>
@@ -85,17 +76,14 @@
                 </div>
 
                 <div>
-                    <h3>Make informed financial decisions</h3>
-                    <p>
-                        Our calculators provide estimates to help you understand different financial
-                        options. Actual bank terms and offers may vary.
-                    </p>
+                    <h3 data-i18n="calculators.info">Make informed financial decisions</h3>
+                    <p data-i18n="calculators.disclaimer">These estimates help you compare financial options. Actual bank terms and offers may vary.</p>
                 </div>
             </section>
         </main>
 
         <div data-component="footer"></div>
 
-        <script src="assets/components.js"></script>
+        <script src="assets/components.js" type="module"></script>
     </body>
 </html>
