@@ -43,9 +43,16 @@
 
             <section class="section">
                 <div class="section-head">
-                    <h2 class="section-title" id="table-title"><span data-i18n="common.loans">Loans</span></h2>
+                    <h2 class="section-title" id="table-title">
+                        <span data-i18n="common.loans">Loans</span>
+                    </h2>
 
-                    <div class="toggle" role="tablist" data-i18n-aria-label="bank.productType" aria-label="Product type">
+                    <div
+                        class="toggle"
+                        role="tablist"
+                        data-i18n-aria-label="bank.productType"
+                        aria-label="Product type"
+                    >
                         <button
                             role="tab"
                             id="tab-loans"
@@ -53,7 +60,8 @@
                             aria-selected="true"
                             data-view="loans"
                         >
-                            <span data-i18n="common.loans">Loans</span><span class="count" id="count-loans"></span>
+                            <span data-i18n="common.loans">Loans</span
+                            ><span class="count" id="count-loans"></span>
                         </button>
                         <button
                             role="tab"
@@ -61,7 +69,8 @@
                             aria-selected="false"
                             data-view="deposits"
                         >
-                            <span data-i18n="common.deposits">Deposits</span><span class="count" id="count-deposits"></span>
+                            <span data-i18n="common.deposits">Deposits</span
+                            ><span class="count" id="count-deposits"></span>
                         </button>
                     </div>
                 </div>
@@ -74,6 +83,8 @@
                 </div>
             </section>
         </main>
+
+        <div data-component="footer"></div>
 
         <script src="assets/components.js" type="module"></script>
         <script src="js/core/toast.js"></script>
