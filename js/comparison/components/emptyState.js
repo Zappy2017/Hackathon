@@ -60,10 +60,12 @@ export function renderEmptyState(containers, title, message, icon) {
     renderLoanTable(containers.products.querySelector(".loan-picker"));
 }
 
-// Same key as compare.js
-function readSelectedIds() {
+// Same keys as compare.js
+const STORAGE_KEYS = { loan: "compareLoanIds", deposit: "compareDepositIds" };
+
+function readSelectedIds(type = "loan") {
     try {
-        const ids = JSON.parse(localStorage.getItem("compareLoanIds"));
+        const ids = JSON.parse(localStorage.getItem(STORAGE_KEYS[type]));
         return Array.isArray(ids) ? ids.slice(0, 2).map(String) : [];
     } catch {
         return [];
@@ -193,6 +195,9 @@ function renderFilters(form, key) {
 
 const TABLES = {
     loans: {
+        type: "loan",
+        idField: "loanId",
+        selectable: true,
         loadingKey: "loan.loading",
         label: "compare.loans",
         emptyKey: "compare.noLoans",
@@ -208,12 +213,13 @@ const TABLES = {
         ],
     },
     deposits: {
+        type: "deposit",
+        idField: "depozitId",
+        selectable: true,
         loadingKey: "loan.loading",
         label: "compare.deposits",
         emptyKey: "compare.noDeposits",
         fetch: (params) => getDeposits(params),
-        selectable: false, // the compare storage only handles loan IDs
-        // TODO: match these field names to what getDeposits() returns
         columns: [
             ["common.bank", (d) => d.bankDescription],
             // "intereset" is spelled this way in the API response
@@ -331,7 +337,7 @@ function addLogo(cell, item, logos) {
 }
 
 async function renderTableView(target, config, params) {
-    const { columns, selectable, emptyKey } = config;
+    const { columns, selectable, emptyKey, type, idField, idFields = [idField] } = config;
 
     target.innerHTML = `
         <div class="table-loading" role="status">
@@ -353,6 +359,12 @@ async function renderTableView(target, config, params) {
             return;
         }
 
+        const itemIds = items.map((item) => {
+            const id = idFields.map((field) => item[field]).find((value) => value != null);
+            if (id == null) throw new Error(`Missing ${idFields.join(" or ")} for ${type}`);
+            return String(id);
+        });
+
         target.innerHTML = `
             <table class="loan-table">
                 <thead><tr>${columns.map(() => '<th scope="col"></th>').join("")}</tr></thead>
@@ -372,14 +384,18 @@ async function renderTableView(target, config, params) {
                 return;
             }
 
-            const selected = readSelectedIds();
+            const selected = readSelectedIds(type);
+            const otherSelected = readSelectedIds(type === "loan" ? "deposit" : "loan").length > 0;
 
             rows.forEach((row, index) => {
-                const isSelected = selected.includes(String(items[index].loanId));
+                const isSelected = selected.includes(itemIds[index]);
 
                 row.classList.toggle("is-selected", isSelected);
                 row.setAttribute("aria-selected", isSelected);
-                row.setAttribute("aria-disabled", !isSelected && selected.length >= 2);
+                row.setAttribute(
+                    "aria-disabled",
+                    !isSelected && (otherSelected || selected.length >= 2)
+                );
             });
         };
 
@@ -412,23 +428,19 @@ async function renderTableView(target, config, params) {
             fill();
         });
 
-        if (!selectable) {
-            return;
-        }
+        if (!selectable) return;
 
         rows.forEach((row, index) => {
             const select = () => {
-                const id = String(items[index].loanId);
+                const id = itemIds[index];
 
-                // Clicking a picked loan again removes it
-                if (readSelectedIds().includes(id)) {
-                    window.removeFromCompare(id);
-                    update();
+                // Clicking a picked row again removes it
+                if (readSelectedIds(type).includes(id)) {
+                    window.removeFromCompare(id, type);
                 } else {
-                    window.addToCompare(id);
-                    update();
-                    // redirectIfComplete();
+                    window.addToCompare(id, type);
                 }
+                update();
             };
 
             row.addEventListener("click", select);
@@ -440,18 +452,17 @@ async function renderTableView(target, config, params) {
             });
         });
 
-        // Drop saved loans that no longer exist. Only safe on the unfiltered list
+        // Drop saved items that no longer exist. Only safe on the unfiltered list
         if (!Object.keys(params).length) {
-            const available = new Set(items.map((loan) => String(loan.loanId)));
-            readSelectedIds()
+            const available = new Set(itemIds);
+            readSelectedIds(type)
                 .filter((id) => !available.has(id))
-                .forEach((id) => window.removeFromCompare(id));
+                .forEach((id) => window.removeFromCompare(id, type));
         }
 
         window.addEventListener("compare:change", update);
         window.addEventListener("storage", update);
         update();
-        // redirectIfComplete();
     } catch (error) {
         console.error("Failed to load table:", error);
 
