@@ -464,8 +464,11 @@
 /* ============================== */
 
 .comparison-empty:has(.loan-picker) {
+    box-sizing: border-box;
+    width: 100%; /* don't size to the content */
+    min-width: 0; /* let a wide table scroll inside .loan-picker */
     max-width: 72rem;
-    margin-inline: auto;
+    margin-inline: auto; /* still centered */
 }
 
 .loan-picker {
@@ -556,6 +559,53 @@
 .loan-table tbody tr.is-selected td:first-child::after {
     content: " ✓";
     color: var(--accent-color);
+}
+
+/* TOGGLE */
+
+.table-toggle {
+    display: flex;
+    width: fit-content;
+    margin: 0 0 20px auto; /* pushes it to the top right */
+    padding: 4px;
+    border-radius: 50px;
+    background: var(--surface-elevated);
+    border: 1px solid var(--border-color);
+}
+
+.table-toggle button {
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 10px 22px;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.table-toggle button[aria-pressed="true"] {
+    background: var(--primary-color);
+    color: white;
+}
+
+[data-theme="dark"] .table-toggle button[aria-pressed="true"] {
+    color: #073b4c;
+}
+
+.table-toggle button:focus-visible {
+    outline: 2px solid var(--secondary-color);
+    outline-offset: 2px;
+}
+
+.bank-logo {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+    vertical-align: middle;
+    margin-right: 8px;
 }
 
 /* ============================== */
