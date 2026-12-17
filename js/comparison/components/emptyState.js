@@ -38,10 +38,6 @@ async function getBanksFull() {
 export function renderEmptyState(containers, reason, isDeposit) {
     containers.products.innerHTML = `
         <div class="comparison-empty">
-            <i aria-hidden="true"></i>
-            <h2></h2>
-            <p></p>
-
             <div class="loan-picker" aria-live="polite"></div>
 
             <a href="index.html" class="back-link">
@@ -63,16 +59,9 @@ export function renderEmptyState(containers, reason, isDeposit) {
         const deposits = active === "deposits";
         const state = active === initial ? reason : "select";
         const error = state === "missing" || state === "loadError";
-        const label = (key) => deposits ? depositLabels()[key] : t(`compare.${key}`);
+        const label = (key) => (deposits ? depositLabels()[key] : t(`compare.${key}`));
 
         renderHeading(deposits);
-        empty.querySelector("i").className = error
-            ? "fa-solid fa-triangle-exclamation"
-            : "fa-solid fa-scale-balanced";
-        empty.querySelector("h2").textContent = error ? t("compare.error") : label(state);
-        empty.querySelector("p").textContent = state === "loadError"
-            ? t(deposits ? "bank.depositError" : "loan.loadError")
-            : label(state === "missing" ? "missing" : "instructions");
     });
 }
 
@@ -239,7 +228,11 @@ const TABLES = {
         columns: [
             ["common.bank", (d) => d.bankDescription],
             // "intereset" is spelled this way in the API response
-            ["loan.rateType", (d) => categoryLabel(d.interesetRateTypeDescription ?? d.interestRateTypeDescription)],
+            [
+                "loan.rateType",
+                (d) =>
+                    categoryLabel(d.interesetRateTypeDescription ?? d.interestRateTypeDescription),
+            ],
             ["deposit.minimum", depositMinimum],
             ["common.term", depositTerm],
             ["loan.nominalRate", (d) => percent(d.nominalInterestRate)],
@@ -370,7 +363,9 @@ async function renderTableView(target, config, params) {
 
         if (!items.length) {
             const message = document.createElement("p");
-            const updateMessage = () => { message.textContent = config.emptyMessage(); };
+            const updateMessage = () => {
+                message.textContent = config.emptyMessage();
+            };
             target.replaceChildren(message);
             updateMessage();
             onLanguageChange(updateMessage);
