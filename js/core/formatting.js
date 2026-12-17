@@ -5,13 +5,14 @@ import { getNumericValue } from "./helpers.js";
 const numberFormats = new Map();
 const pluralRules = new Map();
 
-export function formatNumber(value, minDigits = 0, maxDigits = 2) {
+function formatDecimal(value, minDigits, maxDigits, locale) {
     const number = getNumericValue(value);
     if (number === null) return t("common.noData");
 
-    const key = `${language}:${minDigits}:${maxDigits}`;
+    const key = `${locale}:${minDigits}:${maxDigits}`;
     if (!numberFormats.has(key)) {
-        numberFormats.set(key, new Intl.NumberFormat([getLocale(), "de-DE"], {
+        numberFormats.set(key, new Intl.NumberFormat([locale, "de-DE"], {
+            useGrouping: "always",
             minimumFractionDigits: minDigits,
             maximumFractionDigits: maxDigits,
         }));
@@ -19,12 +20,21 @@ export function formatNumber(value, minDigits = 0, maxDigits = 2) {
     return numberFormats.get(key).format(number);
 }
 
-export function formatCount(key, count) {
+export function formatNumber(value, minDigits = 0, maxDigits = 2) {
+    return formatDecimal(value, minDigits, maxDigits, getLocale());
+}
+
+// Match the calculator inputs for every currency, including after a language change.
+export function formatMoneyNumber(value, minDigits = 0, maxDigits = 2) {
+    return formatDecimal(value, minDigits, maxDigits, "mk-MK");
+}
+
+export function formatCount(key, count, format = formatNumber) {
     if (!pluralRules.has(language)) {
         pluralRules.set(language, new Intl.PluralRules(getLocale()));
     }
     const form = pluralRules.get(language).select(count);
-    return t(`${key}.${form}`, { count: formatNumber(count) });
+    return t(`${key}.${form}`, { count: format(count) });
 }
 
 export function formatMonths(value) {
@@ -40,7 +50,7 @@ export function formatCurrency(value) {
 
 export function formatAmount(value, currency = "", minDigits = 0) {
     if (getNumericValue(value) === null) return t("common.noData");
-    return `${formatNumber(value, minDigits)} ${formatCurrency(currency) ?? ""}`.trim();
+    return `${formatMoneyNumber(value, minDigits)} ${formatCurrency(currency) ?? ""}`.trim();
 }
 
 // The API uses percentage points (e.g. 3.5 already means 3.5%).
