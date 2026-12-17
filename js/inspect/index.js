@@ -11,11 +11,10 @@ const params = new URLSearchParams(location.search);
 const bankId = Number(params.get("id") ?? params.get("bankId"));
 const tabs = [...document.querySelectorAll(".product-tabs button")];
 const list = $("product-list");
-const syncCompareButtons = bindCompareButtons(list, "loan");
 const dialog = $("product-details");
 const products = {
-    loans: { load: getLoans, filters: {}, rows: null },
-    deposits: { load: getDeposits, filters: {}, rows: null },
+    loans: { load: getLoans, filters: {}, rows: null, syncCompare: bindCompareButtons(list, "loan") },
+    deposits: { load: getDeposits, filters: {}, rows: null, syncCompare: bindCompareButtons(list, "deposit") },
 };
 let bank;
 let view = "loans";
@@ -179,7 +178,7 @@ function renderOffers() {
     $("match-count").textContent = formatCount("finder.count", visible.length);
     message(status, visible.length ? null : "bank.noOffers");
     list.innerHTML = visible.map((row, index) => productCard(row, loans, index)).join("");
-    if (loans) syncCompareButtons();
+    products[view].syncCompare();
 }
 
 function setView(next) {

@@ -57,16 +57,16 @@ function fetchOnce(name) {
     return requests[name];
 }
 
-async function getItemData(listName, idField, itemId) {
+async function getItemData(listName, getId, itemId) {
     const items = await fetchOnce(listName);
 
     // stored IDs are strings, API IDs are numbers
-    const item = items.find((i) => String(i[idField]) === String(itemId));
+    const item = items.find((i) => String(getId(i)) === String(itemId));
     return getBankBranding(item?.bankDescription);
 }
 
-window.getLoanData = (id) => getItemData("getLoans", "loanId", id);
-window.getDepositData = (id) => getItemData("getDeposits", "depozitId", id);
+window.getLoanData = (id) => getItemData("getLoans", (loan) => loan.loanId, id);
+window.getDepositData = (id) => getItemData("getDeposits", (deposit) => deposit.depozitId ?? deposit.depositId, id);
 
 const comparePill = `
     <aside class="compare-pill" data-i18n-aria-label="compare.pill" aria-label="${t("compare.pill")}" hidden>
