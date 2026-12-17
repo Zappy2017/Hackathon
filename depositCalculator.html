@@ -70,14 +70,22 @@
                     <p id="error" role="alert"></p>
                 </form>
                 <section class="loan-results" aria-labelledby="deposit-count">
-                    <div class="loan-toolbar">
-                        <h2 id="deposit-count" aria-live="polite"></h2>
-                        <select id="deposit-sort" data-i18n-aria-label="deposit.sort" disabled>
-                            <option value="earnings" data-i18n="deposit.earnings">Нето заработка</option>
-                            <option value="rate" data-i18n="deposit.rate">Годишна камата</option>
-                            <option value="minimum" data-i18n="deposit.minimum">Минимален износ</option>
-                        </select>
-                    </div>
+                    <fieldset id="deposit-sort" class="offer-priorities" disabled>
+                        <legend data-i18n="deposit.question">Што ти е најважно при избор на депозит?</legend>
+                        <label>
+                            <input type="radio" name="priority" value="earnings" checked />
+                            <span data-i18n="deposit.preferEarnings">Сакам да заработам најмногу по одбивањето на данокот</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="priority" value="rate" />
+                            <span data-i18n="deposit.preferRate">Сакам највисока годишна каматна стапка</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="priority" value="minimum" />
+                            <span data-i18n="deposit.preferMinimum">Сакам да почнам со што помал влог</span>
+                        </label>
+                    </fieldset>
+                    <h2 id="deposit-count" aria-live="polite"></h2>
                     <p id="deposit-priority" class="calculator-source" data-i18n="deposit.priority" hidden></p>
                     <div id="status" role="status" data-i18n="calculator.loadingStatus">Се вчитуваат понуди…</div>
                     <button type="button" class="loan-action" id="retry" hidden data-i18n="common.retry">Обиди се повторно</button>
@@ -98,6 +106,8 @@
         </dialog>
         <div data-component="footer"></div>
         <script src="assets/components.js" type="module"></script>
+        <script src="js/core/toast.js"></script>
+        <script src="js/core/compare.js" type="module"></script>
         <script src="js/depositCalculator/depositCalculator.js" type="module"></script>
     </body>
 </html>

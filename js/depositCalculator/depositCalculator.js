@@ -1,8 +1,10 @@
 import { getDeposits } from "../api.js";
-import { createComparePill } from "../core/compare.js";
+import { showOfferLogos } from "../core/bankLogo.js";
+import { bindCompareButtons } from "../core/compare.js";
 import { categoryLabel, onLanguageChange, t } from "../core/i18n.js";
 import { formatAmount, formatCount, formatMonths } from "../core/formatting.js";
-import { depositRows, depositTerms, prepareDeposits, rankDeposits } from "./depositEngine.js";
+import { depositRows, depositTerms, prepareDeposits, rankDeposits, depositScenario } from "./depositEngine.js";
+import { bindSimulator } from "../core/rateSimulator.js";
 import { depositCard, renderDepositDetails } from "./depositResults.js";
 
 const $ = (id) => document.getElementById(id);
@@ -19,7 +21,7 @@ const sort = $("deposit-sort");
 const list = $("ranked-offers");
 const more = $("more-offers");
 const dialog = $("deposit-details");
-const selected = new Set();
+const syncCompareButtons = bindCompareButtons(list, "deposit");
 const amounts = new Map();
 let previousCurrency = "MKD";
 let state = "loading";
@@ -27,16 +29,6 @@ let deposits = [];
 let ranked = [];
 let expanded = false;
 let input;
-let openIds = [];
-
-const renderComparePill = createComparePill({
-    type: "deposit",
-    onCompare: () => openDetails([...selected]),
-    onClear() {
-        selected.clear();
-        syncSelection();
-    },
-});
 
 function options(select, values, label, any = false) {
     const previous = select.value;
@@ -80,27 +72,20 @@ function updateCurrency() {
     updateTerms();
 }
 
-function syncSelection() {
-    list.querySelectorAll("[data-compare-deposit]").forEach((button) => {
-        const active = selected.has(button.dataset.compareDeposit);
-        button.setAttribute("aria-pressed", String(active));
-        button.disabled = !active && selected.size === 2;
-        button.textContent = t(active ? "finder.remove" : "nav.compare");
-    });
-    renderComparePill([...selected].map((id) => deposits.find((d) => d.id === id)));
-}
-
 function renderCards() {
     const visible = expanded ? ranked : ranked.slice(0, 3);
     list.innerHTML = visible.map((offer, i) => depositCard(offer, i + 1)).join("");
+    showOfferLogos(list);
+    list.querySelectorAll(".rate-simulator").forEach((panel, i) => bindSimulator(panel, visible[i], input, depositScenario));
     more.hidden = ranked.length <= 3;
     more.textContent = expanded ? t("finder.less") : t("finder.all", { count: ranked.length });
     more.setAttribute("aria-expanded", String(expanded));
-    syncSelection();
+    syncCompareButtons();
 }
 
 function render() {
     input = {
+        priority: sort.querySelector("input:checked").value,
         currency: currency.value,
         amount: amount.valueAsNumber,
         months: Number(term.value),
@@ -119,10 +104,7 @@ function render() {
     const count = [input.bank, input.rateType, input.tax, input.early, input.topUp].filter(Boolean).length;
     $("filter-count").textContent = count ? `(${count})` : "";
 
-    ranked = ready ? rankDeposits(deposits, input, sort.value) : [];
-    for (const id of selected) {
-        if (!ranked.some((offer) => offer.deposit.id === id)) selected.delete(id);
-    }
+    ranked = ready ? rankDeposits(deposits, input, input.priority) : [];
     $("deposit-count").textContent = ready
         ? `${formatCount("finder.count", ranked.length)} (${input.currency})` : t("finder.results");
     sort.disabled = !ranked.length;
@@ -133,16 +115,18 @@ function render() {
     else if (ready && !ranked.length) status.textContent = t("finder.noMatch");
     $("retry").hidden = state !== "error";
     $("deposit-source").hidden = !ranked.length;
-    $("deposit-priority").hidden = sort.value !== "earnings" ||
+    $("deposit-priority").hidden = input.priority !== "earnings" ||
         !ranked.some((o) => o.conditional) || !ranked.some((o) => !o.conditional);
     renderCards();
 }
 
-function openDetails(ids) {
-    const offers = ids.map((id) => ranked.find((offer) => offer.deposit.id === id));
-    if (!offers.length || offers.some((offer) => !offer)) return;
-    openIds = ids;
-    renderDepositDetails(offers, input, ranked.indexOf(offers[0]) + 1, sort.value);
+function openDetails(id) {
+    const index = ranked.findIndex((offer) => offer.deposit.id === id);
+    if (index === -1) return;
+    renderDepositDetails(ranked[index], input, index + 1, input.priority);
+    bindSimulator(dialog.querySelector(".rate-simulator"), ranked[index], input, depositScenario,
+        list.children[index].querySelector(".rate-simulator"));
+    dialog.dataset.depositId = id;
     if (!dialog.open) dialog.showModal();
     dialog.scrollTop = 0;
 }
@@ -204,14 +188,8 @@ more.addEventListener("click", () => {
     if (!expanded) $("deposit-count").scrollIntoView({ block: "start" });
 });
 list.addEventListener("click", (event) => {
-    const button = event.target.closest("button");
-    if (!button) return;
-    if (button.dataset.openDeposit) openDetails([button.dataset.openDeposit]);
-    const id = button.dataset.compareDeposit;
-    if (!id) return;
-    if (selected.has(id)) selected.delete(id);
-    else if (selected.size < 2) selected.add(id);
-    syncSelection();
+    const button = event.target.closest("[data-open-deposit]");
+    if (button) openDetails(button.dataset.openDeposit);
 });
 $("close-details").addEventListener("click", () => dialog.close());
 dialog.addEventListener("click", (event) => {
@@ -224,7 +202,7 @@ $("retry").addEventListener("click", loadDeposits);
 onLanguageChange(() => {
     updateTerms();
     render();
-    if (dialog.open) openDetails(openIds);
+    if (dialog.open) openDetails(dialog.dataset.depositId);
 });
 
 delete $("status").dataset.i18n;

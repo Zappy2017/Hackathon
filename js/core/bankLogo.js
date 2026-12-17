@@ -1,3 +1,6 @@
+import { getBanks, getBankById } from "../api.js";
+import { escapeHTML } from "./helpers.js";
+
 // bank/{id} returns { isSuccess, data: { logo, logoBase64, ... } } where the
 // logo fields are bare base64 strings (no data: prefix).
 function mimeFromBase64(b64) {
@@ -20,6 +23,70 @@ function pickLogoSrc(detail) {
 
     const b64 = raw.replace(/\s/g, "");
     return `data:${mimeFromBase64(b64)};base64,${b64}`;
+}
+
+// Offers identify banks by name. Share lookups across repeated offers,
+// calculator updates and the comparison bar.
+let directory;
+const logos = new Map();
+const normalize = (name) => String(name ?? "").normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
+
+async function loadDirectory() {
+    const response = await getBanks();
+    const banks = response?.data ?? response;
+    if (!Array.isArray(banks)) throw new Error("Invalid bank directory");
+    const byName = new Map();
+    for (const bank of banks) {
+        byName.set(normalize(bank.description), bank);
+        if (bank.shortName) byName.set(normalize(bank.shortName), bank);
+    }
+    return byName;
+}
+
+export async function getBankBranding(description) {
+    const name = normalize(description);
+    if (!name) return null;
+    directory ??= loadDirectory().catch(() => {
+        directory = null;
+        return new Map();
+    });
+    const bank = (await directory).get(name);
+    if (!bank) return null;
+
+    const id = bank.bankId;
+    let logo = pickLogoSrc(bank);
+    if (!logo && id != null) {
+        if (!logos.has(id)) {
+            logos.set(id, getBankById(id).then(pickLogoSrc).catch(() => {
+                logos.delete(id);
+                return "";
+            }));
+        }
+        logo = await logos.get(id);
+    }
+    return { bankName: bank.shortName || bank.description, logo };
+}
+
+export function offerBank(rank, name) {
+    const initials = String(name).trim().slice(0, 2).toUpperCase();
+    return `
+        <div class="offer-bank">
+            <span class="offer-rank">${rank}</span>
+            <span class="offer-logo" aria-hidden="true" data-bank-logo="${escapeHTML(name)}">${escapeHTML(initials)}</span>
+            <h3>${escapeHTML(name)}</h3>
+        </div>`;
+}
+
+export function showOfferLogos(list) {
+    list.querySelectorAll("[data-bank-logo]").forEach(async (badge) => {
+        const bank = await getBankBranding(badge.dataset.bankLogo);
+        if (!bank?.logo || !badge.isConnected) return;
+        const image = new Image();
+        image.alt = "";
+        // Keep the initials in place until the image loads successfully.
+        image.onload = () => badge.replaceChildren(image);
+        image.src = bank.logo;
+    });
 }
 
 // Use the most vivid color in a small logo sample for decorative lines only.

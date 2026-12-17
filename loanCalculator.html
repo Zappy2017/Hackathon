@@ -88,15 +88,28 @@
                 </form>
 
                 <section class="loan-results" aria-labelledby="loan-offer-count">
-                    <div class="loan-toolbar">
-                        <h2 id="loan-offer-count" aria-live="polite"></h2>
-                        <select id="loan-sort" data-i18n-aria-label="search.sort" disabled>
-                            <option value="total" data-i18n="finder.total">Вкупна отплата</option>
-                            <option value="stable" data-i18n="finder.stable">Најдолга фиксна камата</option>
-                            <option value="initial" data-i18n="finder.initial">Почетна рата</option>
-                            <option value="cost" data-i18n="finder.costRate">СВТ</option>
-                        </select>
-                    </div>
+                    <fieldset id="loan-sort" class="offer-priorities" disabled>
+                        <legend data-i18n="finder.question">Што ти е најважно при избор на кредит?</legend>
+                        <label>
+                            <input type="radio" name="priority" value="total" checked />
+                            <span id="loan-total-label">Сакам да платам најмалку пари вкупно</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="priority" value="initial" />
+                            <span data-i18n="finder.preferInitial">Сакам најниска почетна месечна рата</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="priority" value="stable" />
+                            <span data-i18n="finder.preferStable">Сакам каматата да не ми се менува подолго</span>
+                        </label>
+                        <div id="cost-priority">
+                            <label>
+                                <input type="radio" name="priority" value="cost" />
+                                <span data-i18n="finder.preferCost">Сакам најниска СВТ</span>
+                            </label>
+                        </div>
+                    </fieldset>
+                    <h2 id="loan-offer-count" aria-live="polite"></h2>
                     <div id="loan-api-status" role="status" data-i18n="calculator.loadingStatus">Се вчитуваат понуди…</div>
                     <button id="loan-api-retry" type="button" class="loan-action" data-i18n="common.retry" hidden>Обиди се повторно</button>
                     <ol id="ranked-offers" class="offer-list"></ol>

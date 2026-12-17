@@ -1,6 +1,6 @@
 // From a site page, run await import("./tests/depositCalculator.test.js") in the browser console.
 // Or run node --experimental-default-type=module tests/depositCalculator.test.js
-import { depositRows, depositTerms, prepareDeposits, rankDeposits } from "../js/depositCalculator/depositEngine.js";
+import { depositRows, depositTerms, prepareDeposits, rankDeposits, depositScenario } from "../js/depositCalculator/depositEngine.js";
 
 function check(condition, message) {
     if (!condition) throw new Error(message);
@@ -83,3 +83,30 @@ const flexible = { additionalData: "Можност за предвремено �
 const topUp = { additionalData: "Нема можност за предвремено разорочување, можност за дополнителни уплати" };
 check(calculate([base, flexible, topUp], { early: true }).map((o) => o.deposit.id).join() === "2", "Early withdrawal filter");
 check(calculate([base, flexible, topUp], { topUp: true }).map((o) => o.deposit.id).join() === "3", "Additional payment filter");
+
+const renewal = depositScenario(offer, input);
+check(renewal.renewal, "A fixed deposit only changes on a new placement");
+close(renewal.project(2).value, 4500);
+close(offer.net, 2700);
+const [floating] = calculate([{ interesetRateTypeDescription: "Варијабилна" }]);
+const midterm = depositScenario(floating, input).project(2, 6);
+close(midterm.value, 3600);
+close(midterm.total, 103600);
+check(midterm.remaining === 6, "Deposit rate increase applies only to remaining months");
+const [twoRates] = calculate([{ interesetRateTypeDescription: "Комбинирана",
+    additionalData: "3% фиксна првите 6 месеци, потоа 4% променлива каматна стапка." }]);
+close(twoRates.gross, 3500);
+close(twoRates.net, 3150);
+close(depositScenario(twoRates, input).project(2).value, 4050);
+close(depositScenario(twoRates, input).project(0).value, twoRates.net);
+const [fixedStep] = calculate([{ additionalData: "3% fixed for 6 months, then 5% fixed." }]);
+close(fixedStep.net, 3600);
+close(depositScenario(fixedStep, input).project(2).value, 3600);
+close(depositScenario(calculate([tiered])[0], input).project(2).value, 2430);
+check(depositScenario(stepped, input) === null, "Do not invent monthly rates from a range");
+check(depositScenario(floating, input).project(2, 12) === null, "No changes past maturity");
+const [unknownTime] = calculate([{ interesetRateTypeDescription: "Комбинирана", additionalData: "Потоа променлива 4%" }]);
+const assumed = depositScenario(unknownTime, input);
+check(assumed.project(2) === null, "Do not guess a reset date for a deposit");
+close(assumed.project(2, 6).base, 3150);
+close(assumed.project(2, 6).value, 4050);
