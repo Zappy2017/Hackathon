@@ -78,11 +78,11 @@
 
 .comparison-card {
     overflow: hidden;
-    padding: 28px;
-    border: 1px solid var(--border-color);
-    border-radius: var(--border-radius-lg);
-    background: var(--surface-color);
-    box-shadow: var(--shadow);
+    /* padding: 28px; */
+    /* border: 1px solid var(--border-color); */
+    /* border-radius: var(--border-radius-lg); */
+    /* background: var(--surface-color); */
+    /* box-shadow: var(--shadow); */
 }
 
 /* ============================== */
@@ -429,7 +429,7 @@
     align-items: center;
     justify-content: center;
     min-height: 260px;
-    padding: 35px 20px;
+    /* padding: 35px 20px; */
     text-align: center;
 }
 
@@ -471,7 +471,7 @@
     box-sizing: border-box;
     width: 100%; /* don't size to the content */
     min-width: 0; /* let a wide table scroll inside .loan-picker */
-    max-width: 72rem;
+    /* max-width: 72rem; */
     margin-inline: auto; /* still centered */
 }
 
@@ -588,7 +588,8 @@
     width: fit-content;
     margin: 0 0 20px auto; /* pushes it to the top right */
     padding: 4px;
-    border-radius: 50px;
+    border-top-right-radius: 18px;
+    border-bottom-left-radius: 18px;
     background: var(--surface-elevated);
     border: 1px solid var(--border-color);
 }
@@ -1131,10 +1132,6 @@ tr[data-loan-id].is-selected td:first-child {
         margin-bottom: 22px;
     }
 
-    .comparison-card {
-        padding: 18px;
-    }
-
     .comparison-products,
     .comparison-summary {
         grid-template-columns: 1fr;
@@ -1160,12 +1157,12 @@ tr[data-loan-id].is-selected td:first-child {
 
 @media (max-width: 400px) {
     .comparison-page {
-        padding-right: 10px;
-        padding-left: 10px;
+        /* padding-right: 10px; */
+        /* padding-left: 10px; */
     }
 
     .comparison-card {
-        padding: 13px;
+        padding: 0px;
     }
 
     .summary-values {

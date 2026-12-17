@@ -2,7 +2,7 @@
     --muted: color-mix(in srgb, var(--text-secondary) 72%, var(--text-color));
     --loan-ink: color-mix(in srgb, var(--accent-color) 60%, var(--text-color));
     --loan-highlight: color-mix(in srgb, var(--accent-color) 9%, var(--surface-color));
-    max-width: 1190px;
+    max-width: var(--max-width);
     min-height: calc(100dvh - var(--nav-height));
     padding-block: 12px 48px;
     line-height: 1.45;
