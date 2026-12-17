@@ -220,7 +220,7 @@ const COLUMNS = {
             key: "interesetRateTypeDescription",
             format: fmt.category,
         },
-        { label: "loan.maxAmount", key: "maxAmount", format: fmt.money },
+        { label: "deposit.minimum", key: "maxAmount", format: fmt.money },
         { label: "bank.sightDeposit", key: "isSightDeposit", format: fmt.bool },
         { label: "common.notes", key: "additionalData", format: fmt.text, wrap: true },
         { label: "common.source", key: "urlDeposit", format: fmt.link },

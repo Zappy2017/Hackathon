@@ -10,7 +10,7 @@
     </head>
     <body>
         <div data-component="navbar"></div>
-        <main id="loan-calculator">
+        <main id="loan-calculator" class="calculator">
             <header class="loan-heading">
                 <h1 data-i18n="calculators.loan">Калкулатор за кредит</h1>
                 <p data-i18n="finder.intro">Внесете износ и рок за да ги споредите понудите.</p>
@@ -101,11 +101,11 @@
                     <button id="loan-api-retry" type="button" class="loan-action" data-i18n="common.retry" hidden>Обиди се повторно</button>
                     <ol id="ranked-offers" class="offer-list"></ol>
                     <button id="more-offers" type="button" class="loan-subtle" aria-controls="ranked-offers" hidden></button>
-                    <p id="loan-source" data-i18n="finder.estimates"></p>
+                    <p id="loan-source" class="calculator-source" data-i18n="finder.estimates"></p>
                 </section>
             </div>
         </main>
-        <dialog id="loan-details" aria-labelledby="detail-title">
+        <dialog id="loan-details" class="calculator-details" aria-labelledby="detail-title">
             <header>
                 <h2 id="detail-title"></h2>
                 <button id="close-details" type="button" data-i18n-aria-label="finder.close">

@@ -1,269 +1,229 @@
-import { getCurrencies, getDepositDeadlineMonths, getDeposits } from "../api.js";
+import { getDeposits } from "../api.js";
+import { categoryLabel, onLanguageChange, t } from "../core/i18n.js";
+import { formatAmount, formatCount, formatMonths } from "../core/formatting.js";
+import { depositRows, depositTerms, prepareDeposits, rankDeposits } from "./depositEngine.js";
+import { depositCard, renderDepositDetails } from "./depositResults.js";
 
 const $ = (id) => document.getElementById(id);
-const format = new Intl.NumberFormat("de-DE", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-});
-const whole = new Intl.NumberFormat("de-DE");
+const form = $("form");
+const amount = $("amount");
+const amountRange = $("amount-range");
+const currency = $("currency");
+const term = $("term-select");
+const termRange = $("term");
+const tax = $("tax");
+const bank = $("bank");
+const rateType = $("rate-type");
+const sort = $("deposit-sort");
+const list = $("ranked-offers");
+const more = $("more-offers");
+const dialog = $("deposit-details");
+const selected = new Set();
+const amounts = new Map();
+let previousCurrency = "MKD";
+let state = "loading";
+let deposits = [];
+let ranked = [];
+let expanded = false;
+let input;
+let openIds = [];
 
-let months = [],
-    deposits = [],
-    offers = [],
-    rows = [];
-let limits,
-    requestId = 0;
-
-const currencyName = () => $("currency").selectedOptions[0]?.textContent ?? "";
-const money = (value) => `${format.format(value)} ${currencyName()}`;
-const term = () => months[Number($("term").value)];
-const amount = () => Number($("amount").value);
-const validAmount = () => limits && amount() >= limits.min && amount() <= limits.max;
-const selected = () => offers.find((o) => o.id === $("offer").value);
-// Accepts a plain array, { data: [...] } or a paged { data: { items: [...] } }
-const list = (response) => {
-    if (response?.isSuccess === false) {
-        throw new Error(response.message || "API request failed.");
-    }
-    const data = response?.data ?? response;
-    const array = Array.isArray(data)
-        ? data
-        : ["items", "data", "results", "records"].map((key) => data?.[key]).find(Array.isArray);
-    if (!array)
-        throw new Error(`Unexpected API response: ${JSON.stringify(response).slice(0, 200)}`);
-    return array;
-};
-// First existing field, ignoring upper/lower case
-const pick = (object, ...keys) => {
-    const fields = Object.fromEntries(
-        Object.entries(object ?? {}).map(([k, v]) => [k.toLowerCase(), v])
-    );
-    return keys.map((key) => fields[key.toLowerCase()]).find((v) => v !== undefined && v !== null);
-};
-
-function message(option, status = "") {
-    $("offer").replaceChildren(new Option(option, ""));
-    $("offer").disabled = true;
-    $("offer-hint").textContent = "";
-    $("details").textContent = "";
-    $("status").textContent = status;
+function options(select, values, label, any = false) {
+    const previous = select.value;
+    const items = [...new Set(values.filter(Boolean))];
+    select.replaceChildren(...items.map((value) => new Option(label(value), value)));
+    if (any) select.prepend(new Option(t("finder.any"), ""));
+    select.value = items.map(String).includes(previous) ? previous : select.options[0]?.value ?? "";
 }
 
-function calculate() {
-    const tax = $("tax").value === "" ? NaN : Number($("tax").value);
-    const valid = validAmount() && tax >= 0 && tax <= 100;
-    const offer = selected();
-
-    $("error").textContent =
-        !limits || valid ? "" : "Проверете ги внесените вредности и дозволените опсези.";
-    rows = [];
-
-    if (!valid || !offer) {
-        ["total", "profit", "rate", "interest", "taxed", "principal"].forEach(
-            (id) => ($(id).textContent = "—")
-        );
-        return;
-    }
-
-    // Simple interest, paid at the end of the term
-    const monthly = (amount() * offer.rate) / 1200;
-    const gross = monthly * offer.months;
-    const taxed = (gross * tax) / 100;
-
-    $("total").textContent = money(amount() + gross - taxed);
-    $("profit").textContent = money(gross - taxed);
-    $("rate").textContent = `${format.format(offer.rate)}%`;
-    $("interest").textContent = money(gross);
-    $("taxed").textContent = money(taxed);
-    $("principal").textContent = money(amount());
-
-    rows = Array.from({ length: offer.months }, (_, i) => [
-        i + 1,
-        monthly,
-        monthly * (i + 1),
-        amount() + monthly * (i + 1),
-    ]);
+function updateFilters() {
+    const available = deposits.filter((d) => d.currency === currency.value && d.months === Number(term.value));
+    options(bank, available.map((d) => d.bank).sort((a, b) => a.localeCompare(b)), String, true);
+    options(rateType, available.map((d) => d.rateType), categoryLabel, true);
 }
 
-function showDetails() {
-    const offer = selected();
-    $("details").replaceChildren();
-    if (!offer) return;
-
-    $("details").textContent = [
-        offer.rateType && `Тип на стапка: ${offer.rateType}.`,
-        offer.max > 0 && `Максимум: ${money(offer.max)}.`,
-        offer.extra,
-    ]
-        .filter(Boolean)
-        .join(" ");
-
-    if (/^https?:\/\//i.test(offer.url)) {
-        const link = Object.assign(document.createElement("a"), {
-            href: offer.url,
-            target: "_blank",
-            rel: "noopener noreferrer",
-            textContent: "Повеќе за понудата",
-        });
-        $("details").append(document.createElement("br"), link);
-    }
+function updateTerms() {
+    const months = depositTerms(deposits, currency.value);
+    const previous = Number(term.value) || 12;
+    options(term, months, formatMonths);
+    if (months.includes(previous)) term.value = String(previous);
+    else if (months.includes(12)) term.value = "12";
+    term.disabled = months.length === 0;
+    termRange.max = Math.max(0, months.length - 1);
+    termRange.value = term.selectedIndex;
+    termRange.disabled = months.length < 2;
+    updateFilters();
 }
 
-function updateOffers() {
-    const previous = $("offer").value;
-    offers = validAmount() ? deposits.filter((d) => !(d.max > 0 && amount() > d.max)) : [];
-
-    if (!offers.length) {
-        message("Нема соодветна понуда", "Нема понуда за избраниот износ, валута и рок.");
-    } else {
-        $("offer").replaceChildren(
-            ...offers.map((o) => new Option(`${o.bank} — ${format.format(o.rate)}%`, o.id))
-        );
-        if (offers.some((o) => o.id === previous)) $("offer").value = previous;
-        $("offer").disabled = false;
-        $("offer-hint").textContent = `${offers.length} достапни понуди`;
-        $("status").textContent = "Понудите се од Народната банка и може да се променат.";
-        showDetails();
+function updateCurrency() {
+    const code = currency.value;
+    if (previousCurrency !== code) {
+        // Remember each amount separately. Changing units is not a conversion.
+        amounts.set(previousCurrency, amount.value);
+        amount.value = amounts.get(code) ?? (code === "MKD" ? "100000" : "5000");
+        previousCurrency = code;
     }
-    calculate();
+    const denars = code === "MKD";
+    amountRange.min = amountRange.step = denars ? 1000 : 50;
+    amountRange.max = Math.max(denars ? 1000000 : 50000, Number(amount.value));
+    amountRange.value = amount.value;
+    updateTerms();
 }
 
-function fail(error) {
-    console.error(error);
-    message(
-        "Понудите не се достапни",
-        `Понудите не можеа да се вчитаат. Обидете се повторно. (${error.message})`
-    );
-    $("retry").hidden = false;
-    calculate();
+function syncSelection() {
+    list.querySelectorAll("[data-compare-deposit]").forEach((button) => {
+        const active = selected.has(button.dataset.compareDeposit);
+        button.setAttribute("aria-pressed", String(active));
+        button.disabled = !active && selected.size === 2;
+        button.textContent = t(active ? "finder.remove" : "nav.compare");
+    });
+    $("deposit-selection").hidden = !selected.size;
+    $("selection-count").textContent = t("deposit.selected", { count: selected.size });
+    $("compare-deposits").disabled = selected.size !== 2;
+}
+
+function renderCards() {
+    const visible = expanded ? ranked : ranked.slice(0, 3);
+    list.innerHTML = visible.map((offer, i) => depositCard(offer, i + 1)).join("");
+    more.hidden = ranked.length <= 3;
+    more.textContent = expanded ? t("finder.less") : t("finder.all", { count: ranked.length });
+    more.setAttribute("aria-expanded", String(expanded));
+    syncSelection();
+}
+
+function render() {
+    input = {
+        currency: currency.value,
+        amount: amount.valueAsNumber,
+        months: Number(term.value),
+        tax: tax.valueAsNumber,
+        bank: bank.value,
+        rateType: rateType.value,
+        early: $("early").checked,
+        topUp: $("top-up").checked,
+    };
+    const valid = form.checkValidity();
+    const ready = state === "ready" && valid;
+    $("error").textContent = valid ? "" : t("deposit.invalid");
+    for (const field of [amount, tax]) field.setAttribute("aria-invalid", String(!field.validity.valid));
+    if (amount.validity.valid) amountRange.setAttribute("aria-valuetext", formatAmount(input.amount, input.currency));
+    if (input.months) termRange.setAttribute("aria-valuetext", formatMonths(input.months));
+    const count = [input.bank, input.rateType, input.tax, input.early, input.topUp].filter(Boolean).length;
+    $("filter-count").textContent = count ? `(${count})` : "";
+
+    ranked = ready ? rankDeposits(deposits, input, sort.value) : [];
+    for (const id of selected) {
+        if (!ranked.some((offer) => offer.deposit.id === id)) selected.delete(id);
+    }
+    $("deposit-count").textContent = ready
+        ? `${formatCount("finder.count", ranked.length)} (${input.currency})` : t("finder.results");
+    sort.disabled = !ranked.length;
+    const status = $("status");
+    status.textContent = "";
+    if (state === "loading") status.textContent = t("calculator.loadingStatus");
+    else if (state === "error") status.textContent = t("calculator.error");
+    else if (ready && !ranked.length) status.textContent = t("finder.noMatch");
+    $("retry").hidden = state !== "error";
+    $("deposit-source").hidden = !ranked.length;
+    $("deposit-priority").hidden = sort.value !== "earnings" ||
+        !ranked.some((o) => o.conditional) || !ranked.some((o) => !o.conditional);
+    renderCards();
+}
+
+function openDetails(ids) {
+    const offers = ids.map((id) => ranked.find((offer) => offer.deposit.id === id));
+    if (!offers.length || offers.some((offer) => !offer)) return;
+    openIds = ids;
+    renderDepositDetails(offers, input, ranked.indexOf(offers[0]) + 1, sort.value);
+    if (!dialog.open) dialog.showModal();
+    dialog.scrollTop = 0;
 }
 
 async function loadDeposits() {
-    const current = ++requestId;
-    const selectedTerm = term();
-    deposits = [];
-    offers = [];
-    $("retry").hidden = true;
-    message("Се вчитуваат понуди...");
-    calculate();
-
+    state = "loading";
+    render();
     try {
-        const response = await getDeposits({
-            CurrencyId: $("currency").value,
-            DeadlineMonths: selectedTerm,
-            IsSightDeposit: false,
-            Page: 1,
-            PageSize: 100,
-        });
-        if (current !== requestId) return; // a newer request replaced this one
-
-        deposits = list(response)
-            .map((d, i) => ({
-                id: String(pick(d, "depositId", "id") ?? i),
-                bank: pick(d, "bankDescription", "bankName", "bank") ?? "Банка",
-                months: Number(pick(d, "deadlineMonths", "months")),
-                rate: Number(pick(d, "nominalInterestRate", "interestRate") ?? NaN),
-                max: Number(pick(d, "maxAmount") ?? 0),
-                rateType: pick(d, "interesetRateTypeDescription", "interestRateTypeDescription"),
-                extra: pick(d, "additionalData"),
-                url: pick(d, "urlDeposit", "urlLoan", "url", "link"),
-                sight: String(pick(d, "isSightDeposit")).toLowerCase() === "true",
-            }))
-            .filter((d) => d.rate >= 0 && d.months === selectedTerm && !d.sight)
-            .sort((a, b) => b.rate - a.rate || a.bank.localeCompare(b.bank));
-        updateOffers();
+        const rows = depositRows(await getDeposits());
+        deposits = prepareDeposits(rows);
+        const currencies = deposits.map((d) => d.currency);
+        options(currency, currencies.length ? currencies : ["MKD"], String);
+        currency.disabled = !deposits.length;
+        updateCurrency();
+        state = "ready";
     } catch (error) {
-        if (current === requestId) fail(error);
+        console.error("Could not load deposits", error);
+        state = "error";
     }
+    render();
 }
 
-function applyCurrency() {
-    const name = currencyName();
-    // Amount limits per currency; adjust as needed
-    limits = /МКД|MKD/i.test(name)
-        ? { min: 10000, max: 10000000, step: 10000, start: 100000 }
-        : { min: 100, max: 200000, step: 100, start: 5000 };
-
-    Object.assign($("amount-range"), {
-        min: limits.min,
-        max: limits.max,
-        step: limits.step,
-        value: limits.start,
-    });
-    $("amount").value = limits.start;
-    $("amount-unit").textContent = $("amount-hint").textContent = name;
-    $("amount-range-min").textContent = `${whole.format(limits.min)} ${name}`;
-    $("amount-range-max").textContent = `${whole.format(limits.max)} ${name}`;
-}
-
-const showTerm = () => ($("term-hint").textContent = `${term()} месеци`);
-
-async function init() {
-    $("retry").hidden = true;
-    try {
-        const [currencyResponse, monthResponse] = await Promise.all([
-            getCurrencies({ isActive: true }),
-            getDepositDeadlineMonths(),
-        ]);
-        const currencies = list(currencyResponse);
-        months = [
-            ...new Set(
-                list(monthResponse)
-                    .map((m) =>
-                        parseInt(
-                            typeof m === "object"
-                                ? pick(m, "deadlineMonths", "months", "value", "description")
-                                : m,
-                            10
-                        )
-                    )
-                    .filter((m) => m > 0)
-            ),
-        ].sort((a, b) => a - b);
-        if (!currencies.length || !months.length) throw new Error("Empty API response.");
-
-        const options = currencies.map((c) => ({
-            id: pick(c, "currencyId", "id"),
-            name: pick(c, "description", "iso", "name") ?? "—",
-        }));
-        $("currency").replaceChildren(...options.map((c) => new Option(c.name, c.id)));
-        const mkd = options.find((c) => /МКД|MKD/i.test(c.name));
-        if (mkd) $("currency").value = String(mkd.id);
-        $("currency").disabled = false;
-
-        Object.assign($("term"), { min: 0, max: months.length - 1, step: 1 });
-        $("term").value = Math.max(0, months.indexOf(12));
-        $("term-min").textContent = `${months[0]} месеци`;
-        $("term-max").textContent = `${months.at(-1)} месеци`;
-
-        applyCurrency();
-        showTerm();
-        await loadDeposits();
-    } catch (error) {
-        fail(error);
+form.addEventListener("submit", (event) => event.preventDefault());
+form.addEventListener("input", ({ target }) => {
+    if (target.tagName !== "INPUT") return;
+    if (target === amountRange) amount.value = amountRange.value;
+    if (target === amount && amount.value) {
+        if (amount.valueAsNumber > Number(amountRange.max)) amountRange.max = amount.value;
+        amountRange.value = amount.value;
     }
-}
+    if (target === termRange) {
+        term.selectedIndex = Number(termRange.value);
+        updateFilters();
+    }
+    expanded = false;
+    render();
+});
+form.addEventListener("change", ({ target }) => {
+    if (target.tagName !== "SELECT") return;
+    if (target === currency) updateCurrency();
+    if (target === term) {
+        termRange.value = term.selectedIndex;
+        updateFilters();
+    }
+    expanded = false;
+    render();
+});
+$("reset-filters").addEventListener("click", () => {
+    bank.value = rateType.value = "";
+    tax.value = "0";
+    $("early").checked = $("top-up").checked = false;
+    expanded = false;
+    render();
+});
+sort.addEventListener("change", render);
+more.addEventListener("click", () => {
+    expanded = !expanded;
+    renderCards();
+    if (!expanded) $("deposit-count").scrollIntoView({ block: "start" });
+});
+list.addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    if (button.dataset.openDeposit) openDetails([button.dataset.openDeposit]);
+    const id = button.dataset.compareDeposit;
+    if (!id) return;
+    if (selected.has(id)) selected.delete(id);
+    else if (selected.size < 2) selected.add(id);
+    syncSelection();
+});
+$("clear-deposits").addEventListener("click", () => {
+    selected.clear();
+    syncSelection();
+});
+$("compare-deposits").addEventListener("click", () => openDetails([...selected]));
+$("close-details").addEventListener("click", () => dialog.close());
+dialog.addEventListener("click", (event) => {
+    if (event.target !== dialog) return;
+    const box = dialog.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right ||
+        event.clientY < box.top || event.clientY > box.bottom) dialog.close();
+});
+$("retry").addEventListener("click", loadDeposits);
+onLanguageChange(() => {
+    updateTerms();
+    render();
+    if (dialog.open) openDetails(openIds);
+});
 
-$("amount").addEventListener("input", () => {
-    $("amount-range").value = $("amount").value;
-    if (months.length) updateOffers();
-});
-$("amount-range").addEventListener("input", () => {
-    $("amount").value = $("amount-range").value;
-    updateOffers();
-});
-$("term").addEventListener("input", showTerm);
-$("term").addEventListener("change", loadDeposits);
-$("currency").addEventListener("change", () => {
-    applyCurrency();
-    loadDeposits();
-});
-$("tax").addEventListener("input", calculate);
-$("offer").addEventListener("change", () => {
-    showDetails();
-    calculate();
-});
-$("retry").addEventListener("click", () => (months.length ? loadDeposits() : init()));
-$("form").addEventListener("submit", (event) => event.preventDefault());
-
-init();
+delete $("status").dataset.i18n;
+updateFilters();
+loadDeposits();
