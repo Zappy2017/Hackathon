@@ -5,6 +5,7 @@ import {
 } from "../core/formatting.js";
 
 const present = (value) => value != null && value !== "";
+const productId = (row, loans) => loans ? row.loanId : row.depozitId ?? row.depositId;
 const percent = (value) => present(value) ? `${formatNumber(value, 0, 4)}%` : "—";
 const money = (row) => present(row.maxAmount) ? formatAmount(row.maxAmount, row.currencyDescription) : "—";
 const rateType = (row) => row.interesetRateTypeDescription ?? row.interestRateTypeDescription;
@@ -41,6 +42,7 @@ function metric(key, value) {
 }
 
 export function productCard(row, loans, index) {
+    const id = productId(row, loans);
     const title = productTitle(row, loans);
     const type = categoryLabel(rateType(row));
     const showCost = loans && present(row.totalCostRate);
@@ -62,14 +64,14 @@ export function productCard(row, loans, index) {
                 <button type="button" data-product="${index}" aria-haspopup="dialog">
                     ${t("finder.details")} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                 </button>
-                ${loans && present(row.loanId) ? `
-                    <button type="button" class="loan-compare" data-compare-loan="${esc(row.loanId)}"></button>` : ""}
+                ${present(id) ? `
+                    <button type="button" class="loan-compare" data-compare-${loans ? "loan" : "deposit"}="${esc(id)}"></button>` : ""}
             </div>
         </li>`;
 }
 
 export function showProduct(row, loans) {
-    const id = loans ? row.loanId : row.depozitId ?? row.depositId;
+    const id = productId(row, loans);
     const url = getSafeURL(loans ? row.urlLoan : row.urlDeposit);
     // The API names the opening minimum for deposits "maxAmount".
     const fields = [
