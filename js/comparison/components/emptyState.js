@@ -70,16 +70,16 @@ function readSelectedIds() {
     }
 }
 
-function redirectIfComplete() {
-    const [loan1, loan2] = readSelectedIds();
-    if (!loan1 || !loan2) return;
+// function redirectIfComplete() {
+//     const [loan1, loan2] = readSelectedIds();
+//     if (!loan1 || !loan2) return;
 
-    // Don't reload forever if we're already on this comparison
-    const params = new URLSearchParams(location.search);
-    if (params.get("loan1") === loan1 && params.get("loan2") === loan2) return;
+//     // Don't reload forever if we're already on this comparison
+//     const params = new URLSearchParams(location.search);
+//     if (params.get("loan1") === loan1 && params.get("loan2") === loan2) return;
 
-    location.replace("comparison.html?" + new URLSearchParams({ loan1, loan2 }));
-}
+//     location.replace("comparison.html?" + new URLSearchParams({ loan1, loan2 }));
+// }
 
 const percent = (value) => formatPercentage(value, 2);
 const months = (value) =>
@@ -427,7 +427,7 @@ async function renderTableView(target, config, params) {
                 } else {
                     window.addToCompare(id);
                     update();
-                    redirectIfComplete();
+                    // redirectIfComplete();
                 }
             };
 
@@ -451,7 +451,7 @@ async function renderTableView(target, config, params) {
         window.addEventListener("compare:change", update);
         window.addEventListener("storage", update);
         update();
-        redirectIfComplete();
+        // redirectIfComplete();
     } catch (error) {
         console.error("Failed to load table:", error);
 
