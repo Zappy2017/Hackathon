@@ -16,25 +16,39 @@
         <!-- navbar injected as a component -->
         <div data-component="navbar"></div>
 
-        <main style="min-height: 100dvh">
-            <div class="container">
-                <!-- Actions (title + search are injected here by JS) -->
-            </div>
+        <main class="banks">
+            <header class="banks-toolbar">
+                <h1 class="banks-title">
+                    <span data-i18n="nav.banks">Banks</span>
+                    <output id="bank-count" for="bank-search" hidden></output>
+                </h1>
+                <label class="banks-search">
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                    <input
+                        id="bank-search"
+                        type="search"
+                        data-i18n-placeholder="bank.filter"
+                        placeholder="Search by name or BIC"
+                        data-i18n-aria-label="nav.search"
+                        aria-label="Search banks"
+                        aria-controls="banks-container"
+                    />
+                </label>
+            </header>
 
-            <div id="banks-container" class="container">
-                <!-- Inner Card JS Injected -->
-            </div>
+            <div id="banks-container" class="banks-grid" aria-busy="true"></div>
+            <p id="bank-status" class="banks-empty" role="status" data-i18n="bank.loading">
+                Loading banks…
+            </p>
         </main>
 
         <!-- Footer injected as a component -->
         <div data-component="footer"></div>
 
-        <!-- POPUPS -->
-        <!-- Here should be written the structure for each popup needed then in js use them as components -->
-
         <script src="assets/components.js" type="module"></script>
         <script src="js/core/toast.js"></script>
         <script src="js/core/compare.js" type="module"></script>
         <script src="js/index/index.js" type="module"></script>
+        <script src="js/core/theme-init.js"></script>
     </body>
 </html>

@@ -40,23 +40,30 @@
                     <option value="" data-i18n="search.allCurrencies">All currencies</option>
                 </select>
                 <select id="loan-sort" data-i18n-aria-label="search.sort">
-                    <option value="rate-asc" data-i18n="search.sortRate">Interest: Low → High</option>
-                    <option value="cost-asc" data-i18n="search.sortCost">Total cost: Low → High</option>
-                    <option value="amount-desc" data-i18n="search.sortAmount">Max amount: High → Low</option>
-                    <option value="term-desc" data-i18n="search.sortTerm">Term: Long → Short</option>
+                    <option value="rate-asc" data-i18n="search.sortRate">
+                        Interest: Low → High
+                    </option>
+                    <option value="cost-asc" data-i18n="search.sortCost">
+                        Total cost: Low → High
+                    </option>
+                    <option value="amount-desc" data-i18n="search.sortAmount">
+                        Max amount: High → Low
+                    </option>
+                    <option value="term-desc" data-i18n="search.sortTerm">
+                        Term: Long → Short
+                    </option>
                 </select>
             </div>
         </div>
 
-        <div
-            id="destinations-container"
-            class="layout container p-0 my-3 w-100 over"
-        >
+        <div id="destinations-container" class="layout container p-0 my-3 w-100 over">
             <!-- Inner Card JS Injected -->
         </div>
 
         <div class="container load-more-wrap">
-            <button id="load-more" class="btn-primary" hidden data-i18n="search.more">Show more</button>
+            <button id="load-more" class="btn-primary" hidden data-i18n="search.more">
+                Show more
+            </button>
         </div>
 
         <!-- Footer injected as a component -->
@@ -67,5 +74,6 @@
 
         <script src="assets/components.js" type="module"></script>
         <script src="js/search/index.js" type="module"></script>
+        <script src="js/core/theme-init.js"></script>
     </body>
 </html>

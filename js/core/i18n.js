@@ -20,7 +20,7 @@ async function loadMessages(language) {
 
 // Load the dictionaries once so the language can change without a page reload.
 const messages = Object.fromEntries(
-    await Promise.all(Object.keys(locales).map(async (code) => [code, await loadMessages(code)])),
+    await Promise.all(Object.keys(locales).map(async (code) => [code, await loadMessages(code)]))
 );
 
 export const availableLanguages = Object.keys(locales)
@@ -39,7 +39,7 @@ function preferredLanguage() {
 
 export let language = preferredLanguage();
 if (!messages[language]) {
-    language = messages.en ? "en" : availableLanguages[0]?.code ?? defaultLanguage;
+    language = messages.en ? "en" : (availableLanguages[0]?.code ?? defaultLanguage);
 }
 document.documentElement.lang = language;
 
@@ -61,7 +61,7 @@ export function t(key, values = {}) {
 const categories = new Map(
     Object.entries(messages.mk ?? {})
         .filter(([key]) => key.startsWith("category."))
-        .map(([key, value]) => [value.toLowerCase(), key]),
+        .map(([key, value]) => [value.toLowerCase(), key])
 );
 
 export function categoryLabel(value, lang = language) {

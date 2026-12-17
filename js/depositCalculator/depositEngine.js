@@ -1,4 +1,5 @@
 import { currencyCode, depositConditions } from "./depositConditions.js";
+import { readSchedule } from "../core/rateSchedule.js";
 
 export function depositRows(response) {
     const data = response?.data ?? response;
@@ -29,12 +30,13 @@ export function prepareDeposits(rows, now = new Date()) {
 
         const original = String(row.additionalData ?? "").trim();
         const conditions = depositConditions(original, currency);
+        const rateType = String(row.interesetRateTypeDescription ?? row.interestRateTypeDescription ?? "").trim();
+        const schedule = readSchedule(original, rateType, rate);
         if ((conditions.starts && conditions.starts > today) || (conditions.expires && conditions.expires < today)) continue;
         const id = String(row.depozitId ?? row.depositId ?? row.id ?? `row-${index}`);
         offers.set(id, {
-            id, currency, months, rate, minimum, original, conditions,
+            id, currency, months, rate, minimum, original, conditions, rateType, schedule,
             bank: String(row.bankDescription ?? row.bankName ?? row.bank ?? "").trim(),
-            rateType: String(row.interesetRateTypeDescription ?? row.interestRateTypeDescription ?? "").trim(),
             url: row.urlDeposit ?? row.url ?? row.link,
             updated: row.timestamp,
         });
@@ -47,6 +49,39 @@ export function depositTerms(deposits, currency) {
     return [...new Set(terms)].sort((a, b) => a - b);
 }
 
+function interest(amount, months, rate, elapsed, laterRate) {
+    return amount * (rate * elapsed + laterRate * (months - elapsed)) / 1200;
+}
+
+export function depositScenario(offer, input) {
+    const { deposit, rate, net } = offer;
+    const { schedule, conditions, months } = deposit;
+    const { fixedMonths, nextRate, nextFixed, ambiguous } = schedule;
+    if (ambiguous || offer.flags.includes("checkTier") || (conditions.stepped && !offer.hasStep) ||
+        (conditions.bands.length && fixedMonths > 0 && fixedMonths < months)) return null;
+    // A market rise cannot change a locked deposit. Model a separate deposit
+    // at maturity for the same principal and duration, without reinvesting interest.
+    const renewal = fixedMonths >= months;
+    return {
+        type: "deposit", rate, initial: net, fixedMonths, nextRate, nextFixed, renewal,
+        project(points, elapsed = fixedMonths) {
+            if (renewal) elapsed = 0;
+            else if (fixedMonths !== 0 && fixedMonths !== null) elapsed = fixedMonths;
+            if (!Number.isInteger(elapsed) || elapsed < 0 || elapsed >= months ||
+                !Number.isFinite(points) || points < 0) return null;
+            const baseRate = renewal ? rate : nextRate ?? rate;
+            const newRate = baseRate + (nextFixed && !renewal ? 0 : points);
+            const earnings = (laterRate) => {
+                const gross = interest(input.amount, months, rate, elapsed, laterRate);
+                return gross - gross * ((input.tax ?? 0) / 100);
+            };
+            const base = earnings(baseRate);
+            const value = earnings(newRate);
+            return { remaining: months - elapsed, baseRate, base, newRate, value, total: input.amount + value };
+        },
+    };
+}
+
 function estimate(deposit, amount, tax) {
     const { months, conditions } = deposit;
     const matches = conditions.bands.filter((band) => band.above !== undefined
@@ -54,18 +89,21 @@ function estimate(deposit, amount, tax) {
     const rate = matches.length === 1 ? matches[0].rate : deposit.rate;
     const flags = [...conditions.flags];
     const uncertainBand = conditions.bands.length > 0 && matches.length !== 1;
-    const fixed = /^(фиксна|fixed)$/i.test(deposit.rateType);
+    const { fixedMonths, nextRate, nextFixed } = deposit.schedule;
+    const hasStep = fixedMonths > 0 && fixedMonths < months && nextRate !== null && !conditions.bands.length;
+    const fixed = hasStep ? nextFixed : /^(фиксна|fixed)$/i.test(deposit.rateType);
     if (!fixed) flags.unshift("variable");
     if (matches.length === 1) flags.unshift("tier");
     if (uncertainBand) flags.unshift("checkTier");
 
     // Compare a single initial deposit over its exact published term.
     // Interest paid during the term is included once, without reinvestment.
-    const gross = amount * (rate / 100) * (months / 12);
+    const gross = hasStep ? interest(amount, months, rate, fixedMonths, nextRate)
+        : interest(amount, months, rate, months, rate);
     const withheld = gross * (tax / 100);
     const net = gross - withheld;
     const conditional = !fixed || conditions.stepped || conditions.restricted || uncertainBand;
-    return { deposit, flags, rate, gross, withheld, net, total: amount + net, conditional };
+    return { deposit, flags, rate, gross, withheld, net, total: amount + net, conditional, hasStep };
 }
 
 export function rankDeposits(deposits, input, sort = "earnings") {

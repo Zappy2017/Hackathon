@@ -1,309 +1,490 @@
-a {
-    text-decoration: none;
-    color: inherit;
+.bank-page {
+    --muted: color-mix(in srgb, var(--text-secondary) 72%, var(--text-color));
+    --loan-ink: color-mix(in srgb, var(--accent-color) 60%, var(--text-color));
+    --loan-highlight: color-mix(in srgb, var(--accent-color) 9%, var(--surface-color));
+    max-width: 1190px;
+    min-height: calc(100dvh - var(--nav-height));
+    padding-block: 12px 48px;
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
 }
 
-.preview-container {
-    max-width: var(--max-width);
-    margin: auto;
-    padding: 50px 0px;
+.bank-page [hidden] {
+    display: none;
 }
 
-.section {
-    margin-top: 45px;
+body:has(.compare-pill:not([hidden])) .bank-page {
+    padding-bottom: 110px;
 }
 
-.section-title {
-    color: var(--primary-color);
-    margin-bottom: 20px;
-}
-
-/* HERO */
-
-.hero {
-    background: var(--primary-color);
-    color: white;
-    padding: 45px;
-    border-radius: 24px;
-    display: flex;
+.bank-page :is(a, button, summary) {
+    display: inline-flex;
     align-items: center;
-    gap: 28px;
-    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
 }
 
-[data-theme="dark"] .hero {
-    color: #073b4c;
-}
-
-.hero-logo {
-    width: 88px;
-    height: 88px;
-    border-radius: 20px;
-    background: #ffffff;
-    padding: 12px;
-    object-fit: contain;
-    flex-shrink: 0;
-}
-
-.hero h1 {
-    font-size: clamp(28px, 4.5vw, 42px);
-    margin: 14px 0 6px;
-}
-
-.hero p {
-    margin: 0;
-    opacity: 0.85;
-    line-height: 1.6;
-}
-
-/* CARDS */
-
-.card {
+.bank-page button {
+    padding: 6px 13px;
+    border: 0;
+    border-radius: 10px;
+    color: var(--text-color);
     background: var(--surface-color);
-    border: 1px solid var(--border-color);
-    border-radius: 20px;
-    padding: 24px;
-    box-shadow: var(--shadow);
 }
 
-.info-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 20px;
+.bank-page :is(a, summary, [data-product]) {
+    color: var(--loan-ink);
 }
 
-.info-label {
-    color: var(--text-secondary);
-    font-size: 13px;
+.bank-page a i {
+    font-size: 0.8em;
+}
+
+.bank-page .back-banks {
+    color: var(--muted);
     margin-bottom: 6px;
 }
 
-.info-value {
-    font-size: 17px;
-    font-weight: 600;
-    word-break: break-word;
+.bank-state {
+    display: grid;
+    place-items: center;
+    gap: 14px;
+    background: var(--surface-color);
+    padding: 48px 16px;
+    border-radius: 18px;
+    color: var(--muted);
+    text-align: center;
 }
 
-.info-value a {
-    color: var(--secondary-color);
-}
-
-.info-value a:hover {
-    text-decoration: underline;
-}
-
-.email-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 4px;
-}
-
-/* PILLS */
-
-.pill {
-    display: inline-flex;
-    align-items: center;
-    padding: 7px 14px;
-    border-radius: 50px;
-    font-size: 12px;
-    font-weight: 600;
-}
-
-.pill-green {
-    background: var(--accent-color);
-    color: #073b4c;
-}
-
-.pill-pink {
-    background: var(--accent-pink);
-    color: white;
-}
-
-.pill-neutral {
-    background: var(--surface-elevated);
-    color: var(--text-color);
-    border: 1px solid var(--border-color);
-}
-
-/* TOGGLE */
-
-.section-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    flex-wrap: wrap;
-    margin-bottom: 20px;
-}
-
-.section-head .section-title {
-    margin: 0;
-}
-
-.toggle {
-    display: inline-flex;
-    padding: 4px;
-    border-radius: 50px;
-    background: var(--surface-elevated);
-    border: 1px solid var(--border-color);
-}
-
-.toggle button {
-    border: none;
-    background: transparent;
-    color: var(--text-secondary);
-    font-family: inherit;
-    font-size: 14px;
-    font-weight: 600;
-    padding: 10px 22px;
-    border-radius: 50px;
-    cursor: pointer;
-    transition: 0.2s ease;
-}
-
-.toggle button.active {
+.bank-state button {
+    color: var(--on-primary);
     background: var(--primary-color);
-    color: white;
 }
 
-[data-theme="dark"] .toggle button.active {
-    color: #073b4c;
+/* Bank identity and secondary information */
+#bank-hero {
+    display: block;
+    padding: 24px 26px 4px;
 }
 
-.toggle button:focus-visible,
-.btn:focus-visible {
-    outline: 2px solid var(--secondary-color);
-    outline-offset: 2px;
+#bank-hero[hidden] {
+    display: none;
 }
 
-.toggle .count {
-    opacity: 0.75;
-    margin-left: 6px;
+#bank-hero::before {
+    width: min(44%, 480px);
+    height: 125px;
+}
+
+.bank-profile,
+.product-bar,
+.product-tools,
+.product-actions,
+.product-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.bank-profile {
+    gap: 20px;
+    padding-bottom: 14px;
+}
+
+.bank-profile .bank-card__badge {
+    align-self: center;
+    flex: none;
+    width: 76px;
+    height: 76px;
+    border-radius: 19px;
+}
+
+#bank-name {
+    font-size: clamp(1.125rem, 2.5vw, 1.75rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    text-wrap: pretty;
+}
+
+#bank-website {
+    margin-bottom: -6px;
+}
+
+#bank-details {
+    border-top: 1px solid var(--border-color);
+}
+
+#bank-details summary {
+    width: 100%;
+    list-style: none;
+    color: var(--muted);
+}
+
+#bank-details summary::-webkit-details-marker {
+    display: none;
+}
+
+#bank-details summary i:last-child {
+    margin-left: auto;
+    font-size: 0.8rem;
+}
+
+#bank-details[open] summary i:last-child {
+    transform: rotate(180deg);
+}
+
+.bank-facts {
+    display: grid;
+    grid-template-columns: minmax(0, 36%) minmax(0, 1fr);
+    gap: 10px 14px;
+    padding-block: 6px 16px;
+    font-size: 0.875rem;
+}
+
+.bank-facts dt {
+    color: var(--muted);
+}
+
+.bank-facts dd {
+    white-space: pre-line;
     font-weight: 500;
 }
 
-/* TABLE */
+/* Switching products and narrowing the results */
+.product-bar {
+    padding: 18px 0 16px;
+    justify-content: space-between;
+    background: var(--background-color);
+}
 
-.table-wrapper {
-    overflow-x: auto;
+#products {
+    scroll-margin-top: var(--nav-height);
+}
+
+@media (min-height: 600px) {
+    .product-bar {
+        position: sticky;
+        top: var(--nav-height);
+        z-index: 1;
+    }
+}
+
+.product-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 4px;
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    background: var(--surface-color);
+    width: min(420px, 55%);
+}
+
+.product-tabs button {
+    color: var(--muted);
+    font-size: 0.95rem;
+    border-radius: 12px;
+}
+
+.product-tabs [aria-selected="true"] {
+    background: var(--primary-color);
+    color: var(--on-primary);
+}
+
+.product-tabs .count {
+    border-radius: 7px;
+    background: color-mix(in srgb, currentColor 12%, transparent);
+    padding: 2px 7px;
+    font-size: 0.78rem;
+}
+
+.product-tabs .count:empty,
+#filter-count:empty {
+    display: none;
+}
+
+.product-tools {
+    gap: 20px;
+}
+
+#filter-toggle {
+    border: 1px solid var(--border-color);
+    margin-left: auto;
+}
+
+#filter-toggle[aria-expanded="true"],
+#filter-toggle:has(#filter-count:not(:empty)) {
+    border-color: var(--loan-ink);
+    color: var(--loan-ink);
+    background: var(--loan-highlight);
+}
+
+#product-filters {
+    padding: 16px 18px 4px;
+    margin-bottom: 14px;
+    background: var(--surface-color);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+}
+
+#filter-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+    gap: 14px;
+}
+
+#filter-fields label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    display: grid;
+    align-content: end;
+    gap: 6px;
+    min-width: 0;
+}
+
+#filter-fields select {
+    min-width: 0;
+    width: 100%;
+    min-height: 44px;
+    padding-inline: 9px;
+    font-size: 1rem;
+    font-weight: 400;
+    border-radius: 10px;
+    color: inherit;
+    background: var(--surface-elevated);
+    border: 1px solid var(--border-color);
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+
+#clear-filters {
+    color: var(--loan-ink);
+    padding-inline: 0;
+}
+
+#match-count {
+    margin-bottom: 12px;
+    font-size: 0.875rem;
+    color: var(--muted);
+}
+
+/* Offer summaries */
+#product-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 345px), 1fr));
+    gap: 16px;
+    list-style: none;
+}
+
+.product-card {
+    position: relative;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 18px 18px 12px;
     border: 1px solid var(--border-color);
     border-radius: 18px;
     background: var(--surface-color);
+    box-shadow: 0 2px 5px rgb(18 48 74 / 4%);
+    scroll-margin-block: 200px 160px;
 }
 
-table {
-    width: 100%;
-    border-collapse: collapse;
-    text-align: left;
+.product-card:has([aria-pressed="true"]) {
+    border-color: var(--accent-color);
 }
 
-th,
-td {
-    padding: 18px;
-    border-bottom: 1px solid var(--border-color);
-    white-space: nowrap;
+.product-heading,
+.product-actions {
+    justify-content: space-between;
 }
 
-th {
-    background: var(--surface-elevated);
-    color: var(--text-color);
-    font-size: 13px;
+.product-heading {
+    align-items: start;
+    margin-bottom: auto;
 }
 
-td {
-    font-size: 14px;
+.product-heading h2 {
+    font-size: 1.025rem;
+    letter-spacing: -0.015em;
+    line-height: 1.4;
 }
 
-tr:last-child td {
-    border-bottom: none;
-}
-
-.state {
-    padding: 40px 24px;
+.rate-type {
+    background: var(--background-color);
+    color: var(--muted);
+    border-radius: 7px;
+    padding: 4px 8px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    max-width: 45%;
     text-align: center;
-    color: var(--text-secondary);
+    flex: none;
 }
 
-.state strong {
-    display: block;
-    color: var(--text-color);
-    margin-bottom: 6px;
+.product-metrics {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 15px 0;
 }
 
-.spinner {
-    width: 26px;
-    height: 26px;
-    margin: 0 auto 14px;
-    border: 3px solid var(--border-color);
-    border-top-color: var(--secondary-color);
-    border-radius: 50%;
-    animation: spin 0.8s linear infinite;
+.product-metrics dt {
+    overflow-wrap: normal;
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-bottom: 2px;
 }
 
-@keyframes spin {
-    to {
-        transform: rotate(360deg);
+.product-metrics dd {
+    white-space: nowrap;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.7rem;
+}
+
+.product-metrics div:first-child dd {
+    color: var(--loan-ink);
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.product-actions {
+    gap: 6px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-color);
+}
+
+.product-actions [data-product] {
+    padding-inline: 0;
+}
+
+/* The detail button covers the card. Compare stays independently tappable. */
+.product-actions [data-product]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 18px;
+}
+
+.product-actions [data-product]:focus-visible::after {
+    outline: 2px solid var(--secondary-color);
+}
+
+.product-actions [data-product] i {
+    font-size: 0.75rem;
+}
+
+.product-actions .loan-compare {
+    position: relative;
+    color: var(--secondary-color);
+}
+
+.product-actions .loan-compare[aria-pressed="true"] {
+    color: var(--loan-ink);
+    background: var(--loan-highlight);
+}
+
+@media (hover: hover) {
+    .bank-page :is(a, [data-product], #clear-filters):hover {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+    .bank-page :is(summary, .loan-compare, #filter-toggle, [role="tab"][aria-selected="false"]):hover {
+        color: var(--loan-ink);
+        background: var(--loan-highlight);
     }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .spinner {
-        animation-duration: 3s;
+@media (max-width: 768px) {
+    .bank-page {
+        padding: 4px 16px 32px;
     }
-    .btn:hover {
-        transform: none;
+    .bank-page .back-banks {
+        margin-bottom: 0;
     }
-}
-
-/* THEME TRANSITIONS */
-
-html,
-body,
-.card,
-.navbar-demo,
-.table-wrapper,
-.toggle {
-    transition:
-        background-color 0.2s ease,
-        color 0.2s ease,
-        border-color 0.2s ease;
-}
-
-/* RESPONSIVE */
-
-@media (max-width: 650px) {
-    .navbar-links {
-        display: none;
+    #bank-hero {
+        padding: 16px 16px 2px;
     }
-
-    .navbar-actions {
+    #bank-hero::before {
+        width: 55%;
+        height: 75px;
+        opacity: 0.12;
+    }
+    .bank-profile {
+        gap: 13px;
+        padding-bottom: 10px;
+    }
+    .bank-profile .bank-card__badge {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+    }
+    .bank-facts dd {
+        text-align: right;
+    }
+    .product-bar {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+        padding: 12px 0 10px;
+        top: calc(var(--nav-top-height-mobile) + env(safe-area-inset-top));
+    }
+    .product-tabs {
+        width: 100%;
+    }
+    .product-tabs button {
+        padding-inline: 6px;
+    }
+    .product-tools {
         gap: 6px;
     }
-
-    .navbar-actions .btn {
-        padding: 10px 14px;
-        font-size: 12px;
+    .product-tools:has(#bank-rates[hidden] + #filter-toggle[hidden]) {
+        display: none;
     }
-
-    .hero {
-        padding: 30px 22px;
+    #filter-fields {
+        gap: 10px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-
-    .preview-container {
-        padding: 20px 16px;
+    #filter-fields label:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+    }
+    #product-list {
+        gap: 12px;
+    }
+    .product-card {
+        padding: 15px 15px 10px;
+    }
+    .product-metrics {
+        margin-block: 12px;
+    }
+    .product-metrics dd {
+        font-size: 0.9375rem;
     }
 }
 
-tr[data-loan-id] {
-    cursor: pointer;
-}
-tr[data-loan-id]:hover {
-    background: color-mix(in srgb, var(--secondary-color) 8%, transparent);
-}
-tr[data-loan-id].is-selected {
-    background: color-mix(in srgb, var(--accent-color) 16%, transparent);
-}
-tr[data-loan-id].is-selected td:first-child {
-    box-shadow: inset 4px 0 0 var(--accent-color);
+@media (max-width: 365px) {
+    .bank-page {
+        padding-inline: 10px;
+    }
+    .bank-page button {
+        padding-inline: 8px;
+        gap: 5px;
+    }
+    .product-tabs button {
+        font-size: 0.875rem;
+    }
+    .product-metrics {
+        gap: 6px;
+    }
+    .product-metrics dd {
+        font-size: 0.85rem;
+    }
+    .product-metrics div:first-child dd {
+        font-size: 1.05rem;
+    }
 }

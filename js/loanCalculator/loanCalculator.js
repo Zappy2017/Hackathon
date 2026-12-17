@@ -1,8 +1,11 @@
 import { getLoans } from "../api.js";
+import { showOfferLogos } from "../core/bankLogo.js";
+import { bindCompareButtons } from "../core/compare.js";
 import { categoryLabel, onLanguageChange, t } from "../core/i18n.js";
 import { formatAmount, formatBoolean, formatCount, formatMonths } from "../core/formatting.js";
-import { prepareLoans, rankLoans } from "./loanEngine.js";
-import { offerCard, renderDetails, syncCompareButtons } from "./loanResults.js";
+import { prepareLoans, rankLoans, loanScenario } from "./loanEngine.js";
+import { bindSimulator } from "../core/rateSimulator.js";
+import { costRateInfo, offerCard, renderDetails } from "./loanResults.js";
 
 const $ = (id) => document.getElementById(id);
 const form = $("loan-form");
@@ -14,8 +17,10 @@ const currency = $("loan-currency");
 const unit = $("loan-unit");
 const type = $("loan-type");
 const sort = $("loan-sort");
-const totalOption = sort.querySelector('option[value="total"]');
+const totalOption = $("loan-total-label");
 const more = $("more-offers");
+const list = $("ranked-offers");
+const syncCompareButtons = bindCompareButtons(list, "loan");
 const dialog = $("loan-details");
 const status = $("loan-api-status");
 const extraInputs = [...form.querySelectorAll(".loan-options input")];
@@ -78,6 +83,7 @@ function updateCurrency() {
 
 function readInput() {
     return {
+        priority: sort.querySelector("input:checked").value,
         amount: amount.valueAsNumber,
         months: Math.round(term.valueAsNumber * Number(unit.value)),
         currency: currency.value,
@@ -95,7 +101,9 @@ function readInput() {
 
 function renderCards() {
     const visible = expanded ? ranked : ranked.slice(0, 3);
-    $("ranked-offers").innerHTML = visible.map((offer, i) => offerCard(offer, i + 1)).join("");
+    list.innerHTML = visible.map((offer, i) => offerCard(offer, i + 1)).join("");
+    showOfferLogos(list);
+    list.querySelectorAll(".rate-simulator").forEach((panel, i) => bindSimulator(panel, visible[i], input, loanScenario));
     more.hidden = ranked.length <= 3;
     more.textContent = expanded ? t("finder.less") : t("finder.all", { count: ranked.length });
     more.setAttribute("aria-expanded", String(expanded));
@@ -119,12 +127,12 @@ function render() {
     if (amount.validity.valid) amountRange.setAttribute("aria-valuetext", formatAmount(input.amount, input.currency));
     if (term.validity.valid) termRange.setAttribute("aria-valuetext", formatMonths(input.months));
 
-    ranked = ready ? rankLoans(loans, input, sort.value) : [];
+    ranked = ready ? rankLoans(loans, input, input.priority) : [];
     $("loan-offer-count").textContent = ready
         ? `${formatCount("finder.count", ranked.length)} (${input.currency})`
         : t("finder.results");
     const onlyIllustrations = !hasScheduledTotals() && ranked.some((offer) => offer.nominalTotal !== null);
-    totalOption.textContent = t(onlyIllustrations ? "finder.nominalSort" : "finder.total");
+    totalOption.textContent = t(onlyIllustrations ? "finder.preferNominal" : "finder.preferTotal");
     sort.disabled = !ranked.length;
     status.textContent = "";
     if (state === "loading") status.textContent = t("calculator.loadingStatus");
@@ -138,7 +146,9 @@ function render() {
 function openDetails(id) {
     const index = ranked.findIndex((offer) => offer.loan.id === id);
     if (index === -1) return;
-    renderDetails(ranked[index], input, index + 1, sort.value, hasScheduledTotals());
+    renderDetails(ranked[index], input, index + 1, input.priority, hasScheduledTotals());
+    bindSimulator(dialog.querySelector(".rate-simulator"), ranked[index], input, loanScenario,
+        list.children[index].querySelector(".rate-simulator"));
     dialog.dataset.loanId = id;
     if (!dialog.open) dialog.showModal();
     dialog.scrollTop = 0;
@@ -203,6 +213,7 @@ $("reset-filters").addEventListener("click", () => {
     expanded = false;
     render();
 });
+$("cost-priority").insertAdjacentHTML("beforeend", costRateInfo("priority"));
 sort.addEventListener("change", render);
 more.addEventListener("click", () => {
     expanded = !expanded;
@@ -217,17 +228,10 @@ dialog.addEventListener("click", (event) => {
     if (event.clientX < box.left || event.clientX > box.right ||
         event.clientY < box.top || event.clientY > box.bottom) dialog.close();
 });
-document.querySelector(".loan-results").addEventListener("click", (event) => {
-    const button = event.target.closest("button");
-    if (!button) return;
-    if (button.dataset.openLoan) openDetails(button.dataset.openLoan);
-    const id = button.dataset.compareLoan;
-    if (!id) return;
-    if (button.getAttribute("aria-pressed") === "true") window.removeFromCompare(id);
-    else window.addToCompare(id);
+list.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-open-loan]");
+    if (button) openDetails(button.dataset.openLoan);
 });
-window.addEventListener("compare:change", syncCompareButtons);
-window.addEventListener("storage", syncCompareButtons);
 onLanguageChange(() => {
     localizeFilters();
     render();

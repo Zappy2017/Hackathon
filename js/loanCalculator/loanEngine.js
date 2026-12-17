@@ -40,6 +40,37 @@ export function payment(principal, annualRate, months) {
     return principal * rate / -Math.expm1(-months * Math.log1p(rate));
 }
 
+// Only the principal-and-interest portion amortizes the debt. Monthly fees
+// stay outside the balance and are added back to the new installment.
+function remainingBalance(amount, rate, months, elapsed) {
+    if (!elapsed) return amount;
+    return payment(amount, rate, months) / payment(1, rate, months - elapsed);
+}
+
+export function loanScenario(offer, input) {
+    const { loan, initial } = offer;
+    const { fixedMonths, nextRate, nextFixed, fees, irregular, ambiguous } = loan.conditions;
+    if (irregular || ambiguous) return null;
+    const { months, amount } = input;
+    const rate = loan.nominalInterestRate;
+    const recurring = fees.monthly + (input.monthly ?? 0);
+    return {
+        type: "loan", rate, initial, fixedMonths, nextRate, nextFixed,
+        project(points, elapsed = fixedMonths) {
+            if (fixedMonths !== 0 && fixedMonths !== null) elapsed = fixedMonths;
+            if (!Number.isInteger(elapsed) || elapsed < 0 || elapsed >= months ||
+                !Number.isFinite(points) || points < 0) return null;
+            const balance = remainingBalance(amount, rate, months, elapsed);
+            const remaining = months - elapsed;
+            const baseRate = nextRate ?? rate;
+            const base = payment(balance, baseRate, remaining) + recurring;
+            const newRate = baseRate + (nextFixed ? 0 : points);
+            const value = payment(balance, newRate, remaining) + recurring;
+            return { balance, remaining, baseRate, base, newRate, value, extra: (value - base) * remaining };
+        },
+    };
+}
+
 // Re-amortize the outstanding balance when the introductory period ends.
 // Never use the published total cost rate as an interest rate.
 export function estimate(loan, input) {
@@ -61,8 +92,7 @@ export function estimate(loan, input) {
     let balance = null;
     let stressed = null;
     if (changes && !irregular && !ambiguous) {
-        // Present value of remaining installments at the original rate.
-        balance = (initial - recurring) / payment(1, rate, months - fixed);
+        balance = remainingBalance(amount, rate, months, fixed);
         if (nextRate !== null) {
             later = payment(balance, nextRate, months - fixed) + recurring;
             if (!nextFixed) stressed = payment(balance, nextRate + 2, months - fixed) + recurring;

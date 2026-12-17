@@ -1,4 +1,6 @@
 import { categoryLabel, t } from "../core/i18n.js";
+import { offerBank } from "../core/bankLogo.js";
+import { rateSimulator } from "../core/rateSimulator.js";
 import { escapeHTML as esc, getSafeURL } from "../core/helpers.js";
 import {
     formatAmount, formatBoolean, formatDate, formatMonths, formatNumber, formatPercentage,
@@ -7,19 +9,13 @@ import {
 const money = (amount, currency) => amount == null ? "—" : formatAmount(amount, currency, 2);
 const rate = (percent) => percent == null ? "—" : `${formatNumber(percent, 0, 4)}%`;
 
-export function syncCompareButtons() {
-    let selected = [];
-    try {
-        const ids = JSON.parse(localStorage.getItem("compareLoanIds"));
-        if (Array.isArray(ids)) selected = ids.map(String);
-    } catch {
-        // The shared comparison control handles storage errors.
-    }
-    document.querySelectorAll("[data-compare-loan]").forEach((button) => {
-        const active = selected.includes(button.dataset.compareLoan);
-        button.setAttribute("aria-pressed", String(active));
-        button.textContent = t(active ? "finder.remove" : "nav.compare");
-    });
+export function costRateInfo(location) {
+    const id = `cost-help-${location}`;
+    return `<button type="button" class="cost-info" popovertarget="${id}" aria-describedby="${id}"
+                data-i18n-aria-label="loan.costQuestion" aria-label="${esc(t("loan.costQuestion"))}">
+                <span aria-hidden="true">i</span>
+            </button>
+            <span id="${id}" class="cost-explanation" popover data-i18n="loan.costExplanation">${esc(t("loan.costExplanation"))}</span>`;
 }
 
 function compareButton(id) {
@@ -44,16 +40,13 @@ export function offerCard(offer, rank) {
     const status = warning ? conditionLabel(warning, loan) : categoryLabel(loan.interesetRateTypeDescription);
     return `
         <li class="offer-card${rank === 1 ? " leading" : ""}">
-            <div class="offer-bank">
-                <span class="offer-rank">${rank}</span>
-                <h3>${esc(loan.bankDescription || t("common.bank"))}</h3>
-            </div>
+            ${offerBank(rank, loan.bankDescription || t("common.bank"))}
             <div class="offer-payment">
                 <strong>${money(initial, loan.currency)}</strong>
                 <span>${initial === null ? t("finder.unknownPayment") : t("finder.startMonthly")}</span>
             </div>
             <div class="offer-numbers">
-                <span>${t("finder.costRate")} <b>${rate(loan.totalCostRate)}</b></span>
+                <span>${t("finder.costRate")} <b>${rate(loan.totalCostRate)}</b>${costRateInfo(rank)}</span>
                 <span>${t(totalKey(offer), { rate: rate(loan.nominalInterestRate) })}
                     <b>${money(total ?? nominalTotal, loan.currency)}</b></span>
             </div>
@@ -61,6 +54,7 @@ export function offerCard(offer, rank) {
                 <i class="fa-solid ${warning ? "fa-circle-info" : "fa-lock"}" aria-hidden="true"></i>
                 ${esc(status)}
             </p>` : ""}
+            ${rateSimulator()}
             <div class="offer-actions">
                 <button type="button" class="loan-action" data-open-loan="${esc(loan.id)}" aria-haspopup="dialog">
                     ${t("finder.details")} <i class="fa-solid fa-angle-right" aria-hidden="true"></i>
@@ -71,11 +65,12 @@ export function offerCard(offer, rank) {
 }
 
 function row(key, value, params) {
-    return `<div><dt>${t(key, params)}</dt><dd>${esc(value || t("common.noData"))}</dd></div>`;
+    const info = key === "loan.totalCost" ? costRateInfo("detail") : "";
+    return `<div><dt>${t(key, params)}${info}</dt><dd>${esc(value || t("common.noData"))}</dd></div>`;
 }
 
 export function renderDetails(offer, input, rank, sort, hasScheduledTotals) {
-    const { loan, initial, fixed, later, balance, stressed, totalFees, total, interest, share, review, flags } = offer;
+    const { loan, initial, fixed, later, balance, totalFees, total, interest, share, review, flags } = offer;
     const { conditions } = loan;
     const { fees, nextRate } = conditions;
     const cash = (amount) => money(amount, loan.currency);
@@ -97,13 +92,13 @@ export function renderDetails(offer, input, rank, sort, hasScheduledTotals) {
     if (balance !== null) schedule.push(row("finder.balance", cash(balance)));
     if (nextRate !== null && fixed < input.months && !conditions.irregular) schedule.push(row("finder.nextRate", rate(nextRate)));
     if (later !== null) schedule.push(row("finder.later", cash(later)));
-    if (stressed !== null) schedule.push(row("finder.stress", cash(stressed)));
     if (conditions.validUntil) schedule.push(row("finder.expiry", formatDate(conditions.validUntil)));
 
     document.getElementById("detail-title").textContent = loan.bankDescription || t("common.bank");
     document.getElementById("detail-body").innerHTML = `
         <p class="detail-product">${esc(categoryLabel(loan.loanTypeDescription))} · #${esc(loan.id)}<br> ${cash(input.amount)} · ${formatMonths(input.months)}</p>
         <p class="detail-reason">${rankText}</p>
+        ${rateSimulator()}
         ${reasons.length ? `<ul class="detail-notes">${reasons.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>` : ""}
         <h3>${t("finder.conditions")}</h3>
         <dl>

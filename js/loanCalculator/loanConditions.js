@@ -1,56 +1,4 @@
-// Only parse explicit statements. Index margins, floors, coverage percentages
-// and promotional dates are not interest rates or installment counts.
-const yearWords = { една: 1, две: 2, три: 3, четири: 4, пет: 5, десет: 10 };
-const period = /(?:првите|првата|по(?:сле)?|first|after|fixed for|фиксна(?: каматна стапка| камата)? (?:за|во)|период на примена на фиксна каматна стапка\s*[-:])\s*(\d{1,3}|една|две|три|четири|пет|десет)(?:-?та)?\s*(год|мес|м\.|year|month)/gu;
-const parenthesized = /фиксна (?:камата|каматна стапка)\s*\((\d+)\s*(год|мес)/u;
-const variable = /варијабил|променлив|variable|floating/;
-const decimal = (text) => Number(text.replace(",", "."));
-
-function fixedDuration(match) {
-    const count = yearWords[match[1]] ?? Number(match[1]);
-    return count * (/год|year/.test(match[2]) ? 12 : 1);
-}
-
-function readSchedule(text, rateType, nominal) {
-    const periods = new Set([...text.matchAll(period)].map(fixedDuration));
-    const inBrackets = text.match(parenthesized);
-    if (inBrackets) periods.add(fixedDuration(inBrackets));
-
-    const combined = /комбиниран|combined|mixed/.test(rateType);
-    const fixed = /фиксна|fixed/.test(rateType);
-    const variableOnly = variable.test(rateType);
-    const initialMonths = periods.size === 1 ? [...periods][0] : null;
-    const changes = combined || (initialMonths && !variableOnly);
-    const fixedMonths = changes ? initialMonths : fixed ? Infinity : 0;
-
-    // A percentage directly after the fixed term, or expressly called the
-    // variable rate. Never turn "EURIBOR + 2.5%" into a 2.5% rate.
-    const afterTerm = /(?:години|година|месеци|год\.|м\.|years?|months?)\s*[,;.]?\s*(?:односно|и|потоа|then|and|followed by)?\s*(\d{1,2}(?:[.,]\d{1,4})?)\s*%/gu;
-    const laterRate = /(?:варијабилна|променлива|variable)(?: каматна)?(?: стапка| rate)?\s*[:\-]?\s*(\d{1,2}(?:[.,]\d{1,4})?)\s*%/gu;
-    const beforeVariable = /(\d{1,2}(?:[.,]\d{1,4})?)\s*%\s*(?:променлива|варијабилна|variable)/gu;
-    const rates = new Set();
-    for (const pattern of [afterTerm, laterRate, beforeVariable]) {
-        for (const match of text.matchAll(pattern)) {
-            if (pattern === beforeVariable && /(?:[+\d.,]|минимум|мин\.|не пониска од|floor)\s*$/.test(text.slice(0, match.index))) continue;
-            const tail = text.slice(match.index + match[0].length);
-            if (/^\s*(?:\+|грант|учество|провизија|fee|commission|insurance)/.test(tail)) continue;
-            rates.add(decimal(match[1]));
-        }
-    }
-    const statedFixed = [...text.matchAll(/(\d+(?:[.,]\d+)?)\s*%\s*[-–]?\s*(?:фиксна|fixed)/gu)];
-    const conflicting = statedFixed.length && Math.abs(decimal(statedFixed[0][1]) - nominal) > 0.005;
-    const alternatives = /(?:или| or )[^.%]{0,55}\d+(?:[.,]\d+)?\s*%|од\s*\d+[.,]?\d*\s*%\s*до\s*\d|односно.+или/.test(text);
-    const ambiguous = periods.size > 1 || rates.size > 1 || Boolean(conflicting) || alternatives ||
-        (fixed && !initialMonths && /променлива|варијабилна|variable rate/.test(text)) ||
-        (!fixed && !variableOnly && !combined && !initialMonths);
-
-    return {
-        fixedMonths,
-        ambiguous,
-        nextRate: changes && rates.size === 1 && !ambiguous ? [...rates][0] : null,
-        nextFixed: Boolean(fixed && initialMonths && statedFixed.length === 2 && !variable.test(text)),
-    };
-}
+import { readSchedule } from "../core/rateSchedule.js";
 
 const money = /(\d{1,3}(?:[. ]\d{3})+|\d+)(?:[,.](\d{1,2}))?\s*(мкд|денари|ден\.?|mkd|еур|eur|усд|usd)/gu;
 const feeNames = /апликативен трошок|административен (?:трошок|надомест)|трошок за (?:апликација|проверка(?: во македонското кредитно биро)?)|надомест за (?:обработка|одобрување)|месечен надомест|(?:application|administrative|processing|monthly|upfront) fee/gu;
@@ -90,9 +38,7 @@ function readFees(text, currency) {
 
 export function parseConditions(loan) {
     const text = String(loan.additionalData ?? "").toLowerCase().replace(/\s+/g, " ").trim();
-    // „Непроменлива“ means unchanged and contains the full word for variable.
-    const rateText = text.replace(/непроменлива/g, "фиксна");
-    const schedule = readSchedule(rateText, loan.interesetRateTypeDescription.toLowerCase(), loan.nominalInterestRate);
+    const schedule = readSchedule(text, loan.interesetRateTypeDescription, loan.nominalInterestRate);
     const fees = readFees(text, loan.currency);
     const flags = [];
     const review = [];
