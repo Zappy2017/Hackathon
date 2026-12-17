@@ -1,4 +1,5 @@
 import { getDeposits } from "../api.js";
+import { createComparePill } from "../core/compare.js";
 import { categoryLabel, onLanguageChange, t } from "../core/i18n.js";
 import { formatAmount, formatCount, formatMonths } from "../core/formatting.js";
 import { depositRows, depositTerms, prepareDeposits, rankDeposits } from "./depositEngine.js";
@@ -27,6 +28,15 @@ let ranked = [];
 let expanded = false;
 let input;
 let openIds = [];
+
+const renderComparePill = createComparePill({
+    type: "deposit",
+    onCompare: () => openDetails([...selected]),
+    onClear() {
+        selected.clear();
+        syncSelection();
+    },
+});
 
 function options(select, values, label, any = false) {
     const previous = select.value;
@@ -77,9 +87,7 @@ function syncSelection() {
         button.disabled = !active && selected.size === 2;
         button.textContent = t(active ? "finder.remove" : "nav.compare");
     });
-    $("deposit-selection").hidden = !selected.size;
-    $("selection-count").textContent = t("deposit.selected", { count: selected.size });
-    $("compare-deposits").disabled = selected.size !== 2;
+    renderComparePill([...selected].map((id) => deposits.find((d) => d.id === id)));
 }
 
 function renderCards() {
@@ -205,11 +213,6 @@ list.addEventListener("click", (event) => {
     else if (selected.size < 2) selected.add(id);
     syncSelection();
 });
-$("clear-deposits").addEventListener("click", () => {
-    selected.clear();
-    syncSelection();
-});
-$("compare-deposits").addEventListener("click", () => openDetails([...selected]));
 $("close-details").addEventListener("click", () => dialog.close());
 dialog.addEventListener("click", (event) => {
     if (event.target !== dialog) return;

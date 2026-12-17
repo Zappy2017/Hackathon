@@ -282,7 +282,7 @@
     "deposit.listed": "Base rate",
     "deposit.confirm": "Ask the bank",
     "deposit.compare": "Compare deposits",
-    "deposit.selected": "{count} of 2 selected",
+    "deposit.pickAnother": "Pick another deposit",
     "deposit.invalid": "Enter a positive amount and a tax rate from 0% to 100%.",
     "deposit.priority": "Standard fixed rates appear first.",
     "deposit.order": "The earnings sort lists standard fixed rates first, then variable, stepped or conditional offers. Each is ordered by estimated net earnings.",
