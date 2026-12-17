@@ -5,15 +5,8 @@ const components = {
         <nav class="navbar">
             <div class="nav-top">
                 <a href="index.html" class="nav-logo" aria-label="Home">
-                    <!-- Replace with your logo file -->
-                    <img src="assets/icons/logo.png" alt="" class="nav-logo-img" width="32" height="32">
                     <span class="nav-logo-text">Sporedi+</span>
                 </a>
-
-                <form class="nav-search" role="search" action="search.html" method="get">
-                    <i class="fa-solid fa-magnifying-glass"></i>
-                    <input type="search" name="q" placeholder="Search banks..." aria-label="Search" autocomplete="off">
-                </form>
             </div>
 
             <div class="link-container">
@@ -28,7 +21,6 @@ const components = {
         <footer class="site-footer">
             <div class="footer-content">
                 <a href="index.html" class="footer-logo">
-                    <img src="assets/icons/logo.png" alt="" width="28" height="28">
                     <span>Sporedi<span class="footer-plus">+</span></span>
                 </a>
 

@@ -1,15 +1,11 @@
-- Remove navbar search
-- Add padding to main on mobile
-- Remove logo icon
 - Banks page cards redesign
 - Compare banks search and filter by bank or category
 - Refactor js functions into components
 - Placeholder icon in pick another loan
-- Languages translations
 - Filters in inspect banks page
 - Bank details formatting
-- No footer in inspect
 - ios 26, sdk 16, samsung a56
 
 - Glavna stapka e stapka na vkupni trosoci
 - Da se implementira dodatni informacii
+- Slider kaj calculatori da se podobri
