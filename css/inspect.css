@@ -155,6 +155,25 @@ body:has(.compare-pill:not([hidden])) .bank-page {
     font-weight: 500;
 }
 
+.bank-facts dd.email-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    white-space: normal;
+}
+
+.email-pill {
+    padding: 4px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    background: var(--loan-highlight);
+    color: var(--loan-ink);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
 /* Switching products and narrowing the results */
 .product-bar {
     padding: 18px 0 16px;
@@ -394,7 +413,8 @@ body:has(.compare-pill:not([hidden])) .bank-page {
         text-decoration: underline;
         text-underline-offset: 3px;
     }
-    .bank-page :is(summary, .loan-compare, #filter-toggle, [role="tab"][aria-selected="false"]):hover {
+    .bank-page
+        :is(summary, .loan-compare, #filter-toggle, [role="tab"][aria-selected="false"]):hover {
         color: var(--loan-ink);
         background: var(--loan-highlight);
     }

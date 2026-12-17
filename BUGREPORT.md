@@ -1,11 +1,3 @@
-- Banks page cards redesign
-- Compare banks search and filter by bank or category
-- Refactor js functions into components
-- Placeholder icon in pick another loan
-- Filters in inspect banks page
-- Bank details formatting
 - ios 26, sdk 16, samsung a56
 
-- Glavna stapka e stapka na vkupni trosoci
-- Da se implementira dodatni informacii
-- Slider kaj calculatori da se podobri
+- Kalkulatori da vlecat filtri od api

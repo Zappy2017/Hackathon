@@ -631,6 +631,24 @@ body {
         padding-inline: 9px;
         font-size: 0.78rem;
     }
+
+    .bank-facts dt:has(+ dd.email-pills),
+    .bank-facts dd.email-pills {
+        grid-column: 1 / -1;
+    }
+    .bank-facts dt:has(+ dd.email-pills) {
+        margin-bottom: -6px;
+    }
+    .bank-facts dd.email-pills {
+        justify-content: flex-start;
+        gap: 4px;
+        text-align: left;
+    }
+    .email-pill {
+        padding: 2px 9px;
+        font-size: 0.75rem;
+        line-height: 1.35;
+    }
 }
 
 @media (max-width: 420px) {
