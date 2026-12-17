@@ -656,7 +656,7 @@ body {
 
 .site-footer {
     margin-top: 60px;
-    padding: 28px max(20px, calc((100% - var(--max-width)) / 2)) 16px;
+    padding: 28px max(20px, calc((100% - var(--max-width)) / 2) + 20px) 16px;
     background: var(--footer-background);
     color: var(--footer-text);
 }
