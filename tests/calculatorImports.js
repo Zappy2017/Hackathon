@@ -1,4 +1,4 @@
-// Run with node --experimental-vm-modules tests/calculatorImports.mjs
+// Run with node --experimental-vm-modules tests/calculatorImports.js
 // Link the page modules without running browser code or calling the bank API.
 // Engine tests alone won't catch a missing export that prevents page startup.
 import { readFileSync } from "node:fs";
