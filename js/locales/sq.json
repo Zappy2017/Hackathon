@@ -113,6 +113,8 @@
     "compare.limit": "Mund të krahasoni vetëm dy kredi njëkohësisht.",
     "compare.label": "KREDITË / KRAHASIMI",
     "compare.title": "Krahasimi i kredive",
+    "compare.filters": "Filtrat",
+    "compare.hideFilters": "Fshih filtrat",
     "compare.intro": "Krahasoni kushtet, normat e interesit dhe kostot e dy kredive.",
     "compare.loading": "Po ngarkohen të dhënat…",
     "compare.select": "Zgjidhni dy kredi",

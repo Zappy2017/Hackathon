@@ -36,19 +36,24 @@ async function getBanksFull() {
 }
 
 export function renderEmptyState(containers, reason, isDeposit) {
+    const pickerOnly = reason === "select" && !window.location.search;
+    containers.products.parentElement.classList.toggle("comparison-card--picker", pickerOnly);
     containers.products.innerHTML = `
-        <div class="comparison-empty">
-            <i aria-hidden="true"></i>
-            <h2></h2>
-            <p></p>
+        ${pickerOnly
+            ? `<div class="loan-picker" aria-live="polite"></div>`
+            : `<div class="comparison-empty">
+                <i aria-hidden="true"></i>
+                <h2></h2>
+                <p></p>
 
-            <div class="loan-picker" aria-live="polite"></div>
+                <div class="loan-picker" aria-live="polite"></div>
 
-            <a href="index.html" class="back-link">
-                <i class="fa-solid fa-arrow-left"></i>
-                <span data-i18n="common.back">${t("common.back")}</span>
-            </a>
-        </div>
+                <a href="index.html" class="back-link">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span data-i18n="common.back">${t("common.back")}</span>
+                </a>
+            </div>`
+        }
     `;
 
     containers.summary.innerHTML = "";
@@ -57,15 +62,17 @@ export function renderEmptyState(containers, reason, isDeposit) {
     containers.disclaimer.innerHTML = "";
     containers.footer.innerHTML = "";
 
-    const empty = containers.products.querySelector(".comparison-empty");
     const initial = isDeposit ? "deposits" : "loans";
-    renderPicker(empty.querySelector(".loan-picker"), initial, (active) => {
+    renderPicker(containers.products.querySelector(".loan-picker"), initial, (active) => {
         const deposits = active === "deposits";
         const state = active === initial ? reason : "select";
         const error = state === "missing" || state === "loadError";
         const label = (key) => deposits ? depositLabels()[key] : t(`compare.${key}`);
 
         renderHeading(deposits);
+        if (pickerOnly) return;
+
+        const empty = containers.products.querySelector(".comparison-empty");
         empty.querySelector("i").className = error
             ? "fa-solid fa-triangle-exclamation"
             : "fa-solid fa-scale-balanced";
@@ -173,17 +180,19 @@ function renderFilters(form, key) {
     const state = filterState[key];
 
     form.innerHTML =
-        FILTERS[key]
-            .map(
-                ({ param, label }) => `
+        `<div class="filter-fields">${
+            FILTERS[key]
+                .map(
+                    ({ param, label }) => `
                 <label class="filter">
                     <span>${t(label)}</span>
                     <select name="${param}">
                         <option value="">${t("finder.any")}</option>
                     </select>
                 </label>`
-            )
-            .join("") +
+                )
+                .join("")
+        }</div>` +
         `<button type="submit" class="filter-search">
             <i class="fa-solid fa-filter" aria-hidden="true"></i>
             <span>${t("nav.search")}</span>
@@ -247,23 +256,43 @@ const TABLES = {
     },
 };
 
+let filtersExpanded = window.matchMedia("(min-width: 651px)").matches;
+
 function renderPicker(target, active, onToggle) {
     target.innerHTML = `
-        <div class="table-toggle" role="group">
+        <div class="table-toggle" role="group" aria-label="${t("compare.title")}">
             ${Object.keys(TABLES)
-                .map((key) => `<button type="button" data-table="${key}"></button>`)
+                .map((key) => `<button type="button" data-table="${key}" aria-pressed="false"></button>`)
                 .join("")}
         </div>
-        <form class="filters"></form>
+        <button class="filters-toggle" type="button" aria-controls="comparison-filters">
+            <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+            <span></span>
+            <i class="fa-solid fa-chevron-down filters-toggle-icon" aria-hidden="true"></i>
+        </button>
+        <form class="filters" id="comparison-filters"></form>
         <div class="table-view"></div>
     `;
 
     const toggle = target.querySelector(".table-toggle");
     const buttons = toggle.querySelectorAll("button");
+    const filtersToggle = target.querySelector(".filters-toggle");
     const form = target.querySelector(".filters");
+
+    const updateFiltersToggle = () => {
+        filtersToggle.setAttribute("aria-expanded", String(filtersExpanded));
+        filtersToggle.querySelector("span").textContent = t(
+            filtersExpanded ? "compare.hideFilters" : "compare.filters"
+        );
+        form.classList.toggle("is-collapsed", !filtersExpanded);
+    };
 
     const updateToggle = () => {
         onToggle(active);
+        toggle.setAttribute(
+            "aria-label",
+            t(active === "deposits" ? "deposit.compare" : "compare.title")
+        );
         buttons.forEach((button) => {
             const key = button.dataset.table;
             button.textContent = t(TABLES[key].label);
@@ -286,6 +315,7 @@ function renderPicker(target, active, onToggle) {
     const show = () => {
         updateToggle();
         renderFilters(form, active);
+        updateFiltersToggle();
         return showTable();
     };
 
@@ -297,6 +327,11 @@ function renderPicker(target, active, onToggle) {
         });
     });
 
+    filtersToggle.addEventListener("click", () => {
+        filtersExpanded = !filtersExpanded;
+        updateFiltersToggle();
+    });
+
     form.addEventListener("submit", (event) => {
         event.preventDefault();
         showTable();
@@ -306,6 +341,7 @@ function renderPicker(target, active, onToggle) {
         if (!toggle.isConnected) return;
         updateToggle();
         renderFilters(form, active);
+        updateFiltersToggle();
     });
 
     return show();

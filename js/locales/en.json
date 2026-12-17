@@ -113,6 +113,8 @@
     "compare.limit": "You can compare two loans at a time.",
     "compare.label": "LOANS / COMPARISON",
     "compare.title": "Loan comparison",
+    "compare.filters": "Filters",
+    "compare.hideFilters": "Hide filters",
     "compare.intro": "Compare the terms, interest rates and costs of two loans.",
     "compare.loading": "Loading data…",
     "compare.select": "Select two loans",
