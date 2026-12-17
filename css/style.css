@@ -731,3 +731,9 @@ body {
         transition: none;
     }
 }
+
+@media (prefers-color-scheme: dark) {
+    .btn-primary {
+        color: #0b1220;
+    }
+}
