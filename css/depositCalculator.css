@@ -31,15 +31,6 @@
     cursor: default;
 }
 
-#deposit-selection {
-    padding-left: 16px;
-    font-size: 0.875rem;
-}
-
-#deposit-selection button {
-    min-height: 44px;
-}
-
 .deposit-pair {
     width: 100%;
     table-layout: fixed;

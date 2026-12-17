@@ -282,7 +282,7 @@
     "deposit.listed": "Norma bazë",
     "deposit.confirm": "Pyetni bankën",
     "deposit.compare": "Krahaso depozitat",
-    "deposit.selected": "Zgjedhur {count} nga 2",
+    "deposit.pickAnother": "Zgjidhni edhe një depozitë",
     "deposit.invalid": "Vendosni një shumë pozitive dhe një normë tatimore nga 0% deri në 100%.",
     "deposit.priority": "Normat fikse standarde shfaqen të parat.",
     "deposit.order": "Sipas fitimit, fillimisht shfaqen ofertat standarde me normë fikse, pastaj ato me normë të ndryshueshme, të shkallëzuar ose me kushte të veçanta. Renditja bëhet sipas fitimit neto të vlerësuar.",

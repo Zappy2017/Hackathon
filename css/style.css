@@ -736,19 +736,39 @@ body {
 @media (max-width: 480px) {
     .compare-pill {
         gap: 4px;
+        padding: 6px;
+    }
+    .compare-pill-item {
+        gap: 4px;
+        padding-inline: 2px;
+    }
+    .compare-pill-item + .compare-pill-item {
+        padding-left: 6px;
     }
     .compare-pill-info {
-        max-width: 64px;
+        width: 64px;
     }
     .compare-pill-logo {
         width: 24px;
         height: 24px;
     }
     .compare-pill-go {
-        padding: 0 10px;
+        padding: 0 8px;
+        font-size: 0.875rem;
     }
     .compare-pill-close {
         width: 32px;
+    }
+}
+
+@media (max-width: 360px) {
+    .compare-pill-logo {
+        width: 20px;
+        height: 20px;
+    }
+    .compare-pill-go {
+        padding: 0 6px;
+        font-size: 0.8125rem;
     }
 }
 
