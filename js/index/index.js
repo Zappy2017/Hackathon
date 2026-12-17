@@ -1,4 +1,5 @@
 import { getBanks, getBankById } from "../api.js";
+import { onLanguageChange, t } from "../core/i18n.js";
 
 const container = document.getElementById("banks-container");
 const actions = document.querySelector(".container");
@@ -95,7 +96,6 @@ function loadLogos(banks) {
 
 function bankCard(bank) {
     const website = safeUrl(bank.baseUrl);
-    const nameUrl = safeUrl(bank.url);
     const name = escapeHtml(bank.description);
     return `
         <article class="bank-card" data-search="${escapeHtml(
@@ -116,20 +116,20 @@ function bankCard(bank) {
             <dl class="bank-card__meta">
                 <div>
                     <dt>BIC</dt>
-                    <dd>${hasBic(bank.bic) ? escapeHtml(bank.bic) : "Not available"}</dd>
+                    <dd>${hasBic(bank.bic) ? escapeHtml(bank.bic) : t("common.noData")}</dd>
                 </div>
                 <div>
-                    <dt>Bank ID</dt>
+                    <dt>${t("bank.id")}</dt>
                     <dd>${escapeHtml(bank.bankId)}</dd>
                 </div>
             </dl>
 
             <footer class="bank-card__actions">
-                ${linkButton(bank.depositUrl, "fa-piggy-bank", "Deposit rates")}
-                ${linkButton(bank.loanUrl, "fa-hand-holding-dollar", "Loan rates", "bank-link--loan")}
+                ${linkButton(bank.depositUrl, "fa-piggy-bank", t("bank.depositRates"))}
+                ${linkButton(bank.loanUrl, "fa-hand-holding-dollar", t("bank.loanRates"), "bank-link--loan")}
                 ${
                     website
-                        ? `<a class="bank-card__site" href="${escapeHtml(website)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${escapeHtml(bank.shortName)} website">
+                        ? `<a class="bank-card__site" href="${escapeHtml(website)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(t("bank.openWebsite", { bank: bank.shortName }))}">
                             <i class="fa-solid fa-arrow-up-right-from-square"></i>
                         </a>`
                         : ""
@@ -140,7 +140,7 @@ function bankCard(bank) {
 
 function renderBanks(banks) {
     if (!banks.length) {
-        container.innerHTML = `<p class="banks-empty">No banks match your search. Try a different name or BIC.</p>`;
+        container.innerHTML = `<p class="banks-empty">${t("bank.noMatches")}</p>`;
         return;
     }
     container.innerHTML = `<div class="banks-grid">${banks.map(bankCard).join("")}</div>`;
@@ -152,14 +152,16 @@ function renderSearch(onInput) {
     const wrap = document.createElement("div");
     wrap.className = "banks-toolbar";
     wrap.innerHTML = `
-        <h1 class="banks-title">Banks</h1>
+        <h1 class="banks-title" data-i18n="nav.banks">${t("nav.banks")}</h1>
         <label class="banks-search">
             <i class="fa-solid fa-magnifying-glass"></i>
-            <input type="search" placeholder="Search by name or BIC" aria-label="Search banks" />
+            <input type="search" data-i18n-placeholder="bank.filter" placeholder="${t("bank.filter")}"
+                   data-i18n-aria-label="nav.search" aria-label="${t("nav.search")}" />
         </label>`;
-    wrap.querySelector("input").addEventListener("input", (e) =>
-        onInput(e.target.value.trim().toLowerCase()),
-    );
+    const input = wrap.querySelector("input");
+    const refresh = () => onInput(input.value.trim().toLowerCase());
+    input.addEventListener("input", refresh);
+    onLanguageChange(refresh);
     actions.prepend(wrap);
 }
 
@@ -190,7 +192,7 @@ async function normalizeBanks(result) {
 }
 
 async function init() {
-    container.innerHTML = `<p class="banks-empty" role="status">Loading banks…</p>`;
+    container.innerHTML = `<p class="banks-empty" role="status" data-i18n="bank.loading">${t("bank.loading")}</p>`;
     try {
         const all = (await normalizeBanks(await getBanks())).filter(
             (b) => b.isActive,
@@ -208,7 +210,7 @@ async function init() {
         loadLogos(all); // not awaited, so the page is interactive immediately
     } catch (err) {
         console.error(err);
-        container.innerHTML = `<p class="banks-empty" role="alert">Couldn't load banks. Check your connection and reload the page.</p>`;
+        container.innerHTML = `<p class="banks-empty" role="alert" data-i18n="bank.error">${t("bank.error")}</p>`;
     }
 }
 

@@ -1,4 +1,11 @@
 import { getLoans } from "../api.js";
+import { categoryLabel, getLocale, onLanguageChange, t } from "../core/i18n.js";
+import {
+    formatAmount,
+    formatCount,
+    formatMonths,
+    formatPercentage,
+} from "../core/formatting.js";
 
 const form = document.getElementById("loan-form");
 const amountInput = document.getElementById("loan-amount");
@@ -13,20 +20,17 @@ const retryButton = document.getElementById("loan-api-retry");
 const error = document.getElementById("loan-error");
 const amountRange = document.getElementById("loan-amount-range");
 const yearsRange = document.getElementById("loan-years-range");
-const money = new Intl.NumberFormat("de-DE", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-});
-const percent = new Intl.NumberFormat("de-DE", {
-    maximumFractionDigits: 2,
-});
 
 let loans = [];
 let eligibleLoans = [];
-let loansLoaded = false;
+let loanStatus = "loading";
 
-const formatMoney = (value) => `${money.format(value)} ден.`;
-const formatPercent = (value) => `${percent.format(value)}%`;
+const formatMoney = (value) => formatAmount(value, t("common.mkd"), 2);
+
+function renderRangeLimits() {
+    document.getElementById("loan-min-amount").textContent = formatAmount(amountRange.min, t("common.mkd"));
+    document.getElementById("loan-max-amount").textContent = formatAmount(amountRange.max, t("common.mkd"));
+}
 
 function readNumber(input) {
     return input.value === "" ? NaN : Number(input.value);
@@ -69,12 +73,14 @@ function showOfferDetails(loan) {
 
     const term = document.createElement("span");
     const totalCost = Number(loan.totalCostRate);
-    term.textContent =
-        `Номинална камата: ${formatPercent(loan.nominalInterestRate)}. ` +
-        `Максимум: ${formatMoney(loan.maxAmount)}; рок: ${loan.deadlineMonths} месеци` +
-        (Number.isFinite(totalCost)
-            ? `; вкупна стапка на трошоци: ${formatPercent(totalCost)}.`
-            : ".");
+    term.textContent = t("calculator.details", {
+        rate: formatPercentage(loan.nominalInterestRate),
+        amount: formatMoney(loan.maxAmount),
+        term: formatMonths(loan.deadlineMonths),
+    });
+    if (Number.isFinite(totalCost)) {
+        term.textContent += " · " + t("calculator.totalCost", { rate: formatPercentage(totalCost) });
+    }
     offerDetails.append(term);
 
     if (typeof loan.urlLoan === "string") {
@@ -85,7 +91,7 @@ function showOfferDetails(loan) {
                 link.href = url.href;
                 link.target = "_blank";
                 link.rel = "noopener noreferrer";
-                link.textContent = "Повеќе за понудата";
+                link.textContent = t("calculator.more");
                 offerDetails.append(document.createElement("br"), link);
             }
         } catch {
@@ -106,7 +112,7 @@ function calculate() {
         isValidFee(monthlyFeeInput, 100000);
 
     if (!valid) {
-        error.textContent = "Проверете ги внесените вредности и дозволените опсези.";
+        error.textContent = t("calculator.invalid");
         clearResults();
         return;
     }
@@ -129,7 +135,7 @@ function calculate() {
     document.getElementById("loan-monthly-payment").textContent = formatMoney(payment);
     document.getElementById("loan-monthly-total").textContent =
         formatMoney(payment + recurringFee);
-    document.getElementById("loan-selected-rate").textContent = formatPercent(
+    document.getElementById("loan-selected-rate").textContent = formatPercentage(
         selectedLoan.nominalInterestRate,
     );
     document.getElementById("loan-total-interest").textContent = formatMoney(interest);
@@ -144,22 +150,23 @@ function updateOffers() {
     offerSelect.replaceChildren();
     eligibleLoans = [];
 
-    if (!loansLoaded) {
-        calculate();
-        return;
-    }
-
-    if (!isValidAmountAndTerm()) {
+    function showStatus(optionKey, statusKey) {
         offerSelect.disabled = true;
         offerCount.textContent = "";
         offerDetails.textContent = "";
-        apiStatus.textContent = "Внесете валиден износ и период за да ги видите понудите.";
-        const option = document.createElement("option");
-        option.value = "";
-        option.textContent = "Внесете валиден износ и период";
-        offerSelect.append(option);
+        apiStatus.textContent = t(statusKey);
+        offerSelect.append(new Option(t(optionKey), ""));
         calculate();
-        return;
+    }
+
+    if (loanStatus === "loading") {
+        return showStatus("calculator.loading", "calculator.loadingStatus");
+    }
+    if (loanStatus === "error") {
+        return showStatus("calculator.unavailable", "calculator.error");
+    }
+    if (!isValidAmountAndTerm()) {
+        return showStatus("calculator.invalidTerm", "calculator.invalidStatus");
     }
 
     const principal = readNumber(amountInput);
@@ -169,29 +176,20 @@ function updateOffers() {
         .sort(
             (first, second) =>
                 first.nominalInterestRate - second.nominalInterestRate ||
-                first.bankDescription.localeCompare(second.bankDescription),
+                first.bankDescription.localeCompare(second.bankDescription, getLocale()),
         );
 
     if (eligibleLoans.length === 0) {
-        offerSelect.disabled = true;
-        offerCount.textContent = "";
-        offerDetails.textContent = "";
-        const option = document.createElement("option");
-        option.value = "";
-        option.textContent = "Нема соодветна понуда";
-        offerSelect.append(option);
-        apiStatus.textContent =
-            "Нема понуда во МКД што го покрива избраниот износ и период.";
-        calculate();
-        return;
+        return showStatus("calculator.noMatch", "calculator.noMatchStatus");
     }
 
     eligibleLoans.forEach((loan) => {
         const option = document.createElement("option");
         option.value = loan.id;
         option.textContent =
-            `${loan.bankDescription} — ${loan.loanTypeDescription} — ` +
-            `${formatPercent(loan.nominalInterestRate)}`;
+            `${loan.bankDescription || t("common.bank")} — ` +
+            `${categoryLabel(loan.loanTypeDescription) || t("common.loan")} — ` +
+            `${formatPercentage(loan.nominalInterestRate)}`;
         offerSelect.append(option);
     });
 
@@ -199,8 +197,8 @@ function updateOffers() {
         eligibleLoans.find((loan) => loan.id === previousSelection) || eligibleLoans[0];
     offerSelect.value = selectedLoan.id;
     offerSelect.disabled = false;
-    offerCount.textContent = `${eligibleLoans.length} достапни понуди`;
-    apiStatus.textContent = "Понудите се од Народната банка и може да се променат.";
+    offerCount.textContent = formatCount("calculator.count", eligibleLoans.length);
+    apiStatus.textContent = t("calculator.source");
     showOfferDetails(selectedLoan);
     calculate();
 }
@@ -235,8 +233,8 @@ function normalizeLoan(loan) {
 
     return {
         id: String(loan.loanId),
-        bankDescription: String(loan.bankDescription || "Банка"),
-        loanTypeDescription: String(loan.loanTypeDescription || "Кредит"),
+        bankDescription: String(loan.bankDescription ?? ""),
+        loanTypeDescription: String(loan.loanTypeDescription ?? ""),
         maxAmount,
         deadlineMonths,
         nominalInterestRate,
@@ -246,15 +244,10 @@ function normalizeLoan(loan) {
 }
 
 async function loadLoans() {
-    loansLoaded = false;
+    loanStatus = "loading";
     loans = [];
-    eligibleLoans = [];
     retryButton.hidden = true;
-    offerSelect.disabled = true;
-    offerCount.textContent = "";
-    offerDetails.textContent = "";
-    apiStatus.textContent = "Се вчитуваат понуди од банките...";
-    clearResults();
+    updateOffers();
 
     try {
         const response = await getLoans();
@@ -267,18 +260,12 @@ async function loadLoans() {
             throw new Error("The loan API returned no usable MKD loan offers.");
         }
 
-        loansLoaded = true;
+        loanStatus = "ready";
         updateOffers();
     } catch (loadError) {
         console.error("Could not load loan offers:", loadError);
-        offerSelect.replaceChildren();
-        const option = document.createElement("option");
-        option.value = "";
-        option.textContent = "Понудите не се достапни";
-        offerSelect.append(option);
-        offerSelect.disabled = true;
-        apiStatus.textContent =
-            "Понудите не можеа да се вчитаат. Проверете ја интернет-врската и обидете се повторно.";
+        loanStatus = "error";
+        updateOffers();
         retryButton.hidden = false;
     }
 }
@@ -309,4 +296,9 @@ offerSelect.addEventListener("change", () => {
 retryButton.addEventListener("click", loadLoans);
 form.addEventListener("submit", (event) => event.preventDefault());
 
+onLanguageChange(() => {
+    renderRangeLimits();
+    updateOffers();
+});
+renderRangeLimits();
 loadLoans();

@@ -1,52 +1,73 @@
-"use strict";
+import { getLocale, language, t } from "./i18n.js";
+import { getNumericValue } from "./helpers.js";
 
-export function formatNumber(value) {
-    if (value === null || value === undefined || value === "") {
-        return "Нема податок";
+// Use a decimal comma when the browser lacks Macedonian or Albanian locale data.
+const numberFormats = new Map();
+const pluralRules = new Map();
+
+export function formatNumber(value, minDigits = 0, maxDigits = 2) {
+    const number = getNumericValue(value);
+    if (number === null) return t("common.noData");
+
+    const key = `${language}:${minDigits}:${maxDigits}`;
+    if (!numberFormats.has(key)) {
+        numberFormats.set(key, new Intl.NumberFormat([getLocale(), "de-DE"], {
+            minimumFractionDigits: minDigits,
+            maximumFractionDigits: maxDigits,
+        }));
     }
-
-    const number = Number(value);
-
-    if (!Number.isFinite(number)) {
-        return "Нема податок";
-    }
-
-    return number.toLocaleString("mk-MK", {
-        maximumFractionDigits: 2,
-    });
+    return numberFormats.get(key).format(number);
 }
 
-export function formatAmount(value, currency = "") {
-    if (value === null || value === undefined || value === "") {
-        return "Нема податок";
+export function formatCount(key, count) {
+    if (!pluralRules.has(language)) {
+        pluralRules.set(language, new Intl.PluralRules(getLocale()));
     }
-
-    return `${formatNumber(value)} ${currency}`.trim();
+    const form = pluralRules.get(language).select(count);
+    return t(`${key}.${form}`, { count: formatNumber(count) });
 }
 
-export function formatPercentage(value) {
-    if (value === null || value === undefined || value === "") {
-        return "Нема податок";
-    }
+export function formatMonths(value) {
+    const months = getNumericValue(value);
+    return months === null ? t("common.noData") : formatCount("common.months", months);
+}
 
-    return `${formatNumber(value)}%`;
+const currencyCodes = { МКД: "MKD", ЕУР: "EUR", УСД: "USD" };
+
+export function formatCurrency(value) {
+    return language !== "mk" && Object.hasOwn(currencyCodes, value) ? currencyCodes[value] : value;
+}
+
+export function formatAmount(value, currency = "", minDigits = 0) {
+    if (getNumericValue(value) === null) return t("common.noData");
+    return `${formatNumber(value, minDigits)} ${formatCurrency(currency) ?? ""}`.trim();
+}
+
+// The API uses percentage points (e.g. 3.5 already means 3.5%).
+export function formatPercentage(value, minDigits = 0) {
+    if (getNumericValue(value) === null) return t("common.noData");
+    return `${formatNumber(value, minDigits)}%`;
 }
 
 export function formatBoolean(value) {
-    if (value === true) return "Да";
-    if (value === false) return "Не";
-
-    return "Нема податок";
+    if (value === true) return t("common.yes");
+    if (value === false) return t("common.no");
+    return t("common.noData");
 }
 
-export function formatDate(value) {
-    if (!value) return "Нема податок";
-
+export function formatDate(value, options) {
+    if (!value) return t("common.noData");
     const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return t("common.noData");
 
-    if (Number.isNaN(date.getTime())) {
-        return "Нема податок";
+    if (!Intl.DateTimeFormat.supportedLocalesOf(language).length) {
+        // Use a numeric month so the fallback never displays a German month name.
+        return new Intl.DateTimeFormat("de-DE", {
+            year: "numeric",
+            day: "numeric",
+            ...options,
+            month: "numeric",
+        }).format(date);
     }
-
-    return date.toLocaleDateString("mk-MK");
+    return new Intl.DateTimeFormat(getLocale(), options).format(date);
 }

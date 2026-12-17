@@ -1,22 +1,21 @@
-"use strict";
-
-import { escapeHTML } from "../../core/helpers.js";
+import { categoryLabel, onLanguageChange, t } from "../../core/i18n.js";
+import { formatAmount, formatNumber, formatPercentage } from "../../core/formatting.js";
 import { getLoans } from "../../api.js";
 
 export function renderEmptyState(containers, title, message, icon) {
     containers.products.innerHTML = `
         <div class="comparison-empty">
             <i class="${icon}"></i>
-            <h2>${escapeHTML(title)}</h2>
-            <p>${escapeHTML(message)}</p>
+            <h2 data-i18n="${title}">${t(title)}</h2>
+            <p data-i18n="${message}">${t(message)}</p>
 
             <div class="loan-picker" aria-live="polite">
-                <p>Се вчитуваат кредитите…</p>
+                <p data-i18n="loan.loading">${t("loan.loading")}</p>
             </div>
 
             <a href="index.html" class="back-link">
                 <i class="fa-solid fa-arrow-left"></i>
-                Назад кон пребарување
+                <span data-i18n="common.back">${t("common.back")}</span>
             </a>
         </div>
     `;
@@ -61,38 +60,20 @@ async function renderLoanTable(target) {
         if (!isSuccess) throw new Error("getLoans was not successful");
 
         if (!loans?.length) {
-            target.innerHTML = "<p>Нема достапни кредити.</p>";
+            target.innerHTML = `<p data-i18n="compare.noLoans">${t("compare.noLoans")}</p>`;
             return;
         }
 
+        const headings = [
+            "common.bank", "common.loan", "loan.maxAmount",
+            "common.term", "loan.nominalRate", "loan.totalCostShort",
+        ];
         target.innerHTML = `
             <table class="loan-table">
                 <caption></caption>
-                <thead>
-                    <tr>
-                        <th scope="col">Банка</th>
-                        <th scope="col">Кредит</th>
-                        <th scope="col">Максимален износ</th>
-                        <th scope="col">Рок</th>
-                        <th scope="col">Номинална каматна стапка</th>
-                        <th scope="col">СВТ</th>
-                    </tr>
-                </thead>
+                <thead><tr>${headings.map(() => '<th scope="col"></th>').join("")}</tr></thead>
                 <tbody>
-                    ${loans
-                        .map(
-                            (loan) => `
-                        <tr tabindex="0">
-                            <td>${formatCell(loan.bankDescription)}</td>
-                            <td>${formatCell(loan.loanTypeDescription)}</td>
-                            <td>${formatCell(loan.maxAmount?.toLocaleString("mk-MK"), ` ${escapeHTML(loan.currencyDescription ?? "")}`)}</td>
-                            <td>${formatCell(loan.deadlineMonths, " мес.")}</td>
-                            <td>${formatCell(loan.nominalInterestRate?.toFixed(2), "%")}</td>
-                            <td>${formatCell(loan.totalCostRate?.toFixed(2), "%")}</td>
-                        </tr>
-                    `
-                        )
-                        .join("")}
+                    ${loans.map(() => `<tr tabindex="0">${"<td></td>".repeat(headings.length)}</tr>`).join("")}
                 </tbody>
             </table>
         `;
@@ -109,7 +90,7 @@ async function renderLoanTable(target) {
             }
 
             const selected = readSelectedIds();
-            caption.textContent = `Изберете два различни кредита (избрани: ${selected.length} од 2)`;
+            caption.textContent = t("compare.selection", { count: selected.length });
 
             rows.forEach((row, index) => {
                 const isSelected = selected.includes(String(loans[index].loanId));
@@ -119,6 +100,31 @@ async function renderLoanTable(target) {
                 row.setAttribute("aria-disabled", !isSelected && selected.length >= 2);
             });
         };
+
+        function renderTable() {
+            const labels = headings.map((key) => t(key));
+            target.querySelectorAll("th").forEach((header, i) => {
+                header.textContent = labels[i];
+            });
+
+            rows.forEach((row, index) => {
+                const loan = loans[index];
+                const values = [
+                    loan.bankDescription,
+                    categoryLabel(loan.loanTypeDescription),
+                    formatAmount(loan.maxAmount, loan.currencyDescription),
+                    loan.deadlineMonths == null ? "—" :
+                        t("common.monthsShort", { count: formatNumber(loan.deadlineMonths) }),
+                    formatPercentage(loan.nominalInterestRate, 2),
+                    formatPercentage(loan.totalCostRate, 2),
+                ];
+                values.forEach((value, i) => {
+                    row.cells[i].textContent = value || "—";
+                    if (i >= 2) row.cells[i].dataset.label = labels[i];
+                });
+            });
+            update();
+        }
 
         rows.forEach((row, index) => {
             const select = () => {
@@ -152,19 +158,14 @@ async function renderLoanTable(target) {
 
         window.addEventListener("compare:change", update);
         window.addEventListener("storage", update);
-        update();
+        renderTable();
+        onLanguageChange(renderTable);
         redirectIfComplete();
     } catch (error) {
         console.error("Failed to load loans:", error);
 
         if (target.isConnected) {
-            target.innerHTML = "<p>Кредитите не може да се вчитаат. Освежете ја страницата.</p>";
+            target.innerHTML = `<p data-i18n="compare.refresh">${t("compare.refresh")}</p>`;
         }
     }
-}
-
-function formatCell(value, suffix = "") {
-    if (value === undefined || value === null || value === "") return "—";
-
-    return escapeHTML(String(value)) + suffix;
 }

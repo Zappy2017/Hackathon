@@ -3,7 +3,7 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>FinCompare - Bank Inspect</title>
+        <title data-i18n="bank.details">Bank details | Sporedi+</title>
         <!-- Font Icons -->
         <link
             rel="stylesheet"
@@ -23,18 +23,18 @@
             <section class="hero" id="bank-hero" aria-live="polite">
                 <div class="state" style="width: 100%; color: inherit">
                     <div class="spinner"></div>
-                    Loading bank…
+                    <span data-i18n="bank.loadingBank">Loading bank…</span>
                 </div>
             </section>
 
             <!-- BANK DETAILS -->
 
             <section class="section">
-                <h2 class="section-title">Bank details</h2>
+                <h2 class="section-title" data-i18n="bank.details">Bank details</h2>
                 <div class="card" id="bank-details">
                     <div class="state">
                         <div class="spinner"></div>
-                        Loading details…
+                        <span data-i18n="bank.loadingDetails">Loading details…</span>
                     </div>
                 </div>
             </section>
@@ -43,9 +43,16 @@
 
             <section class="section">
                 <div class="section-head">
-                    <h2 class="section-title" id="table-title">Loans</h2>
+                    <h2 class="section-title" id="table-title">
+                        <span data-i18n="common.loans">Loans</span>
+                    </h2>
 
-                    <div class="toggle" role="tablist" aria-label="Product type">
+                    <div
+                        class="toggle"
+                        role="tablist"
+                        data-i18n-aria-label="bank.productType"
+                        aria-label="Product type"
+                    >
                         <button
                             role="tab"
                             id="tab-loans"
@@ -53,7 +60,8 @@
                             aria-selected="true"
                             data-view="loans"
                         >
-                            Loans<span class="count" id="count-loans"></span>
+                            <span data-i18n="common.loans">Loans</span
+                            ><span class="count" id="count-loans"></span>
                         </button>
                         <button
                             role="tab"
@@ -61,7 +69,8 @@
                             aria-selected="false"
                             data-view="deposits"
                         >
-                            Deposits<span class="count" id="count-deposits"></span>
+                            <span data-i18n="common.deposits">Deposits</span
+                            ><span class="count" id="count-deposits"></span>
                         </button>
                     </div>
                 </div>
@@ -69,7 +78,7 @@
                 <div class="table-wrapper" id="table-wrapper">
                     <div class="state">
                         <div class="spinner"></div>
-                        Loading products…
+                        <span data-i18n="bank.loadingProducts">Loading products…</span>
                     </div>
                 </div>
             </section>
@@ -77,7 +86,7 @@
 
         <div data-component="footer"></div>
 
-        <script src="assets/components.js"></script>
+        <script src="assets/components.js" type="module"></script>
         <script src="js/core/toast.js"></script>
         <script src="js/core/compare.js" type="module"></script>
         <script src="js/inspect/index.js" type="module"></script>

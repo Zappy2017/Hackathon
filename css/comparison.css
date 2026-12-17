@@ -609,21 +609,9 @@
     }
 
     .loan-table td:nth-child(n + 3)::before {
+        content: attr(data-label);
         color: var(--text-secondary);
         text-align: left;
-    }
-
-    .loan-table td:nth-child(3)::before {
-        content: "Максимален износ";
-    }
-    .loan-table td:nth-child(4)::before {
-        content: "Рок";
-    }
-    .loan-table td:nth-child(5)::before {
-        content: "Номинална каматна стапка";
-    }
-    .loan-table td:nth-child(6)::before {
-        content: "СВТ";
     }
 
     /* move the selection bar from the first cell to the whole card */
