@@ -10,3 +10,6 @@
 - Bank details formatting
 - No footer in inspect
 - ios 26, sdk 16, samsung a56
+
+- Glavna stapka e stapka na vkupni trosoci
+- Da se implementira dodatni informacii
