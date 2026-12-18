@@ -13,8 +13,18 @@ const tabs = [...document.querySelectorAll(".product-tabs button")];
 const list = $("product-list");
 const dialog = $("product-details");
 const products = {
-    loans: { load: getLoans, filters: {}, rows: null, syncCompare: bindCompareButtons(list, "loan") },
-    deposits: { load: getDeposits, filters: {}, rows: null, syncCompare: bindCompareButtons(list, "deposit") },
+    loans: {
+        load: getLoans,
+        filters: {},
+        rows: null,
+        syncCompare: bindCompareButtons(list, "loan"),
+    },
+    deposits: {
+        load: getDeposits,
+        filters: {},
+        rows: null,
+        syncCompare: bindCompareButtons(list, "deposit"),
+    },
 };
 let bank;
 let view = "loans";

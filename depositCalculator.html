@@ -4,6 +4,30 @@
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <title data-i18n="calculators.deposit">Калкулатор за депозит | Sporedi+</title>
+        <script>
+            (() => {
+                let language = "mk";
+                try {
+                    const savedLanguage = localStorage.getItem("language");
+                    if (["mk", "en", "sq"].includes(savedLanguage)) language = savedLanguage;
+                } catch {}
+                document.documentElement.lang = language;
+
+                let theme = "light";
+                try {
+                    const savedTheme = localStorage.getItem("theme");
+                    theme =
+                        savedTheme === "light" || savedTheme === "dark"
+                            ? savedTheme
+                            : matchMedia("(prefers-color-scheme: dark)").matches
+                              ? "dark"
+                              : "light";
+                } catch {
+                    theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+                }
+                document.documentElement.dataset.theme = theme;
+            })();
+        </script>
         <link
             rel="stylesheet"
             href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
@@ -45,7 +69,12 @@
                                 </select>
                             </div>
                         </div>
-                        <output id="currency-equivalent" class="amount-equivalent" for="amount currency" hidden></output>
+                        <output
+                            id="currency-equivalent"
+                            class="amount-equivalent"
+                            for="amount currency"
+                            hidden
+                        ></output>
                         <input
                             id="amount-range"
                             type="range"
@@ -74,13 +103,22 @@
                                     disabled
                                 />
                                 <datalist id="term-options"></datalist>
-                                <select id="deposit-unit" data-i18n-aria-label="finder.termUnit" disabled>
+                                <select
+                                    id="deposit-unit"
+                                    data-i18n-aria-label="finder.termUnit"
+                                    disabled
+                                >
                                     <option value="12" data-i18n="finder.years">Години</option>
                                     <option value="1" data-i18n="finder.months">Месеци</option>
                                 </select>
                             </div>
                         </div>
-                        <output id="term-months" class="term-months" for="deposit-term deposit-unit" hidden></output>
+                        <output
+                            id="term-months"
+                            class="term-months"
+                            for="deposit-term deposit-unit"
+                            hidden
+                        ></output>
                         <input
                             id="term"
                             type="range"

@@ -7,24 +7,25 @@ export function renderSummary(container, first, second, isDeposit) {
     const rates = [["loan.nominalRate", "nominalInterestRate"]];
     if (!isDeposit) rates.push(["loan.totalCost", "totalCostRate"]);
 
-    container.innerHTML = rates.map(([label, field]) => {
-        const value1 = getNumericValue(first[field]);
-        const value2 = getNumericValue(second[field]);
-        let better;
-        let note;
+    container.innerHTML = rates
+        .map(([label, field]) => {
+            const value1 = getNumericValue(first[field]);
+            const value2 = getNumericValue(second[field]);
+            let better;
+            let note;
 
-        if (value1 === null || value2 === null) {
-            note = t("compare.insufficient");
-        } else if (value1 === value2) {
-            note = t("compare.equal");
-        } else {
-            const firstIsBetter = isDeposit ? value1 > value2 : value1 < value2;
-            better = firstIsBetter ? first : second;
-            const bank = better.bankDescription;
-            note = isDeposit ? depositLabels().higher(bank) : t("compare.lower", { bank });
-        }
+            if (value1 === null || value2 === null) {
+                note = t("compare.insufficient");
+            } else if (value1 === value2) {
+                note = t("compare.equal");
+            } else {
+                const firstIsBetter = isDeposit ? value1 > value2 : value1 < value2;
+                better = firstIsBetter ? first : second;
+                const bank = better.bankDescription;
+                note = isDeposit ? depositLabels().higher(bank) : t("compare.lower", { bank });
+            }
 
-        return `
+            return `
             <div class="summary-item">
                 <h3>${t(label)}</h3>
 
@@ -43,5 +44,6 @@ export function renderSummary(container, first, second, isDeposit) {
                 <p class="summary-note">${escapeHTML(note)}</p>
             </div>
         `;
-    }).join("");
+        })
+        .join("");
 }

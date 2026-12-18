@@ -243,11 +243,17 @@ body:has(.compare-pill:not([hidden])) .bank-page {
 }
 
 #product-filters {
-    padding: 16px 18px 4px;
+    display: grid;
+    gap: 12px;
+    padding: 16px 18px;
     margin-bottom: 14px;
     background: var(--surface-color);
     border: 1px solid var(--border-color);
     border-radius: 16px;
+}
+
+#product-filters[hidden] {
+    display: none;
 }
 
 #filter-fields {
@@ -281,8 +287,28 @@ body:has(.compare-pill:not([hidden])) .bank-page {
 }
 
 #clear-filters {
-    color: var(--loan-ink);
-    padding-inline: 0;
+    justify-self: start;
+    width: fit-content;
+    min-height: 44px;
+    padding: 6px 13px;
+    gap: 9px;
+    border: 1px solid var(--border-color) !important;
+    background: var(--surface-color) !important;
+    color: var(--text-secondary) !important;
+    border-radius: 10px;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+#clear-filters:hover {
+    border-color: var(--secondary-color) !important;
+    color: var(--secondary-color) !important;
+    background: color-mix(in srgb, var(--secondary-color) 12%, transparent) !important;
+}
+
+#clear-filters:focus-visible {
+    outline: 2px solid var(--secondary-color);
+    outline-offset: 2px;
 }
 
 #match-count {

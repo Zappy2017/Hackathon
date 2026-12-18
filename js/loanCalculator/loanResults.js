@@ -3,11 +3,16 @@ import { offerBank } from "../core/bankLogo.js";
 import { rateSimulator } from "../core/rateSimulator.js";
 import { escapeHTML as esc, getSafeURL } from "../core/helpers.js";
 import {
-    formatAmount, formatBoolean, formatDate, formatMonths, formatNumber, formatPercentage,
+    formatAmount,
+    formatBoolean,
+    formatDate,
+    formatMonths,
+    formatNumber,
+    formatPercentage,
 } from "../core/formatting.js";
 
-const money = (amount, currency) => amount == null ? "—" : formatAmount(amount, currency, 2);
-const rate = (percent) => percent == null ? "—" : `${formatNumber(percent, 0, 4)}%`;
+const money = (amount, currency) => (amount == null ? "—" : formatAmount(amount, currency, 2));
+const rate = (percent) => (percent == null ? "—" : `${formatNumber(percent, 0, 4)}%`);
 
 export function costRateInfo(location) {
     const id = `cost-help-${location}`;
@@ -23,9 +28,11 @@ function compareButton(id) {
 }
 
 function conditionLabel(key, loan) {
-    if (key === "rateChange") return t("condition.rateChange", {
-        period: formatMonths(loan.conditions.fixedMonths), rate: rate(loan.conditions.nextRate),
-    });
+    if (key === "rateChange")
+        return t("condition.rateChange", {
+            period: formatMonths(loan.conditions.fixedMonths),
+            rate: rate(loan.conditions.nextRate),
+        });
     return t(`condition.${key}`, { limit: rate(loan.conditions.incomeLimit) });
 }
 
@@ -36,8 +43,13 @@ function totalKey(offer) {
 
 export function offerCard(offer, rank) {
     const { loan, initial, total, nominalTotal, review, flags } = offer;
-    const warning = nominalTotal !== null && loan.conditions.ambiguous ? "alternatives" : review[0] ?? flags[0];
-    const status = warning ? conditionLabel(warning, loan) : categoryLabel(loan.interesetRateTypeDescription);
+    const warning =
+        nominalTotal !== null && loan.conditions.ambiguous
+            ? "alternatives"
+            : (review[0] ?? flags[0]);
+    const status = warning
+        ? conditionLabel(warning, loan)
+        : categoryLabel(loan.interesetRateTypeDescription);
     return `
         <li class="offer-card${rank === 1 ? " leading" : ""}">
             ${offerBank(rank, loan.bankDescription || t("common.bank"))}
@@ -50,10 +62,14 @@ export function offerCard(offer, rank) {
                 <span>${t(totalKey(offer), { rate: rate(loan.nominalInterestRate) })}
                     <b>${money(total ?? nominalTotal, loan.currency)}</b></span>
             </div>
-            ${status ? `<p class="offer-hint">
+            ${
+                status
+                    ? `<p class="offer-hint">
                 <i class="fa-solid ${warning ? "fa-circle-info" : "fa-lock"}" aria-hidden="true"></i>
                 ${esc(status)}
-            </p>` : ""}
+            </p>`
+                    : ""
+            }
             ${rateSimulator()}
             <div class="offer-actions">
                 <button type="button" class="loan-action" data-open-loan="${esc(loan.id)}" aria-haspopup="dialog">
@@ -70,29 +86,50 @@ function row(key, value, params) {
 }
 
 export function renderDetails(offer, input, rank, sort, hasScheduledTotals) {
-    const { loan, initial, fixed, later, balance, totalFees, total, interest, share, review, flags } = offer;
+    const {
+        loan,
+        initial,
+        fixed,
+        later,
+        balance,
+        totalFees,
+        total,
+        interest,
+        share,
+        review,
+        flags,
+    } = offer;
     const { conditions } = loan;
     const { fees, nextRate } = conditions;
     const cash = (amount) => money(amount, loan.currency);
     const url = getSafeURL(loan.urlLoan);
     const illustrated = offer.nominalTotal !== null;
     const nominal = rate(loan.nominalInterestRate);
-    const sortLabel = sort === "total" && illustrated ? t("finder.nominalSort") :
-        t(sort === "cost" ? "loan.totalCost" : `finder.${sort}`);
-    const rankText = initial === null && (sort === "initial" || sort === "total")
-        ? t("finder.rankUnavailable", { rank })
-        : t("finder.rank", { rank, sort: sortLabel });
+    const sortLabel =
+        sort === "total" && illustrated
+            ? t("finder.nominalSort")
+            : t(sort === "cost" ? "loan.totalCost" : `finder.${sort}`);
+    const rankText =
+        initial === null && (sort === "initial" || sort === "total")
+            ? t("finder.rankUnavailable", { rank })
+            : t("finder.rank", { rank, sort: sortLabel });
     const reasons = [...review, ...flags].map((key) => conditionLabel(key, loan));
-    if (illustrated) reasons.unshift(t("finder.nominalNote", { rate: nominal, period: formatMonths(input.months) }));
+    if (illustrated)
+        reasons.unshift(
+            t("finder.nominalNote", { rate: nominal, period: formatMonths(input.months) })
+        );
     if (sort === "total" && hasScheduledTotals && (offer.partial || total === null)) {
         reasons.push(t("finder.totalOrder"));
     }
     const schedule = [];
-    if (fixed > 0 && !conditions.ambiguous) schedule.push(row("finder.fixedFor", formatMonths(fixed)));
+    if (fixed > 0 && !conditions.ambiguous)
+        schedule.push(row("finder.fixedFor", formatMonths(fixed)));
     if (balance !== null) schedule.push(row("finder.balance", cash(balance)));
-    if (nextRate !== null && fixed < input.months && !conditions.irregular) schedule.push(row("finder.nextRate", rate(nextRate)));
+    if (nextRate !== null && fixed < input.months && !conditions.irregular)
+        schedule.push(row("finder.nextRate", rate(nextRate)));
     if (later !== null) schedule.push(row("finder.later", cash(later)));
-    if (conditions.validUntil) schedule.push(row("finder.expiry", formatDate(conditions.validUntil)));
+    if (conditions.validUntil)
+        schedule.push(row("finder.expiry", formatDate(conditions.validUntil)));
 
     document.getElementById("detail-title").textContent = loan.bankDescription || t("common.bank");
     document.getElementById("detail-body").innerHTML = `
@@ -127,8 +164,12 @@ export function renderDetails(offer, input, rank, sort, hasScheduledTotals) {
         </dl>
         <p class="detail-footnote">${t("finder.assumptions")}</p>
         <p class="detail-footnote">${t("compare.lastUpdated", { date: formatDate(loan.timestamp) })}</p>
-        ${url ? `<a class="loan-action" href="${esc(url)}" target="_blank" rel="noopener noreferrer">
+        ${
+            url
+                ? `<a class="loan-action" href="${esc(url)}" target="_blank" rel="noopener noreferrer">
             ${t("calculator.more")} <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
-        </a>` : ""}
+        </a>`
+                : ""
+        }
     `;
 }

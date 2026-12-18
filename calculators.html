@@ -1,9 +1,33 @@
 <!doctype html>
-<html lang="en">
+<html lang="mk">
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-        <title data-i18n="calculators.title">Financial calculators | Sporedi+</title>
+        <title data-i18n="calculators.title">Калкулатори | Sporedi+</title>
+        <script>
+            (() => {
+                let language = "mk";
+                try {
+                    const savedLanguage = localStorage.getItem("language");
+                    if (["mk", "en", "sq"].includes(savedLanguage)) language = savedLanguage;
+                } catch {}
+                document.documentElement.lang = language;
+
+                let theme = "light";
+                try {
+                    const savedTheme = localStorage.getItem("theme");
+                    theme =
+                        savedTheme === "light" || savedTheme === "dark"
+                            ? savedTheme
+                            : matchMedia("(prefers-color-scheme: dark)").matches
+                              ? "dark"
+                              : "light";
+                } catch {
+                    theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+                }
+                document.documentElement.dataset.theme = theme;
+            })();
+        </script>
 
         <link
             rel="stylesheet"
@@ -20,13 +44,14 @@
             <section class="calculators-header">
                 <span class="section-label">
                     <i class="fa-solid fa-calculator"></i>
-                    <span data-i18n="calculators.label">FINANCIAL TOOLS</span>
+                    <span data-i18n="calculators.label">ФИНАНСИСКИ АЛАТКИ</span>
                 </span>
 
-                <h1 data-i18n="calculators.title">Financial calculators</h1>
+                <h1 data-i18n="calculators.title">Финансиски калкулатори</h1>
 
                 <p data-i18n="calculators.intro">
-                    Plan ahead and explore your financial options with our calculators.
+                    Планирајте однапред и разгледајте ги вашите финансиски можности со нашите
+                    калкулатори.
                 </p>
             </section>
 
@@ -39,19 +64,19 @@
 
                     <div class="calculator-content">
                         <span class="calculator-category" data-i18n="calculators.savings"
-                            >SAVINGS</span
+                            >ШТЕДЕЊЕ</span
                         >
 
-                        <h2 data-i18n="calculators.deposit">Deposit calculator</h2>
+                        <h2 data-i18n="calculators.deposit">Калкулатор за депозит</h2>
 
                         <p data-i18n="calculators.depositIntro">
-                            See how your savings could grow. Estimate the interest you could earn
-                            and your final deposit balance.
+                            Проверете како може да растат вашите заштеди. Пресметајте ја очекуваната
+                            камата и крајниот износ на депозитот.
                         </p>
                     </div>
 
                     <div class="calculator-action">
-                        <span data-i18n="calculators.depositAction">Calculate deposits</span>
+                        <span data-i18n="calculators.depositAction">Пресметај депозит</span>
                         <i class="fa-solid fa-arrow-right"></i>
                     </div>
                 </a>
@@ -64,19 +89,19 @@
 
                     <div class="calculator-content">
                         <span class="calculator-category" data-i18n="calculators.borrowing"
-                            >BORROWING</span
+                            >КРЕДИТИРАЊЕ</span
                         >
 
-                        <h2 data-i18n="calculators.loan">Loan calculator</h2>
+                        <h2 data-i18n="calculators.loan">Калкулатор за кредит</h2>
 
                         <p data-i18n="calculators.loanIntro">
-                            Estimate your monthly payments, explore interest rates and see the total
-                            cost of borrowing.
+                            Пресметајте ја месечната рата, разгледајте ги каматните стапки и
+                            проверете ги вкупните трошоци за кредитот.
                         </p>
                     </div>
 
                     <div class="calculator-action">
-                        <span data-i18n="calculators.loanAction">Calculate loans</span>
+                        <span data-i18n="calculators.loanAction">Пресметај кредит</span>
                         <i class="fa-solid fa-arrow-right"></i>
                     </div>
                 </a>
@@ -88,7 +113,7 @@
                 </div>
 
                 <div>
-                    <h3 data-i18n="calculators.info">Make informed financial decisions</h3>
+                    <h3 data-i18n="calculators.info">Донесете информирани финансиски одлуки</h3>
                     <p data-i18n="calculators.disclaimer">
                         These estimates help you compare financial options. Actual bank terms and
                         offers may vary.

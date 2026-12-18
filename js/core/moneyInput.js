@@ -1,6 +1,14 @@
 // All currencies use Macedonian separators. Also accept US-formatted amounts on paste.
-const macedonian = { group: ".", decimal: ",", pattern: /^(?:[1-9]\d{0,2}(?:\.\d{3})+|\d*)(?:,\d{0,2})?$/ };
-const american = { group: ",", decimal: ".", pattern: /^(?:[1-9]\d{0,2}(?:,\d{3})+|\d*)(?:\.\d{0,2})?$/ };
+const macedonian = {
+    group: ".",
+    decimal: ",",
+    pattern: /^(?:[1-9]\d{0,2}(?:\.\d{3})+|\d*)(?:,\d{0,2})?$/,
+};
+const american = {
+    group: ",",
+    decimal: ".",
+    pattern: /^(?:[1-9]\d{0,2}(?:,\d{3})+|\d*)(?:\.\d{0,2})?$/,
+};
 const { group, decimal } = macedonian;
 
 export function moneyValue(text, pasted = false) {

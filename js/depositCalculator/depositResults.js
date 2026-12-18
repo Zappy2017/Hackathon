@@ -2,7 +2,13 @@ import { categoryLabel, t } from "../core/i18n.js";
 import { offerBank } from "../core/bankLogo.js";
 import { rateSimulator } from "../core/rateSimulator.js";
 import { escapeHTML as esc, getSafeURL } from "../core/helpers.js";
-import { formatAmount, formatBoolean, formatDate, formatMonths, formatNumber } from "../core/formatting.js";
+import {
+    formatAmount,
+    formatBoolean,
+    formatDate,
+    formatMonths,
+    formatNumber,
+} from "../core/formatting.js";
 
 const percent = (value) => `${formatNumber(value, 0, 4)}%`;
 const bankName = (d) => d.bank || t("common.bank");
@@ -42,21 +48,30 @@ function bankTerms(d) {
     return `
         <p class="bank-terms" dir="auto">${esc(d.original || t("compare.noAdditional"))}</p>
         ${d.updated ? `<p class="detail-footnote">${t("compare.lastUpdated", { date: formatDate(d.updated) })}</p>` : ""}
-        ${url ? `<a class="loan-action" href="${esc(url)}" target="_blank" rel="noopener noreferrer">
+        ${
+            url
+                ? `<a class="loan-action" href="${esc(url)}" target="_blank" rel="noopener noreferrer">
             ${t("calculator.more")} <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
-        </a>` : ""}`;
+        </a>`
+                : ""
+        }`;
 }
 
 function rows(offer, tax) {
     const { deposit: d, rate, gross, withheld, net, total } = offer;
     const cash = (value) => formatAmount(value, d.currency, 2);
     const conditions = d.conditions;
-    const availability = (value) => value === null ? t("deposit.confirm") : formatBoolean(value);
+    const availability = (value) => (value === null ? t("deposit.confirm") : formatBoolean(value));
     return [
         ["deposit.earnings", cash(net)],
         ["deposit.total", cash(total)],
         ["deposit.rate", percent(rate)],
-        ...(offer.hasStep ? [["finder.fixedFor", formatMonths(d.schedule.fixedMonths)], ["finder.nextRate", percent(d.schedule.nextRate)]] : []),
+        ...(offer.hasStep
+            ? [
+                  ["finder.fixedFor", formatMonths(d.schedule.fixedMonths)],
+                  ["finder.nextRate", percent(d.schedule.nextRate)],
+              ]
+            : []),
         ["loan.rateType", rateType(d)],
         ["deposit.minimum", cash(d.minimum)],
         ["deposit.gross", cash(gross)],
@@ -80,8 +95,10 @@ export function renderDepositDetails(offer, input, rank, sort) {
         ${rateSimulator()}
         ${notes.length ? `<ul class="detail-notes">${notes.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>` : ""}
         <h3>${t("calculator.estimate")}</h3>
-        <dl>${fields.filter(([, value]) => value !== "—").map(([key, value]) =>
-            `<div><dt>${t(key)}</dt><dd>${esc(value)}</dd></div>`).join("")}
+        <dl>${fields
+            .filter(([, value]) => value !== "—")
+            .map(([key, value]) => `<div><dt>${t(key)}</dt><dd>${esc(value)}</dd></div>`)
+            .join("")}
         </dl>
         <h3>${t("finder.original")}</h3>
         ${bankTerms(d)}

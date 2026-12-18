@@ -5,7 +5,13 @@ import { categoryLabel, onLanguageChange, t } from "../core/i18n.js";
 import { formatAmount, formatCount, formatMonths } from "../core/formatting.js";
 import { bindMoneyInputs } from "../core/moneyInput.js";
 import { bindCurrencyEquivalent } from "../core/currencyEquivalent.js";
-import { depositRows, depositTerms, prepareDeposits, rankDeposits, depositScenario } from "./depositEngine.js";
+import {
+    depositRows,
+    depositTerms,
+    prepareDeposits,
+    rankDeposits,
+    depositScenario,
+} from "./depositEngine.js";
 import { bindSimulator } from "../core/rateSimulator.js";
 import { depositCard, renderDepositDetails } from "./depositResults.js";
 
@@ -43,14 +49,26 @@ function options(select, values, label, any = false) {
     const items = [...new Set(values.filter(Boolean))];
     select.replaceChildren(...items.map((value) => new Option(label(value), value)));
     if (any) select.prepend(new Option(t("finder.any"), ""));
-    select.value = items.map(String).includes(previous) ? previous : select.options[0]?.value ?? "";
+    select.value = items.map(String).includes(previous)
+        ? previous
+        : (select.options[0]?.value ?? "");
 }
 
 function updateFilters() {
     const months = selectedMonths();
     const available = deposits.filter((d) => d.currency === currency.value && d.months === months);
-    options(bank, available.map((d) => d.bank).sort((a, b) => a.localeCompare(b)), String, true);
-    options(rateType, available.map((d) => d.rateType), categoryLabel, true);
+    options(
+        bank,
+        available.map((d) => d.bank).sort((a, b) => a.localeCompare(b)),
+        String,
+        true
+    );
+    options(
+        rateType,
+        available.map((d) => d.rateType),
+        categoryLabel,
+        true
+    );
 }
 
 function termValue(months) {
@@ -64,7 +82,9 @@ function selectedMonths() {
 }
 
 function updateTermOptions() {
-    termOptions.replaceChildren(...terms.map((period) => new Option(formatMonths(period), termValue(period))));
+    termOptions.replaceChildren(
+        ...terms.map((period) => new Option(formatMonths(period), termValue(period)))
+    );
 }
 
 function displayTerm(months) {
@@ -103,7 +123,9 @@ function renderCards() {
     const visible = expanded ? ranked : ranked.slice(0, 3);
     list.innerHTML = visible.map((offer, i) => depositCard(offer, i + 1)).join("");
     showOfferLogos(list);
-    list.querySelectorAll(".rate-simulator").forEach((panel, i) => bindSimulator(panel, visible[i], input, depositScenario));
+    list.querySelectorAll(".rate-simulator").forEach((panel, i) =>
+        bindSimulator(panel, visible[i], input, depositScenario)
+    );
     more.hidden = ranked.length <= 3;
     more.textContent = expanded ? t("finder.less") : t("finder.all", { count: ranked.length });
     more.setAttribute("aria-expanded", String(expanded));
@@ -129,9 +151,11 @@ function render() {
     const valid = form.checkValidity();
     const ready = state === "ready" && valid;
     $("error").textContent = valid ? "" : termError || t("deposit.invalid");
-    for (const field of [amount, term, tax]) field.setAttribute("aria-invalid", String(!field.validity.valid));
+    for (const field of [amount, term, tax])
+        field.setAttribute("aria-invalid", String(!field.validity.valid));
     showEquivalent(input.currency, amount.validity.valid ? input.amount : null);
-    if (amount.validity.valid) amountRange.setAttribute("aria-valuetext", formatAmount(input.amount, input.currency));
+    if (amount.validity.valid)
+        amountRange.setAttribute("aria-valuetext", formatAmount(input.amount, input.currency));
     const duration = input.months ? formatMonths(input.months) : "";
     termMonths.hidden = !input.months || unit.value !== "12";
     termMonths.textContent = termMonths.hidden ? "" : duration;
@@ -139,12 +163,15 @@ function render() {
         termRange.value = terms.indexOf(input.months);
         termRange.setAttribute("aria-valuetext", duration);
     }
-    const count = [input.bank, input.rateType, input.tax, input.early, input.topUp].filter(Boolean).length;
+    const count = [input.bank, input.rateType, input.tax, input.early, input.topUp].filter(
+        Boolean
+    ).length;
     $("filter-count").textContent = count ? `(${count})` : "";
 
     ranked = ready ? rankDeposits(deposits, input, input.priority) : [];
     $("deposit-count").textContent = ready
-        ? `${formatCount("finder.count", ranked.length)} (${input.currency})` : t("finder.results");
+        ? `${formatCount("finder.count", ranked.length)} (${input.currency})`
+        : t("finder.results");
     sort.disabled = !ranked.length;
     const status = $("status");
     status.textContent = "";
@@ -153,8 +180,10 @@ function render() {
     else if (ready && !ranked.length) status.textContent = t("finder.noMatch");
     $("retry").hidden = state !== "error";
     $("deposit-source").hidden = !ranked.length;
-    $("deposit-priority").hidden = input.priority !== "earnings" ||
-        !ranked.some((o) => o.conditional) || !ranked.some((o) => !o.conditional);
+    $("deposit-priority").hidden =
+        input.priority !== "earnings" ||
+        !ranked.some((o) => o.conditional) ||
+        !ranked.some((o) => !o.conditional);
     renderCards();
 }
 
@@ -162,8 +191,13 @@ function openDetails(id) {
     const index = ranked.findIndex((offer) => offer.deposit.id === id);
     if (index === -1) return;
     renderDepositDetails(ranked[index], input, index + 1, input.priority);
-    bindSimulator(dialog.querySelector(".rate-simulator"), ranked[index], input, depositScenario,
-        list.children[index].querySelector(".rate-simulator"));
+    bindSimulator(
+        dialog.querySelector(".rate-simulator"),
+        ranked[index],
+        input,
+        depositScenario,
+        list.children[index].querySelector(".rate-simulator")
+    );
     dialog.dataset.depositId = id;
     if (!dialog.open) dialog.showModal();
     dialog.scrollTop = 0;
@@ -223,8 +257,13 @@ $("close-details").addEventListener("click", () => dialog.close());
 dialog.addEventListener("click", (event) => {
     if (event.target !== dialog) return;
     const box = dialog.getBoundingClientRect();
-    if (event.clientX < box.left || event.clientX > box.right ||
-        event.clientY < box.top || event.clientY > box.bottom) dialog.close();
+    if (
+        event.clientX < box.left ||
+        event.clientX > box.right ||
+        event.clientY < box.top ||
+        event.clientY > box.bottom
+    )
+        dialog.close();
 });
 $("retry").addEventListener("click", loadDeposits);
 onLanguageChange(() => {

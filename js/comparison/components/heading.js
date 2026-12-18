@@ -7,6 +7,10 @@ export function renderHeading(isDeposit) {
 
     document.title = `${title} | Sporedi+`;
     document.getElementById("comparison-title").textContent = title;
-    document.getElementById("comparison-label").textContent = isDeposit ? labels.label : t("compare.label");
-    document.getElementById("comparison-intro").textContent = isDeposit ? labels.intro : t("compare.intro");
+    document.getElementById("comparison-label").textContent = isDeposit
+        ? labels.label
+        : t("compare.label");
+    document.getElementById("comparison-intro").textContent = isDeposit
+        ? labels.intro
+        : t("compare.intro");
 }

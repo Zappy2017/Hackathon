@@ -478,10 +478,7 @@
 .loan-picker {
     width: 100%;
     margin: 2rem 0;
-    overflow-x: auto;
-    background: var(--surface-color);
-    border: 1px solid var(--border-color);
-    border-radius: 18px;
+    overflow: visible;
     color: var(--text-color);
     font-family: var(--font-main);
     text-align: left;
@@ -491,8 +488,65 @@
         border-color 0.2s ease;
 }
 
+.comparison-picker-controls {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    margin-bottom: 14px;
+}
+
+.comparison-picker-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.comparison-filter-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    margin-left: 0;
+    padding: 6px 13px;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    background: var(--surface-color);
+    color: var(--text-light);
+    font-family: var(--font-main);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.comparison-filter-toggle[aria-expanded="true"],
+.comparison-filter-toggle.has-filter-count {
+    border-color: var(--secondary-color);
+    background: color-mix(in srgb, var(--secondary-color) 12%, transparent);
+    color: var(--text-light);
+}
+
+.comparison-filter-toggle:focus-visible {
+    outline: 2px solid var(--secondary-color);
+    outline-offset: 2px;
+}
+
+.comparison-filter-count:empty {
+    display: none;
+}
+
+.table-view {
+    overflow-x: auto;
+    background: var(--surface-color);
+    border: 1px solid var(--border-color);
+    border-radius: 18px;
+}
+
 /* empty / loading message, like .state */
-.loan-picker > p {
+.loan-picker > p,
+.table-view > p {
     margin: 0;
     padding: 40px 24px;
     text-align: center;
@@ -591,24 +645,25 @@
 
 .table-toggle {
     display: flex;
-    width: fit-content;
-    margin: 0 0 20px auto; /* pushes it to the top right */
+    flex: 0 0 auto;
+    width: min(420px, 55%);
+    margin: 0;
     padding: 4px;
-    border-top-right-radius: 18px;
-    border-bottom-left-radius: 18px;
-    background: var(--surface-elevated);
+    background: var(--surface-color);
     border: 1px solid var(--border-color);
+    border-radius: 16px;
 }
 
 .table-toggle button {
-    border: none;
+    flex: 1;
+    border: 0;
     background: transparent;
     color: var(--text-secondary);
     font-family: inherit;
-    font-size: 14px;
+    font-size: 0.95rem;
     font-weight: 600;
     padding: 10px 22px;
-    border-radius: 50px;
+    border-radius: 12px;
     cursor: pointer;
     transition: 0.2s ease;
 }
@@ -950,48 +1005,58 @@ tr[data-loan-id].is-selected td:first-child {
     grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
     align-items: end;
     gap: 20px 24px;
-    padding: 0 18px 22px;
-    border-bottom: 1px solid var(--border-color);
+    width: 100%;
+    padding: 16px 18px;
+    margin-top: 14px;
+    background: var(--surface-color);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
     font-family: var(--font-main);
 }
 
+.filters[hidden] {
+    display: none;
+}
+
 .filter {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
+    display: grid;
+    align-content: end;
+    gap: 6px;
     min-width: 0;
-    border-bottom: 1px solid var(--text-secondary);
-    transition: border-color 0.2s ease;
-}
-
-.filter:hover {
-    border-color: var(--text-color);
-}
-
-.filter:focus-within {
-    border-color: var(--secondary-color);
-    box-shadow: 0 1px 0 var(--secondary-color);
 }
 
 .filter span {
     color: var(--secondary-color);
-    font-size: 12px;
-    font-weight: 500;
+    font-size: 0.85rem;
+    font-weight: 600;
 }
 
 .filter select {
     appearance: none;
+    min-height: 44px;
     width: 100%;
-    padding: 4px 24px 8px 0;
-    border: 0;
-    outline: 0; /* focus is shown by the underline */
-    background: transparent;
+    padding: 8px 38px 8px 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    outline: 0;
+    background:
+        linear-gradient(45deg, transparent 50%, var(--text-secondary) 50%) calc(100% - 16px)
+            calc(50% - 2px) / 5px 5px no-repeat,
+        linear-gradient(135deg, var(--text-secondary) 50%, transparent 50%) calc(100% - 11px)
+            calc(50% - 2px) / 5px 5px no-repeat,
+        var(--surface-elevated);
     color: var(--text-color);
     font: inherit;
-    font-size: 15px;
+    font-size: 1rem;
+    font-weight: 400;
     text-overflow: ellipsis;
     cursor: pointer;
+}
+
+.filter select:focus-visible {
+    border-color: var(--secondary-color);
+    outline: 2px solid var(--secondary-color);
+    outline-offset: 2px;
 }
 
 .filter option {
@@ -999,19 +1064,24 @@ tr[data-loan-id].is-selected td:first-child {
     color: var(--text-color);
 }
 
-/* dropdown arrow */
-.filter::after {
-    content: "";
-    position: absolute;
-    right: 4px;
-    bottom: 14px;
-    border: 5px solid transparent;
-    border-top-color: var(--text-secondary);
-    border-bottom: 0;
-    pointer-events: none;
+.filter-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
 }
 
-.filter-search {
+.filters-deposits {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.filters-deposits .filter-term {
+    grid-column: 1 / -1;
+}
+
+.filter-search,
+.filter-clear {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1029,24 +1099,66 @@ tr[data-loan-id].is-selected td:first-child {
     transition: opacity 0.2s ease;
 }
 
+.filter-clear {
+    min-height: 44px;
+    padding: 6px 13px;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    background: var(--surface-color);
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition:
+        border-color 0.2s ease,
+        color 0.2s ease,
+        background 0.2s ease;
+}
+
 .filter-search:hover {
     opacity: 0.88;
 }
 
-.filter-search:focus-visible {
+.filter-clear:hover {
+    border-color: var(--secondary-color);
+    color: var(--secondary-color);
+    background: color-mix(in srgb, var(--secondary-color) 12%, transparent);
+}
+
+.filter-search:focus-visible,
+.filter-clear:focus-visible {
     outline: 2px solid var(--secondary-color);
     outline-offset: 2px;
 }
 
 @media (max-width: 650px) {
-    .filters {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        padding: 0 16px 18px;
+    .comparison-picker-controls {
+        gap: 12px;
     }
 
+    .comparison-picker-bar {
+        flex-wrap: wrap;
+    }
+
+    .table-toggle {
+        width: 100%;
+    }
+
+    .comparison-filter-toggle {
+        margin-left: auto;
+    }
+
+    .filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 16px;
+    }
+
+    .filter-actions {
+        justify-content: stretch;
+    }
+
+    .filter-clear,
     .filter-search {
-        grid-column: 1 / -1;
-        justify-self: stretch;
+        padding-inline: 12px;
     }
 }
 
@@ -1128,14 +1240,22 @@ tr[data-loan-id].is-selected td:first-child {
 @media (max-width: 768px) {
     .comparison-page {
         min-height: auto;
-        padding: 28px 15px 35px;
+        padding: 18px 15px 35px;
     }
 
     .comparison-heading {
         align-items: flex-start;
         flex-direction: column;
-        gap: 18px;
-        margin-bottom: 22px;
+        gap: 10px;
+        margin-bottom: 12px;
+    }
+
+    .loan-picker {
+        margin: 12px 0 0;
+    }
+
+    .comparison-empty:has(.loan-picker) .back-link {
+        margin-bottom: 8px;
     }
 
     .comparison-products,

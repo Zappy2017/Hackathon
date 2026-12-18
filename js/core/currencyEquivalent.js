@@ -10,11 +10,20 @@ const fallback = {
 
 async function getQuote(currency) {
     // Request only the public currency pair. The entered amount stays in the browser.
-    const response = await fetch(`https://api.frankfurter.dev/v2/rate/${currency}/MKD?providers=NBRM`);
+    const response = await fetch(
+        `https://api.frankfurter.dev/v2/rate/${currency}/MKD?providers=NBRM`
+    );
     if (!response.ok) return fallback[currency];
     const { base, quote, rate, date } = await response.json();
-    if (base !== currency || quote !== "MKD" || !Number.isFinite(rate) || rate <= 0 ||
-        !/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date))) return fallback[currency];
+    if (
+        base !== currency ||
+        quote !== "MKD" ||
+        !Number.isFinite(rate) ||
+        rate <= 0 ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+        !Number.isFinite(Date.parse(date))
+    )
+        return fallback[currency];
     return { rate, date };
 }
 
@@ -38,10 +47,12 @@ export function bindCurrencyEquivalent(output) {
         // MKD and EUR share one quote. Load USD only if it is selected.
         if (!quotes.has(base)) {
             quotes.set(base, fallback[base]);
-            getQuote(base).catch(() => fallback[base]).then((latest) => {
-                quotes.set(base, latest);
-                render();
-            });
+            getQuote(base)
+                .catch(() => fallback[base])
+                .then((latest) => {
+                    quotes.set(base, latest);
+                    render();
+                });
         }
         const quote = quotes.get(base);
         const converted = fromDenars ? amount / quote.rate : amount * quote.rate;

@@ -11,11 +11,14 @@ function formatDecimal(value, minDigits, maxDigits, locale) {
 
     const key = `${locale}:${minDigits}:${maxDigits}`;
     if (!numberFormats.has(key)) {
-        numberFormats.set(key, new Intl.NumberFormat([locale, "de-DE"], {
-            useGrouping: "always",
-            minimumFractionDigits: minDigits,
-            maximumFractionDigits: maxDigits,
-        }));
+        numberFormats.set(
+            key,
+            new Intl.NumberFormat([locale, "de-DE"], {
+                useGrouping: "always",
+                minimumFractionDigits: minDigits,
+                maximumFractionDigits: maxDigits,
+            })
+        );
     }
     return numberFormats.get(key).format(number);
 }

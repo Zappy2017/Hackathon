@@ -14,7 +14,8 @@ const labels = {
         terms: "Услови на депозитот",
         higher: (bank) => `Повисока стапка кај ${bank}`,
         details: (bank) => `Повеќе информации за депозитот од ${bank}`,
-        disclaimer: "Податоците се од Народната банка. Каматните стапки и условите може да се променат. Проверете ги условите за депозитот кај банката.",
+        disclaimer:
+            "Податоците се од Народната банка. Каматните стапки и условите може да се променат. Проверете ги условите за депозитот кај банката.",
     },
     en: {
         label: "DEPOSITS / COMPARISON",
@@ -27,7 +28,8 @@ const labels = {
         terms: "Deposit terms",
         higher: (bank) => `Higher rate at ${bank}`,
         details: (bank) => `More about the deposit from ${bank}`,
-        disclaimer: "The data comes from the National Bank. Rates and terms may change. Confirm the deposit terms with the bank.",
+        disclaimer:
+            "The data comes from the National Bank. Rates and terms may change. Confirm the deposit terms with the bank.",
     },
     sq: {
         label: "DEPOZITAT / KRAHASIMI",
@@ -40,7 +42,8 @@ const labels = {
         terms: "Kushtet e depozitës",
         higher: (bank) => `Normë më e lartë te ${bank}`,
         details: (bank) => `Më shumë për depozitën nga ${bank}`,
-        disclaimer: "Të dhënat janë marrë nga Banka Popullore. Normat e interesit dhe kushtet mund të ndryshojnë. Verifikoni kushtet e depozitës me bankën.",
+        disclaimer:
+            "Të dhënat janë marrë nga Banka Popullore. Normat e interesit dhe kushtet mund të ndryshojnë. Verifikoni kushtet e depozitës me bankën.",
     },
 };
 

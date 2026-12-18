@@ -1,9 +1,33 @@
 <!doctype html>
-<html lang="en">
+<html lang="mk">
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-        <title data-i18n="nav.banks">Banks | Sporedi+</title>
+        <title data-i18n="nav.banks">Банки | Sporedi+</title>
+        <script>
+            (() => {
+                let language = "mk";
+                try {
+                    const savedLanguage = localStorage.getItem("language");
+                    if (["mk", "en", "sq"].includes(savedLanguage)) language = savedLanguage;
+                } catch {}
+                document.documentElement.lang = language;
+
+                let theme = "light";
+                try {
+                    const savedTheme = localStorage.getItem("theme");
+                    theme =
+                        savedTheme === "light" || savedTheme === "dark"
+                            ? savedTheme
+                            : matchMedia("(prefers-color-scheme: dark)").matches
+                              ? "dark"
+                              : "light";
+                } catch {
+                    theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+                }
+                document.documentElement.dataset.theme = theme;
+            })();
+        </script>
         <!-- Font Icons -->
         <link
             rel="stylesheet"
@@ -19,7 +43,7 @@
         <main class="banks">
             <header class="banks-toolbar">
                 <h1 class="banks-title">
-                    <span data-i18n="nav.banks">Banks</span>
+                    <span data-i18n="nav.banks">Банки</span>
                     <output id="bank-count" for="bank-search" hidden></output>
                 </h1>
                 <label class="banks-search">
@@ -28,9 +52,9 @@
                         id="bank-search"
                         type="search"
                         data-i18n-placeholder="bank.filter"
-                        placeholder="Search by name or BIC"
+                        placeholder="Пребарај по име или BIC"
                         data-i18n-aria-label="nav.search"
-                        aria-label="Search banks"
+                        aria-label="Пребарај банки"
                         aria-controls="banks-container"
                     />
                 </label>
