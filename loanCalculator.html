@@ -4,6 +4,30 @@
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <title data-i18n="calculators.loan">Калкулатор за кредит | Sporedi+</title>
+        <script>
+            (() => {
+                let language = "mk";
+                try {
+                    const savedLanguage = localStorage.getItem("language");
+                    if (["mk", "en", "sq"].includes(savedLanguage)) language = savedLanguage;
+                } catch {}
+                document.documentElement.lang = language;
+
+                let theme = "light";
+                try {
+                    const savedTheme = localStorage.getItem("theme");
+                    theme =
+                        savedTheme === "light" || savedTheme === "dark"
+                            ? savedTheme
+                            : matchMedia("(prefers-color-scheme: dark)").matches
+                              ? "dark"
+                              : "light";
+                } catch {
+                    theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+                }
+                document.documentElement.dataset.theme = theme;
+            })();
+        </script>
         <link
             rel="stylesheet"
             href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
@@ -46,7 +70,12 @@
                                 </select>
                             </div>
                         </div>
-                        <output id="currency-equivalent" class="amount-equivalent" for="loan-amount loan-currency" hidden></output>
+                        <output
+                            id="currency-equivalent"
+                            class="amount-equivalent"
+                            for="loan-amount loan-currency"
+                            hidden
+                        ></output>
                         <input
                             id="loan-amount-range"
                             type="range"
@@ -166,71 +195,56 @@
                 </form>
 
                 <section class="loan-results" aria-labelledby="loan-offer-count">
-                    <section class="loan-results" aria-labelledby="loan-offer-count">
-                        <div class="loan-toolbar">
-                            <h2 id="loan-offer-count" aria-live="polite"></h2>
+                    <div class="loan-toolbar">
+                        <h2 id="loan-offer-count" aria-live="polite"></h2>
+                    </div>
+
+                    <fieldset id="loan-sort" class="offer-priorities" disabled>
+                        <legend data-i18n="finder.question">
+                            Што ти е најважно при избор на кредит?
+                        </legend>
+                        <label>
+                            <input type="radio" name="priority" value="total" checked />
+                            <span id="loan-total-label">
+                                Сакам да платам најмалку пари вкупно
+                            </span>
+                        </label>
+                        <label>
+                            <input type="radio" name="priority" value="initial" />
+                            <span data-i18n="finder.preferInitial">
+                                Сакам најниска почетна месечна рата
+                            </span>
+                        </label>
+                        <label>
+                            <input type="radio" name="priority" value="stable" />
+                            <span data-i18n="finder.preferStable">
+                                Сакам каматата да не ми се менува подолго
+                            </span>
+                        </label>
+                        <div id="cost-priority">
+                            <label>
+                                <input type="radio" name="priority" value="cost" />
+                                <span data-i18n="finder.preferCost"> Сакам најниска СВТ </span>
+                            </label>
                         </div>
+                    </fieldset>
 
-                        <fieldset id="loan-sort" class="offer-priorities" disabled>
-                            <legend data-i18n="finder.question">
-                                Што ти е најважно при избор на кредит?
-                            </legend>
-                            <label>
-                                <input type="radio" name="priority" value="total" checked />
-                                <span id="loan-total-label">
-                                    Сакам да платам најмалку пари вкупно
-                                </span>
-                            </label>
-                            <label>
-                                <input type="radio" name="priority" value="initial" />
-                                <span data-i18n="finder.preferInitial">
-                                    Сакам најниска почетна месечна рата
-                                </span>
-                            </label>
-                            <label>
-                                <input type="radio" name="priority" value="stable" />
-                                <span data-i18n="finder.preferStable">
-                                    Сакам каматата да не ми се менува подолго
-                                </span>
-                            </label>
-                            <div id="cost-priority">
-                                <label>
-                                    <input type="radio" name="priority" value="cost" />
-                                    <span data-i18n="finder.preferCost"> Сакам најниска СВТ </span>
-                                </label>
-                            </div>
-                        </fieldset>
+                    <div id="loan-api-status" role="status" data-i18n="calculator.loadingStatus">
+                        Се вчитуваат понуди…
+                    </div>
 
-                        <div
-                            id="loan-api-status"
-                            role="status"
-                            data-i18n="calculator.loadingStatus"
-                        >
-                            Се вчитуваат понуди…
-                        </div>
-
-                        <button
-                            id="loan-api-retry"
-                            type="button"
-                            class="loan-action"
-                            data-i18n="common.retry"
-                            hidden
-                        >
-                            Обиди се повторно
-                        </button>
-
-                        <ol id="ranked-offers" class="offer-list"></ol>
-
-                        <button
-                            id="more-offers"
-                            type="button"
-                            class="loan-subtle"
-                            aria-controls="ranked-offers"
-                            hidden
-                        ></button>
-                    </section>
+                    <button
+                        id="loan-api-retry"
+                        type="button"
+                        class="loan-action"
+                        data-i18n="common.retry"
+                        hidden
+                    >
+                        Обиди се повторно
+                    </button>
 
                     <ol id="ranked-offers" class="offer-list"></ol>
+
                     <button
                         id="more-offers"
                         type="button"

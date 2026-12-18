@@ -11,13 +11,15 @@ import { depositLabels, depositMinimum, depositTerm } from "../deposits.js";
 
 function renderComparisonSection(title, icon, rows, first, second) {
     const tableRows = rows
-        .map(([label, format]) => `
+        .map(
+            ([label, format]) => `
             <tr>
                 <td>${t(label)}</td>
                 <td>${escapeHTML(format(first))}</td>
                 <td>${escapeHTML(format(second))}</td>
             </tr>
-        `)
+        `
+        )
         .join("");
 
     return `
@@ -56,29 +58,42 @@ export function renderSections(container, first, second, isDeposit) {
     if (!isDeposit) {
         rates.push(["loan.totalCost", (loan) => formatPercentage(loan.totalCostRate)]);
     }
-    rates.push(["loan.rateType", (product) =>
-        categoryLabel(product.interesetRateTypeDescription ?? product.interestRateTypeDescription)
-            || t("common.noData")]);
+    rates.push([
+        "loan.rateType",
+        (product) =>
+            categoryLabel(
+                product.interesetRateTypeDescription ?? product.interestRateTypeDescription
+            ) || t("common.noData"),
+    ]);
 
-    const currency = ["common.currency", (product) =>
-        formatCurrency(product.currencyDescription) || t("common.noData")];
+    const currency = [
+        "common.currency",
+        (product) => formatCurrency(product.currencyDescription) || t("common.noData"),
+    ];
     const terms = isDeposit
         ? [
-            ["deposit.minimum", depositMinimum],
-            ["deposit.term", depositTerm],
-            currency,
-            ["bank.sightDeposit", (deposit) => formatBoolean(deposit.isSightDeposit)],
-        ]
+              ["deposit.minimum", depositMinimum],
+              ["deposit.term", depositTerm],
+              currency,
+              ["bank.sightDeposit", (deposit) => formatBoolean(deposit.isSightDeposit)],
+          ]
         : [
-            ["loan.maxAmount", (loan) => formatAmount(loan.maxAmount, loan.currencyDescription)],
-            ["loan.maxTerm", (loan) => formatMonths(loan.deadlineMonths)],
-            currency,
-            ["loan.isSecured", (loan) => formatBoolean(loan.isLoanSecured)],
-            ["loan.incomeType", (loan) => categoryLabel(loan.incomeTypeDescription) || t("common.noData")],
-            ["loan.fxClause", ({ foreignExchangeClause }) => typeof foreignExchangeClause === "boolean"
-                ? formatBoolean(foreignExchangeClause)
-                : foreignExchangeClause || t("common.noData")],
-        ];
+              ["loan.maxAmount", (loan) => formatAmount(loan.maxAmount, loan.currencyDescription)],
+              ["loan.maxTerm", (loan) => formatMonths(loan.deadlineMonths)],
+              currency,
+              ["loan.isSecured", (loan) => formatBoolean(loan.isLoanSecured)],
+              [
+                  "loan.incomeType",
+                  (loan) => categoryLabel(loan.incomeTypeDescription) || t("common.noData"),
+              ],
+              [
+                  "loan.fxClause",
+                  ({ foreignExchangeClause }) =>
+                      typeof foreignExchangeClause === "boolean"
+                          ? formatBoolean(foreignExchangeClause)
+                          : foreignExchangeClause || t("common.noData"),
+              ],
+          ];
 
     const termsTitle = isDeposit ? depositLabels().terms : t("compare.terms");
     container.innerHTML =

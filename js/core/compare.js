@@ -66,7 +66,8 @@ async function getItemData(listName, getId, itemId) {
 }
 
 window.getLoanData = (id) => getItemData("getLoans", (loan) => loan.loanId, id);
-window.getDepositData = (id) => getItemData("getDeposits", (deposit) => deposit.depozitId ?? deposit.depositId, id);
+window.getDepositData = (id) =>
+    getItemData("getDeposits", (deposit) => deposit.depozitId ?? deposit.depositId, id);
 
 const comparePill = `
     <aside class="compare-pill" data-i18n-aria-label="compare.pill" aria-label="${t("compare.pill")}" hidden>
@@ -181,8 +182,13 @@ const comparePill = `
         if (selection.ids.length && selection.type !== type) return showMessage("compare.mixed");
 
         const ids = readIds(type);
-        if (ids.includes(id)) return showMessage(type === "deposit" ? "deposit.duplicate" : "compare.duplicate", "info");
-        if (ids.length >= 2) return showMessage(type === "deposit" ? "deposit.limit" : "compare.limit");
+        if (ids.includes(id))
+            return showMessage(
+                type === "deposit" ? "deposit.duplicate" : "compare.duplicate",
+                "info"
+            );
+        if (ids.length >= 2)
+            return showMessage(type === "deposit" ? "deposit.limit" : "compare.limit");
         writeIds(type, [...ids, id]);
     }
 

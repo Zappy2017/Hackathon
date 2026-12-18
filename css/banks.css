@@ -113,7 +113,9 @@
     background: white;
     color: #12304a;
     font-weight: 700;
-    box-shadow: 0 2px 8px rgb(18 48 74 / 8%), 0 0 0 1px rgb(18 48 74 / 6%);
+    box-shadow:
+        0 2px 8px rgb(18 48 74 / 8%),
+        0 0 0 1px rgb(18 48 74 / 6%);
 }
 
 .bank-card__logo {
@@ -148,7 +150,11 @@
     top: 0;
     width: 83%;
     height: 98px;
-    background: linear-gradient(to right, transparent, color-mix(in srgb, var(--bank-ink) 82%, var(--text-color)) 80%);
+    background: linear-gradient(
+        to right,
+        transparent,
+        color-mix(in srgb, var(--bank-ink) 82%, var(--text-color)) 80%
+    );
     opacity: 0.36;
     mask: url("../assets/bank-lines.svg") center / 100% 100% no-repeat;
 }
@@ -191,7 +197,10 @@ a.bank-card:active {
 @media (prefers-reduced-motion: no-preference) and (hover: hover) {
     a.bank-card,
     .bank-card__arrow {
-        transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+        transition:
+            transform 160ms ease,
+            border-color 160ms ease,
+            box-shadow 160ms ease;
     }
     a.bank-card:hover {
         transform: translateY(-2px);

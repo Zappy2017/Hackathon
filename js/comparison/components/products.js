@@ -4,12 +4,15 @@ import { escapeHTML } from "../../core/helpers.js";
 import { depositTerm } from "../deposits.js";
 
 export function renderProductCards(container, first, second, isDeposit) {
-    container.innerHTML = [first, second].map((product, index) => {
-        const description = isDeposit
-            ? [depositTerm(product), formatCurrency(product.currencyDescription)].filter(Boolean).join(" · ")
-            : categoryLabel(product.loanTypeDescription) || t("common.loan");
+    container.innerHTML = [first, second]
+        .map((product, index) => {
+            const description = isDeposit
+                ? [depositTerm(product), formatCurrency(product.currencyDescription)]
+                      .filter(Boolean)
+                      .join(" · ")
+                : categoryLabel(product.loanTypeDescription) || t("common.loan");
 
-        return `
+            return `
             <div class="product-heading">
                 <div class="product-info">
                     <span class="product-label">
@@ -22,5 +25,6 @@ export function renderProductCards(container, first, second, isDeposit) {
                 </div>
             </div>
         `;
-    }).join("");
+        })
+        .join("");
 }

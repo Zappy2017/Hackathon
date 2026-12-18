@@ -89,8 +89,24 @@ function readSelectedIds(type = "loan") {
 // }
 
 const percent = (value) => formatPercentage(value, 2);
-const months = (value) =>
-    value == null ? "—" : t("common.monthsShort", { count: formatNumber(value) });
+const monthOnly = (value) => {
+    if (value == null || value === "") return "—";
+    const monthCount = Number(String(value).replace(",", "."));
+    return Number.isFinite(monthCount) && monthCount > 0
+        ? t("common.monthsShort", { count: formatNumber(monthCount) })
+        : "—";
+};
+const months = (value) => {
+    if (value == null || value === "") return "—";
+
+    const monthCount = Number(String(value).replace(",", "."));
+    const monthLabel = t("common.monthsShort", { count: formatNumber(monthCount) });
+    if (!Number.isFinite(monthCount) || monthCount <= 0) return monthLabel;
+
+    const yearCount = Number((monthCount / 12).toFixed(1));
+    const yearLabel = yearCount === 1 ? t("finder.year") : t("finder.years");
+    return `${monthLabel} (${formatNumber(yearCount, 1, 1)} ${yearLabel.toLowerCase()})`;
+};
 
 // Global filter state, keyed by request parameter name. "" or missing means "all"
 const filterState = { loans: {}, deposits: {} };
@@ -160,12 +176,13 @@ function toOption(item) {
 
 function renderFilters(form, key) {
     const state = filterState[key];
+    form.className = `filters filters-${key}`;
 
     form.innerHTML =
         FILTERS[key]
             .map(
                 ({ param, label }) => `
-                <label class="filter">
+                <label class="filter${param === "deadlineMonths" ? " filter-term" : ""}">
                     <span>${t(label)}</span>
                     <select name="${param}">
                         <option value="">${t("finder.any")}</option>
@@ -173,10 +190,12 @@ function renderFilters(form, key) {
                 </label>`
             )
             .join("") +
-        `<button type="submit" class="filter-search">
-            <i class="fa-solid fa-filter" aria-hidden="true"></i>
-            <span>${t("nav.search")}</span>
-        </button>`;
+        `<div class="filter-actions">
+            <button type="button" class="filter-clear">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                <span>${t("finder.reset")}</span>
+            </button>
+        </div>`;
 
     FILTERS[key].forEach(async ({ param, load, format }) => {
         const select = form.querySelector(`[name="${param}"]`);
@@ -197,6 +216,14 @@ function renderFilters(form, key) {
             console.warn(`Failed to load options for ${param}:`, error);
         }
     });
+
+    form.querySelector(".filter-clear").addEventListener("click", () => {
+        for (const field of form.querySelectorAll("select")) {
+            field.value = "";
+            state[field.name] = "";
+        }
+        form.requestSubmit();
+    });
 }
 
 const TABLES = {
@@ -212,7 +239,7 @@ const TABLES = {
             ["common.bank", (l) => l.bankDescription],
             ["common.loan", (l) => categoryLabel(l.loanTypeDescription)],
             ["loan.maxAmount", (l) => formatAmount(l.maxAmount, l.currencyDescription)],
-            ["common.term", (l) => months(l.deadlineMonths)],
+            ["common.term", (l) => monthOnly(l.deadlineMonths)],
             ["loan.nominalRate", (l) => percent(l.nominalInterestRate)],
             ["loan.totalCostShort", (l) => percent(l.totalCostRate)],
         ],
@@ -242,18 +269,38 @@ const TABLES = {
 
 function renderPicker(target, active, onToggle) {
     target.innerHTML = `
-        <div class="table-toggle" role="group">
-            ${Object.keys(TABLES)
-                .map((key) => `<button type="button" data-table="${key}"></button>`)
-                .join("")}
+        <div class="comparison-picker-controls">
+            <div class="comparison-picker-bar">
+                <div class="table-toggle" role="group">
+                    ${Object.keys(TABLES)
+                        .map((key) => `<button type="button" data-table="${key}"></button>`)
+                        .join("")}
+                </div>
+                <button type="button" class="comparison-filter-toggle" aria-controls="comparison-filter-form" aria-expanded="false">
+                    <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+                    <span>${t("bank.filters")}</span>
+                    <span class="comparison-filter-count"></span>
+                </button>
+            </div>
+            <form id="comparison-filter-form" class="filters" hidden></form>
         </div>
-        <form class="filters"></form>
         <div class="table-view"></div>
     `;
 
     const toggle = target.querySelector(".table-toggle");
     const buttons = toggle.querySelectorAll("button");
     const form = target.querySelector(".filters");
+    const filterToggle = target.querySelector(".comparison-filter-toggle");
+    const filterCount = target.querySelector(".comparison-filter-count");
+    const expanded = { loans: false, deposits: false };
+
+    const updateFilterCount = () => {
+        const count = [...form.querySelectorAll("select")].filter(
+            (select) => select.value !== ""
+        ).length;
+        filterCount.textContent = count ? `(${count})` : "";
+        filterToggle.classList.toggle("has-filter-count", count > 0);
+    };
 
     const updateToggle = () => {
         onToggle(active);
@@ -279,6 +326,9 @@ function renderPicker(target, active, onToggle) {
     const show = () => {
         updateToggle();
         renderFilters(form, active);
+        updateFilterCount();
+        form.hidden = !expanded[active];
+        filterToggle.setAttribute("aria-expanded", String(expanded[active]));
         return showTable();
     };
 
@@ -292,7 +342,21 @@ function renderPicker(target, active, onToggle) {
 
     form.addEventListener("submit", (event) => {
         event.preventDefault();
+        updateFilterCount();
         showTable();
+    });
+
+    form.addEventListener("change", ({ target }) => {
+        if (target.matches("select")) {
+            updateFilterCount();
+            showTable();
+        }
+    });
+
+    filterToggle.addEventListener("click", () => {
+        expanded[active] = !expanded[active];
+        form.hidden = !expanded[active];
+        filterToggle.setAttribute("aria-expanded", String(expanded[active]));
     });
 
     onLanguageChange(() => {

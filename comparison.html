@@ -5,6 +5,35 @@
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <meta name="theme-color" content="#f4f8fa" />
         <title>Споредба | Sporedi+</title>
+        <script>
+            (() => {
+                let language = "mk";
+                try {
+                    const savedLanguage = localStorage.getItem("language");
+                    if (["mk", "en", "sq"].includes(savedLanguage)) language = savedLanguage;
+                } catch {}
+                document.documentElement.lang = language;
+
+                let theme = "light";
+                try {
+                    const savedTheme = localStorage.getItem("theme");
+                    theme =
+                        savedTheme === "light" || savedTheme === "dark"
+                            ? savedTheme
+                            : window.matchMedia("(prefers-color-scheme: dark)").matches
+                              ? "dark"
+                              : "light";
+                } catch {
+                    theme = window.matchMedia("(prefers-color-scheme: dark)").matches
+                        ? "dark"
+                        : "light";
+                }
+                document.documentElement.dataset.theme = theme;
+                document
+                    .querySelector('meta[name="theme-color"]')
+                    ?.setAttribute("content", theme === "dark" ? "#0b1220" : "#f4f8fa");
+            })();
+        </script>
 
         <link
             rel="stylesheet"
@@ -62,6 +91,5 @@
         <script src="js/core/toast.js"></script>
         <script src="js/core/compare.js" type="module"></script>
         <script src="js/comparison/index.js" type="module"></script>
-        <script src="js/core/theme-init.js"></script>
     </body>
 </html>

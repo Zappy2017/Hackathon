@@ -13,19 +13,25 @@ export function renderFooter(container, first, second, isDeposit) {
         ? new Date(Math.max(...dates.map((date) => date.getTime())))
         : null;
 
-    const links = [first, second].map((product) => {
+    const linksByUrl = new Map();
+    [first, second].forEach((product) => {
         const url = getSafeURL(isDeposit ? product.urlDeposit : product.urlLoan);
-        if (!url) return "";
+        if (!url || linksByUrl.has(url)) return;
 
         const bank = product.bankDescription;
         const label = isDeposit ? depositLabels().details(bank) : t("compare.details", { bank });
-        return `
+        linksByUrl.set(
+            url,
+            `
             <a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">
                 <i class="fa-solid fa-arrow-up-right-from-square"></i>
                 ${escapeHTML(label)}
             </a>
-        `;
+        `
+        );
     });
+
+    const links = [...linksByUrl.values()];
 
     container.innerHTML = `
         <p>

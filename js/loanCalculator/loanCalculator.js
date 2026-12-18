@@ -43,7 +43,7 @@ function options(select, values, label, all = true) {
     const items = [...new Set(values.filter(Boolean))];
     select.replaceChildren(...items.map((value) => new Option(label(value), value)));
     if (all) select.prepend(new Option(t("finder.any"), ""));
-    select.value = items.includes(previous) ? previous : select.options[0]?.value ?? "";
+    select.value = items.includes(previous) ? previous : (select.options[0]?.value ?? "");
 }
 
 function shortLoanType(value) {
@@ -55,9 +55,21 @@ function shortLoanType(value) {
 }
 
 function localizeFilters() {
-    options(type, loans.map((loan) => loan.loanTypeDescription), shortLoanType);
-    options($("loan-rate-type"), loans.map((loan) => loan.interesetRateTypeDescription), categoryLabel);
-    options($("loan-income-type"), loans.map((loan) => loan.incomeTypeDescription), categoryLabel);
+    options(
+        type,
+        loans.map((loan) => loan.loanTypeDescription),
+        shortLoanType
+    );
+    options(
+        $("loan-rate-type"),
+        loans.map((loan) => loan.interesetRateTypeDescription),
+        categoryLabel
+    );
+    options(
+        $("loan-income-type"),
+        loans.map((loan) => loan.incomeTypeDescription),
+        categoryLabel
+    );
     for (const id of ["loan-secured", "loan-fx"]) {
         options($(id), ["true", "false"], (value) => formatBoolean(value === "true"));
     }
@@ -67,9 +79,14 @@ function localizeFilters() {
 function updateCurrency() {
     const code = currency.value;
     if (code !== previousCurrency) {
-        savedAmounts.set(previousCurrency, currencyInputs.map((field) => field.value));
+        savedAmounts.set(
+            previousCurrency,
+            currencyInputs.map((field) => field.value)
+        );
         const saved = savedAmounts.get(code) ?? [code === "MKD" ? "1000000" : "20000"];
-        currencyInputs.forEach((field, i) => { field.value = saved[i] ?? ""; });
+        currencyInputs.forEach((field, i) => {
+            field.value = saved[i] ?? "";
+        });
         previousCurrency = code;
     }
     const step = code === "MKD" ? 10000 : 100;
@@ -77,12 +94,16 @@ function updateCurrency() {
     amountRange.step = step;
     // Keep the slider precise for everyday loans. Larger amounts secured
     // by deposits are still available by typing or filtering for collateral.
-    const matches = loans.filter((loan) => loan.currency === code && (!type.value || loan.loanTypeDescription === type.value));
+    const matches = loans.filter(
+        (loan) => loan.currency === code && (!type.value || loan.loanTypeDescription === type.value)
+    );
     const unsecured = matches.filter((loan) => loan.isLoanSecured === false);
     const range = unsecured.length && $("loan-secured").value !== "true" ? unsecured : matches;
     amountRange.max = Math.max(step, ...range.map((loan) => loan.maxAmount));
     money.refresh();
-    extraInputs.forEach((field) => { field.placeholder = code; });
+    extraInputs.forEach((field) => {
+        field.placeholder = code;
+    });
 }
 
 function readInput() {
@@ -107,7 +128,9 @@ function renderCards() {
     const visible = expanded ? ranked : ranked.slice(0, 3);
     list.innerHTML = visible.map((offer, i) => offerCard(offer, i + 1)).join("");
     showOfferLogos(list);
-    list.querySelectorAll(".rate-simulator").forEach((panel, i) => bindSimulator(panel, visible[i], input, loanScenario));
+    list.querySelectorAll(".rate-simulator").forEach((panel, i) =>
+        bindSimulator(panel, visible[i], input, loanScenario)
+    );
     more.hidden = ranked.length <= 3;
     more.textContent = expanded ? t("finder.less") : t("finder.all", { count: ranked.length });
     more.setAttribute("aria-expanded", String(expanded));
@@ -129,14 +152,16 @@ function render() {
         field.setAttribute("aria-invalid", String(!field.validity.valid));
     }
     showEquivalent(input.currency, amount.validity.valid ? input.amount : null);
-    if (amount.validity.valid) amountRange.setAttribute("aria-valuetext", formatAmount(input.amount, input.currency));
+    if (amount.validity.valid)
+        amountRange.setAttribute("aria-valuetext", formatAmount(input.amount, input.currency));
     if (term.validity.valid) termRange.setAttribute("aria-valuetext", formatMonths(input.months));
 
     ranked = ready ? rankLoans(loans, input, input.priority) : [];
     $("loan-offer-count").textContent = ready
         ? `${formatCount("finder.count", ranked.length)} (${input.currency})`
         : t("finder.results");
-    const onlyIllustrations = !hasScheduledTotals() && ranked.some((offer) => offer.nominalTotal !== null);
+    const onlyIllustrations =
+        !hasScheduledTotals() && ranked.some((offer) => offer.nominalTotal !== null);
     totalOption.textContent = t(onlyIllustrations ? "finder.preferNominal" : "finder.preferTotal");
     sort.disabled = !ranked.length;
     status.textContent = "";
@@ -152,8 +177,13 @@ function openDetails(id) {
     const index = ranked.findIndex((offer) => offer.loan.id === id);
     if (index === -1) return;
     renderDetails(ranked[index], input, index + 1, input.priority, hasScheduledTotals());
-    bindSimulator(dialog.querySelector(".rate-simulator"), ranked[index], input, loanScenario,
-        list.children[index].querySelector(".rate-simulator"));
+    bindSimulator(
+        dialog.querySelector(".rate-simulator"),
+        ranked[index],
+        input,
+        loanScenario,
+        list.children[index].querySelector(".rate-simulator")
+    );
     dialog.dataset.loanId = id;
     if (!dialog.open) dialog.showModal();
     dialog.scrollTop = 0;
@@ -165,13 +195,21 @@ async function loadLoans() {
     try {
         const response = await getLoans();
         const rows = Array.isArray(response) ? response : response?.data;
-        if (response?.isSuccess === false || !Array.isArray(rows)) throw new Error("Invalid loan response");
+        if (response?.isSuccess === false || !Array.isArray(rows))
+            throw new Error("Invalid loan response");
         loans = prepareLoans(rows);
         if (rows.length && !loans.length) throw new Error("No usable loan records");
         localizeFilters();
-        const consumer = loans.find((loan) => /ненаменски|general.purpose/i.test(loan.loanTypeDescription));
+        const consumer = loans.find((loan) =>
+            /ненаменски|general.purpose/i.test(loan.loanTypeDescription)
+        );
         if (consumer) type.value = consumer.loanTypeDescription;
-        options(currency, loans.length ? loans.map((loan) => loan.currency) : ["MKD"], (value) => value, false);
+        options(
+            currency,
+            loans.length ? loans.map((loan) => loan.currency) : ["MKD"],
+            (value) => value,
+            false
+        );
         updateCurrency();
         currency.disabled = type.disabled = !loans.length;
         state = "ready";
@@ -208,7 +246,9 @@ form.addEventListener("change", (event) => {
 });
 
 $("reset-filters").addEventListener("click", () => {
-    filters.forEach((field) => { field.value = ""; });
+    filters.forEach((field) => {
+        field.value = "";
+    });
     updateCurrency();
     expanded = false;
     render();
@@ -225,8 +265,13 @@ $("close-details").addEventListener("click", () => dialog.close());
 dialog.addEventListener("click", (event) => {
     if (event.target !== dialog) return;
     const box = dialog.getBoundingClientRect();
-    if (event.clientX < box.left || event.clientX > box.right ||
-        event.clientY < box.top || event.clientY > box.bottom) dialog.close();
+    if (
+        event.clientX < box.left ||
+        event.clientX > box.right ||
+        event.clientY < box.top ||
+        event.clientY > box.bottom
+    )
+        dialog.close();
 });
 list.addEventListener("click", (event) => {
     const button = event.target.closest("[data-open-loan]");

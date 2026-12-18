@@ -8,8 +8,7 @@ function mimeFromBase64(b64) {
     if (b64.startsWith("/9j/")) return "image/jpeg";
     if (b64.startsWith("R0lGOD")) return "image/gif";
     if (b64.startsWith("UklGR")) return "image/webp";
-    if (b64.startsWith("PHN2Zy") || b64.startsWith("PD94bW"))
-        return "image/svg+xml";
+    if (b64.startsWith("PHN2Zy") || b64.startsWith("PD94bW")) return "image/svg+xml";
     return "image/png";
 }
 
@@ -29,7 +28,12 @@ function pickLogoSrc(detail) {
 // calculator updates and the comparison bar.
 let directory;
 const logos = new Map();
-const normalize = (name) => String(name ?? "").normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
+const normalize = (name) =>
+    String(name ?? "")
+        .normalize("NFKC")
+        .trim()
+        .replace(/\s+/g, " ")
+        .toLowerCase();
 
 async function loadDirectory() {
     const response = await getBanks();
@@ -57,10 +61,15 @@ export async function getBankBranding(description) {
     let logo = pickLogoSrc(bank);
     if (!logo && id != null) {
         if (!logos.has(id)) {
-            logos.set(id, getBankById(id).then(pickLogoSrc).catch(() => {
-                logos.delete(id);
-                return "";
-            }));
+            logos.set(
+                id,
+                getBankById(id)
+                    .then(pickLogoSrc)
+                    .catch(() => {
+                        logos.delete(id);
+                        return "";
+                    })
+            );
         }
         logo = await logos.get(id);
     }

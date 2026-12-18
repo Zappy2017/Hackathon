@@ -51,10 +51,13 @@ async function initializeComparison() {
             throw new Error("Unexpected response from the comparison API");
         }
 
-        const findProduct = (id) => products.find((product) => {
-            const productId = isDeposit ? product.depozitId ?? product.depositId : product.loanId;
-            return productId != null && String(productId) === id;
-        });
+        const findProduct = (id) =>
+            products.find((product) => {
+                const productId = isDeposit
+                    ? (product.depozitId ?? product.depositId)
+                    : product.loanId;
+                return productId != null && String(productId) === id;
+            });
         const first = findProduct(id1);
         const second = findProduct(id2);
 

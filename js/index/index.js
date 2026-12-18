@@ -63,12 +63,7 @@ async function normalizeBanks(result) {
     if (Array.isArray(data)) return data;
 
     const wrapped =
-        data?.data ??
-        data?.banks ??
-        data?.items ??
-        data?.result ??
-        data?.results ??
-        data?.value;
+        data?.data ?? data?.banks ?? data?.items ?? data?.result ?? data?.results ?? data?.value;
     if (Array.isArray(wrapped)) return wrapped;
 
     console.error("Unexpected getBanks() response shape:", result);
@@ -78,7 +73,7 @@ async function normalizeBanks(result) {
 async function init() {
     try {
         const banks = (await normalizeBanks(await getBanks())).filter(
-            (bank) => bank.isActive && bank.bankId != null && (bank.description || bank.shortName),
+            (bank) => bank.isActive && bank.bankId != null && (bank.description || bank.shortName)
         );
         container.innerHTML = banks.map(bankCard).join("");
         status.dataset.i18n = "bank.noMatches";

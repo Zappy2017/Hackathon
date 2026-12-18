@@ -1,5 +1,11 @@
 import { t } from "./i18n.js";
-import { formatAmount, formatCount, formatMoneyNumber, formatMonths, formatNumber } from "./formatting.js";
+import {
+    formatAmount,
+    formatCount,
+    formatMoneyNumber,
+    formatMonths,
+    formatNumber,
+} from "./formatting.js";
 
 const percent = (rate) => `${formatNumber(rate, 0, 4)}%`;
 const settings = new WeakMap();
@@ -8,14 +14,18 @@ function monthlyImpact({ base, value, remaining }, { type, renewal }, currency) 
     const deposit = type === "deposit";
     const increase = value - base;
     if (increase < 0.005) {
-        return t(deposit ? "scenario.sameNet" : "scenario.noIncrease", { amount: formatAmount(base, currency, 2) });
+        return t(deposit ? "scenario.sameNet" : "scenario.noIncrease", {
+            amount: formatAmount(base, currency, 2),
+        });
     }
     // Deposit projections give net interest for the term. Only the months at the new rate contribute.
     const monthly = deposit ? increase / remaining : increase;
-    if (monthly < 0.005) return t("scenario.termGain", { amount: formatAmount(increase, currency, 2) });
-    const amount = currency === "MKD" && monthly >= 1
-        ? formatCount("scenario.denars", Math.round(monthly), formatMoneyNumber)
-        : formatAmount(monthly, currency, 2);
+    if (monthly < 0.005)
+        return t("scenario.termGain", { amount: formatAmount(increase, currency, 2) });
+    const amount =
+        currency === "MKD" && monthly >= 1
+            ? formatCount("scenario.denars", Math.round(monthly), formatMoneyNumber)
+            : formatAmount(monthly, currency, 2);
     if (!deposit) return t("scenario.monthlyImpact", { amount });
     return t(renewal ? "scenario.renewalImpact" : "scenario.depositImpact", { amount });
 }
@@ -36,7 +46,8 @@ export function bindSimulator(panel, offer, input, scenario, sourcePanel = null)
     const product = offer.loan ?? offer.deposit;
     const state = settings.get(product) ?? { points: 2, open: false };
     settings.set(product, state);
-    const refresh = (target) => render(target.querySelector(".rate-body"), scenario(offer, input), input, state);
+    const refresh = (target) =>
+        render(target.querySelector(".rate-body"), scenario(offer, input), input, state);
     panel.ontoggle = () => {
         if (!sourcePanel) state.open = panel.open;
         if (panel.open) refresh(panel);
@@ -58,38 +69,57 @@ function render(body, model, input, state) {
     const { type, rate, initial, nextRate, fixedMonths, nextFixed, renewal } = model;
     const loan = type === "loan";
     const locked = fixedMonths >= input.months;
-    const start = t(loan ? "scenario.start" : "scenario.net", { amount: cash(initial), rate: percent(rate) });
+    const start = t(loan ? "scenario.start" : "scenario.net", {
+        amount: cash(initial),
+        rate: percent(rate),
+    });
     if (loan && locked) {
         body.textContent = start + " " + t("scenario.fixed", { term: formatMonths(input.months) });
         return;
     }
 
     const adjustableTime = fixedMonths === null || (fixedMonths === 0 && input.months > 1);
-    const elapsed = fixedMonths === null && state.elapsed === undefined
-        ? "" : Math.min(state.elapsed ?? 0, input.months - 1);
+    const elapsed =
+        fixedMonths === null && state.elapsed === undefined
+            ? ""
+            : Math.min(state.elapsed ?? 0, input.months - 1);
     const scheduled = nextFixed && !renewal;
     const info = [start];
-    if (renewal) info.push(t("scenario.renewal", { term: formatMonths(input.months), amount: cash(input.amount) }));
+    if (renewal)
+        info.push(
+            t("scenario.renewal", { term: formatMonths(input.months), amount: cash(input.amount) })
+        );
     else if (fixedMonths === null) info.push(t("scenario.unknownTime"));
-    else if (fixedMonths > 0) info.push(t("scenario.fixedFor", { term: formatMonths(fixedMonths) }));
+    else if (fixedMonths > 0)
+        info.push(t("scenario.fixedFor", { term: formatMonths(fixedMonths) }));
     if (!renewal && nextRate !== null) {
-        info.push(t(scheduled ? "scenario.nextFixed" : "scenario.next", { rate: percent(nextRate) }));
+        info.push(
+            t(scheduled ? "scenario.nextFixed" : "scenario.next", { rate: percent(nextRate) })
+        );
     } else if (!renewal && fixedMonths !== 0) {
         info.push(t("scenario.unknownRate", { rate: percent(rate) }));
     }
 
     body.innerHTML = `
         <p>${info.join(" ")}</p>
-        ${adjustableTime ? `<label class="rate-control">
+        ${
+            adjustableTime
+                ? `<label class="rate-control">
             <span>${t("scenario.when")}</span>
             <input type="number" inputmode="numeric" required min="0" max="${input.months - 1}"
                    value="${elapsed}" />
-        </label>` : ""}
-        ${scheduled ? "" : `<label class="rate-control">
+        </label>`
+                : ""
+        }
+        ${
+            scheduled
+                ? ""
+                : `<label class="rate-control">
             <span>${t("scenario.increase")}</span>
             <b aria-hidden="true"></b>
             <input type="range" min="0" max="5" step="0.25" value="${state.points}" />
-        </label>`}
+        </label>`
+        }
         <div class="rate-outcome" role="status" aria-atomic="true"></div>`;
 
     const when = body.querySelector('input[type="number"]');
@@ -116,7 +146,8 @@ function render(body, model, input, state) {
         }
         const { balance, remaining, base, baseRate, newRate, value, extra, total } = result;
         const line = (text, amount) => `<div><span>${text}</span><b>${cash(amount)}</b></div>`;
-        const metric = (r) => t(loan ? "scenario.payment" : "scenario.earnings", { rate: percent(r) });
+        const metric = (r) =>
+            t(loan ? "scenario.payment" : "scenario.earnings", { rate: percent(r) });
         outcome.innerHTML = `
             ${!scheduled ? `<strong class="rate-impact">${monthlyImpact(result, model, input.currency)}</strong>` : ""}
             ${loan ? `<p>${t("scenario.remaining", { balance: cash(balance), term: formatMonths(remaining) })}</p>` : ""}

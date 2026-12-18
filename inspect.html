@@ -1,9 +1,33 @@
 <!doctype html>
-<html lang="en">
+<html lang="mk">
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-        <title data-i18n="bank.details">Bank details | Sporedi+</title>
+        <title data-i18n="bank.details">Банки | Sporedi+</title>
+        <script>
+            (() => {
+                let language = "mk";
+                try {
+                    const savedLanguage = localStorage.getItem("language");
+                    if (["mk", "en", "sq"].includes(savedLanguage)) language = savedLanguage;
+                } catch {}
+                document.documentElement.lang = language;
+
+                let theme = "light";
+                try {
+                    const savedTheme = localStorage.getItem("theme");
+                    theme =
+                        savedTheme === "light" || savedTheme === "dark"
+                            ? savedTheme
+                            : matchMedia("(prefers-color-scheme: dark)").matches
+                              ? "dark"
+                              : "light";
+                } catch {
+                    theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+                }
+                document.documentElement.dataset.theme = theme;
+            })();
+        </script>
         <link
             rel="stylesheet"
             href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
@@ -19,10 +43,10 @@
         <main class="bank-page">
             <a class="back-banks" href="index.html">
                 <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
-                <span data-i18n="bank.back">All banks</span>
+                <span data-i18n="bank.back">Сите банки</span>
             </a>
             <div id="bank-status" class="bank-state" role="status">
-                <span data-i18n="bank.loadingBank">Loading bank…</span>
+                <span data-i18n="bank.loadingBank">Се вчитува банката…</span>
             </div>
             <section id="bank-hero" class="bank-card" aria-labelledby="bank-name" hidden>
                 <div class="bank-profile">
@@ -41,7 +65,7 @@
                 <details id="bank-details">
                     <summary>
                         <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
-                        <span data-i18n="bank.details">Bank details</span>
+                        <span data-i18n="bank.details">Податоци за банката</span>
                         <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
                     </summary>
                     <dl class="bank-facts"></dl>
@@ -54,7 +78,7 @@
                         class="product-tabs"
                         role="tablist"
                         data-i18n-aria-label="bank.productType"
-                        aria-label="Product type"
+                        aria-label="Вид на производ"
                     >
                         <button
                             type="button"
@@ -64,7 +88,7 @@
                             aria-controls="offers"
                             aria-selected="true"
                         >
-                            <span data-i18n="common.loans">Loans</span>
+                            <span data-i18n="common.loans">Кредити</span>
                             <span class="count" id="count-loans"></span>
                         </button>
                         <button
@@ -76,7 +100,7 @@
                             aria-selected="false"
                             tabindex="-1"
                         >
-                            <span data-i18n="common.deposits">Deposits</span>
+                            <span data-i18n="common.deposits">Депозити</span>
                             <span class="count" id="count-deposits"></span>
                         </button>
                     </div>
@@ -93,7 +117,7 @@
                             hidden
                         >
                             <i class="fa-solid fa-sliders" aria-hidden="true"></i>
-                            <span data-i18n="bank.filters">Filters</span>
+                            <span data-i18n="bank.filters">Филтри</span>
                             <span id="filter-count"></span>
                         </button>
                     </div>
@@ -102,8 +126,9 @@
                 <div id="offers" role="tabpanel" aria-labelledby="tab-loans">
                     <div id="product-filters" hidden>
                         <div id="filter-fields"></div>
-                        <button id="clear-filters" type="button" data-i18n="finder.reset">
-                            Clear filters
+                        <button id="clear-filters" type="button">
+                            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                            <span data-i18n="finder.reset">Исчисти ги филтрите</span>
                         </button>
                     </div>
                     <p id="match-count" role="status" hidden></p>

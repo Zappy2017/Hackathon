@@ -1,9 +1,33 @@
 <!doctype html>
-<html lang="en">
+<html lang="mk">
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title data-i18n="common.loans">Loans | Sporedi+</title>
+        <title data-i18n="common.loans">Кредити | Sporedi+</title>
+        <script>
+            (() => {
+                let language = "mk";
+                try {
+                    const savedLanguage = localStorage.getItem("language");
+                    if (["mk", "en", "sq"].includes(savedLanguage)) language = savedLanguage;
+                } catch {}
+                document.documentElement.lang = language;
+
+                let theme = "light";
+                try {
+                    const savedTheme = localStorage.getItem("theme");
+                    theme =
+                        savedTheme === "light" || savedTheme === "dark"
+                            ? savedTheme
+                            : matchMedia("(prefers-color-scheme: dark)").matches
+                              ? "dark"
+                              : "light";
+                } catch {
+                    theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+                }
+                document.documentElement.dataset.theme = theme;
+            })();
+        </script>
         <!-- Font Icons -->
         <link
             rel="stylesheet"
@@ -18,8 +42,10 @@
 
         <div class="container page-actions">
             <div class="page-header">
-                <h1 data-i18n="common.loans">Loans</h1>
-                <p id="loans-count" class="text-secondary" data-i18n="common.loading">Loading…</p>
+                <h1 data-i18n="common.loans">Кредити</h1>
+                <p id="loans-count" class="text-secondary" data-i18n="common.loading">
+                    Се вчитува…
+                </p>
             </div>
 
             <div class="toolbar">
@@ -30,27 +56,25 @@
                         type="search"
                         data-i18n-aria-label="search.filter"
                         data-i18n-placeholder="search.filter"
-                        placeholder="Search bank, type or details…"
+                        placeholder="Пребарај по банка, вид или опис…"
                     />
                 </div>
                 <select id="loan-type" data-i18n-aria-label="loan.type">
-                    <option value="" data-i18n="search.allTypes">All types</option>
+                    <option value="" data-i18n="search.allTypes">Сите видови</option>
                 </select>
                 <select id="loan-currency" data-i18n-aria-label="common.currency">
-                    <option value="" data-i18n="search.allCurrencies">All currencies</option>
+                    <option value="" data-i18n="search.allCurrencies">Сите валути</option>
                 </select>
                 <select id="loan-sort" data-i18n-aria-label="search.sort">
-                    <option value="rate-asc" data-i18n="search.sortRate">
-                        Interest: Low → High
-                    </option>
+                    <option value="rate-asc" data-i18n="search.sortRate">Камата: растечки</option>
                     <option value="cost-asc" data-i18n="search.sortCost">
-                        Total cost: Low → High
+                        Вкупни трошоци: растечки
                     </option>
                     <option value="amount-desc" data-i18n="search.sortAmount">
-                        Max amount: High → Low
+                        Максимален износ: опаѓачки
                     </option>
                     <option value="term-desc" data-i18n="search.sortTerm">
-                        Term: Long → Short
+                        Рок: од најдолг до најкраток
                     </option>
                 </select>
             </div>

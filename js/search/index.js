@@ -1,6 +1,12 @@
 import { getLoans } from "../api.js";
 import { availableLanguages, categoryLabel, onLanguageChange, t } from "../core/i18n.js";
-import { formatCount, formatCurrency, formatMoneyNumber, formatNumber, formatPercentage } from "../core/formatting.js";
+import {
+    formatCount,
+    formatCurrency,
+    formatMoneyNumber,
+    formatNumber,
+    formatPercentage,
+} from "../core/formatting.js";
 
 const PAGE_SIZE = 12;
 
@@ -31,7 +37,9 @@ const normalize = (l) => ({
         l.loanTypeDescription,
         ...availableLanguages.map(({ code }) => categoryLabel(l.loanTypeDescription, code)),
         l.additionalData,
-    ].filter(Boolean).map(searchText),
+    ]
+        .filter(Boolean)
+        .map(searchText),
     rateType: l.interesetRateTypeDescription, // (sic) typo is in the API
     currency: l.currencyDescription,
     maxAmount: Number(l.maxAmount),
@@ -54,12 +62,13 @@ const escapeHtml = (s) =>
                 ">": "&gt;",
                 '"': "&quot;",
                 "'": "&#39;",
-            })[c],
+            })[c]
     );
 
-const formatTerm = (months) => months >= 12
-    ? t("common.yearsShort", { count: formatNumber(months / 12, 0, 1) })
-    : t("common.monthsShort", { count: formatNumber(months) });
+const formatTerm = (months) =>
+    months >= 12
+        ? t("common.yearsShort", { count: formatNumber(months / 12, 0, 1) })
+        : t("common.monthsShort", { count: formatNumber(months) });
 
 const cardTemplate = (l) => `
     <article class="loan-card">
@@ -141,8 +150,16 @@ function fillSelect(select, values, label) {
 }
 
 function renderResults() {
-    fillSelect(typeEl, allLoans.map((loan) => loan.type), categoryLabel);
-    fillSelect(currencyEl, allLoans.map((loan) => loan.currency), formatCurrency);
+    fillSelect(
+        typeEl,
+        allLoans.map((loan) => loan.type),
+        categoryLabel
+    );
+    fillSelect(
+        currencyEl,
+        allLoans.map((loan) => loan.currency),
+        formatCurrency
+    );
     applyFilters(true);
 }
 
@@ -163,9 +180,7 @@ async function init() {
 }
 
 searchEl.addEventListener("input", () => applyFilters());
-[typeEl, currencyEl, sortEl].forEach((el) =>
-    el.addEventListener("change", () => applyFilters()),
-);
+[typeEl, currencyEl, sortEl].forEach((el) => el.addEventListener("change", () => applyFilters()));
 moreBtn.addEventListener("click", () => {
     shown += PAGE_SIZE;
     render();
