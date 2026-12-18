@@ -514,7 +514,7 @@
     border: 1px solid var(--border-color);
     border-radius: 10px;
     background: var(--surface-color);
-    color: var(--text-light);
+    color: var(--text-color);
     font-family: var(--font-main);
     font-size: 0.875rem;
     font-weight: 600;
@@ -525,7 +525,7 @@
 .comparison-filter-toggle.has-filter-count {
     border-color: var(--secondary-color);
     background: color-mix(in srgb, var(--secondary-color) 12%, transparent);
-    color: var(--text-light);
+    color: var(--text-color);
 }
 
 .comparison-filter-toggle:focus-visible {
